@@ -1,0 +1,774 @@
+{
+  "languages": [
+    "en",
+    "tr",
+    "es",
+    "es-419",
+    "fr"
+  ],
+  "strings": {
+    "%@ Copy": {
+      "en": "{0} Copy",
+      "tr": "{0} Kopyası",
+      "es": "Copia de {0}",
+      "es-419": "Copia de {0}",
+      "fr": "Copie de {0}"
+    },
+    "About": {
+      "en": "About",
+      "tr": "Hakkında",
+      "es": "Acerca de",
+      "es-419": "Acerca de",
+      "fr": "À propos"
+    },
+    "Accent": {
+      "en": "Accent",
+      "tr": "Vurgu",
+      "es": "Realce",
+      "es-419": "Realce",
+      "fr": "Accentuation"
+    },
+    "Add Tab": {
+      "en": "Add Tab",
+      "tr": "Sekme Ekle",
+      "es": "Añadir pestaña",
+      "es-419": "Agregar pestaña",
+      "fr": "Ajouter un onglet"
+    },
+    "Animation": {
+      "en": "Animation",
+      "tr": "Animasyon",
+      "es": "Animación",
+      "es-419": "Animación",
+      "fr": "Animation"
+    },
+    "Appearance": {
+      "en": "Appearance",
+      "tr": "Görünüm",
+      "es": "Aspecto",
+      "es-419": "Aspecto",
+      "fr": "Apparence"
+    },
+    "At the Top": {
+      "en": "At the Top",
+      "tr": "Üstte",
+      "es": "Arriba",
+      "es-419": "Arriba",
+      "fr": "En haut"
+    },
+    "Background": {
+      "en": "Background",
+      "tr": "Arka plan",
+      "es": "Fondo",
+      "es-419": "Fondo",
+      "fr": "Arrière-plan"
+    },
+    "Behavior": {
+      "en": "Behavior",
+      "tr": "Davranış",
+      "es": "Comportamiento",
+      "es-419": "Comportamiento",
+      "fr": "Comportement"
+    },
+    "Bottom color": {
+      "en": "Bottom color",
+      "tr": "Alt renk",
+      "es": "Color inferior",
+      "es-419": "Color inferior",
+      "fr": "Couleur du bas"
+    },
+    "Bounce": {
+      "en": "Bounce",
+      "tr": "Zıplama",
+      "es": "Rebote",
+      "es-419": "Rebote",
+      "fr": "Rebond"
+    },
+    "Built-in themes keep their name. Your changes are saved with them.": {
+      "en": "Built-in themes keep their name. Your changes are saved with them.",
+      "tr": "Hazır temaların adı değişmez; yaptığınız değişiklikler onlarla birlikte kaydedilir.",
+      "es": "Los temas integrados conservan su nombre. Tus cambios se guardan con ellos.",
+      "es-419": "Los temas integrados conservan su nombre. Tus cambios se guardan con ellos.",
+      "fr": "Les thèmes intégrés gardent leur nom. Vos modifications sont enregistrées avec eux."
+    },
+    "CPU %@ · Memory %@": {
+      "en": "CPU {0} · Memory {1}",
+      "tr": "CPU {0} · Bellek {1}",
+      "es": "CPU {0} · Memoria {1}",
+      "es-419": "CPU {0} · Memoria {1}",
+      "fr": "CPU {0} · Mémoire {1}"
+    },
+    "Cancel": {
+      "en": "Cancel",
+      "tr": "Vazgeç",
+      "es": "Cancelar",
+      "es-419": "Cancelar",
+      "fr": "Annuler"
+    },
+    "Citrus": {
+      "en": "Citrus",
+      "tr": "Narenciye",
+      "es": "Cítricos",
+      "es-419": "Cítricos",
+      "fr": "Agrumes"
+    },
+    "Classic": {
+      "en": "Classic",
+      "tr": "Klasik",
+      "es": "Clásico",
+      "es-419": "Clásico",
+      "fr": "Classique"
+    },
+    "Close delay": {
+      "en": "Close delay",
+      "tr": "Kapanma gecikmesi",
+      "es": "Retraso al cerrar",
+      "es-419": "Retraso al cerrar",
+      "fr": "Délai de fermeture"
+    },
+    "Closed notch height": {
+      "en": "Closed notch height",
+      "tr": "Kapalı notch yüksekliği",
+      "es": "Altura de la muesca cerrada",
+      "es-419": "Altura de la muesca cerrada",
+      "fr": "Hauteur de l’encoche fermée"
+    },
+    "Closed notch width": {
+      "en": "Closed notch width",
+      "tr": "Kapalı notch genişliği",
+      "es": "Ancho de la muesca cerrada",
+      "es-419": "Ancho de la muesca cerrada",
+      "fr": "Largeur de l’encoche fermée"
+    },
+    "Colors": {
+      "en": "Colors",
+      "tr": "Renkler",
+      "es": "Colores",
+      "es-419": "Colores",
+      "fr": "Couleurs"
+    },
+    "Compact": {
+      "en": "Compact",
+      "tr": "Kompakt",
+      "es": "Compacto",
+      "es-419": "Compacto",
+      "fr": "Compact"
+    },
+    "Corner radius": {
+      "en": "Corner radius",
+      "tr": "Köşe yuvarlaklığı",
+      "es": "Radio de las esquinas",
+      "es-419": "Radio de las esquinas",
+      "fr": "Arrondi des coins"
+    },
+    "Create": {
+      "en": "Create",
+      "tr": "Oluştur",
+      "es": "Crear",
+      "es-419": "Crear",
+      "fr": "Créer"
+    },
+    "Cumba": {
+      "en": "Cumba",
+      "tr": "Cumba",
+      "es": "Cumba",
+      "es-419": "Cumba",
+      "fr": "Cumba"
+    },
+    "Cumba (paused)": {
+      "en": "Cumba (paused)",
+      "tr": "Cumba (duraklatıldı)",
+      "es": "Cumba (en pausa)",
+      "es-419": "Cumba (en pausa)",
+      "fr": "Cumba (en pause)"
+    },
+    "Default": {
+      "en": "Default",
+      "tr": "Varsayılan",
+      "es": "Por omisión",
+      "es-419": "Por omisión",
+      "fr": "Par défaut"
+    },
+    "Delete": {
+      "en": "Delete",
+      "tr": "Sil",
+      "es": "Eliminar",
+      "es-419": "Eliminar",
+      "fr": "Supprimer"
+    },
+    "Dots": {
+      "en": "Dots",
+      "tr": "Noktalar",
+      "es": "Puntos",
+      "es-419": "Puntos",
+      "fr": "Points"
+    },
+    "Duration": {
+      "en": "Duration",
+      "tr": "Süre",
+      "es": "Duración",
+      "es-419": "Duración",
+      "fr": "Durée"
+    },
+    "Edge color": {
+      "en": "Edge color",
+      "tr": "Kenar rengi",
+      "es": "Color del borde",
+      "es-419": "Color del borde",
+      "fr": "Couleur du contour"
+    },
+    "Export…": {
+      "en": "Export…",
+      "tr": "Dışa Aktar…",
+      "es": "Exportar…",
+      "es-419": "Exportar…",
+      "fr": "Exporter…"
+    },
+    "Faint palm silhouettes in the bottom corners of the open panel.": {
+      "en": "Faint palm silhouettes in the bottom corners of the open panel.",
+      "tr": "Açık panelin alt köşelerinde silik palmiye siluetleri.",
+      "es": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
+      "es-419": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
+      "fr": "De discrètes silhouettes de palmiers dans les coins inférieurs du panneau ouvert."
+    },
+    "Font": {
+      "en": "Font",
+      "tr": "Font",
+      "es": "Tipo de letra",
+      "es-419": "Tipo de letra",
+      "fr": "Police"
+    },
+    "Full Screen": {
+      "en": "Full Screen",
+      "tr": "Tam Ekran",
+      "es": "Pantalla completa",
+      "es-419": "Pantalla completa",
+      "fr": "Plein écran"
+    },
+    "General": {
+      "en": "General",
+      "tr": "Genel",
+      "es": "General",
+      "es-419": "General",
+      "fr": "Général"
+    },
+    "Glass": {
+      "en": "Glass",
+      "tr": "Cam",
+      "es": "Cristal",
+      "es-419": "Cristal",
+      "fr": "Verre"
+    },
+    "Gradient": {
+      "en": "Gradient",
+      "tr": "Renk geçişi",
+      "es": "Degradado",
+      "es-419": "Degradado",
+      "fr": "Dégradé"
+    },
+    "Height": {
+      "en": "Height",
+      "tr": "Yükseklik",
+      "es": "Altura",
+      "es-419": "Altura",
+      "fr": "Hauteur"
+    },
+    "Hide in full screen apps": {
+      "en": "Hide in full screen apps",
+      "tr": "Tam ekran uygulamalarda gizle",
+      "es": "Ocultar en apps a pantalla completa",
+      "es-419": "Ocultar con apps en pantalla completa",
+      "fr": "Masquer dans les apps en plein écran"
+    },
+    "Home": {
+      "en": "Home",
+      "tr": "Ana Sayfa",
+      "es": "Inicio",
+      "es-419": "Inicio",
+      "fr": "Accueil"
+    },
+    "How the panel opens and closes.": {
+      "en": "How the panel opens and closes.",
+      "tr": "Panelin nasıl açılıp kapandığı.",
+      "es": "Cómo se abre y se cierra el panel.",
+      "es-419": "Cómo se abre y se cierra el panel.",
+      "fr": "Comment le panneau s’ouvre et se ferme."
+    },
+    "Import…": {
+      "en": "Import…",
+      "tr": "İçe Aktar…",
+      "es": "Importar…",
+      "es-419": "Importar…",
+      "fr": "Importer…"
+    },
+    "In the Panel": {
+      "en": "In the Panel",
+      "tr": "Panelde",
+      "es": "En el panel",
+      "es-419": "En el panel",
+      "fr": "Dans le panneau"
+    },
+    "It starts from %@.": {
+      "en": "It starts from {0}.",
+      "tr": "{0} temasını temel alır.",
+      "es": "Se basa en {0}.",
+      "es-419": "Se basa en {0}.",
+      "fr": "Basé sur {0}."
+    },
+    "Material": {
+      "en": "Material",
+      "tr": "Materyal",
+      "es": "Material",
+      "es-419": "Material",
+      "fr": "Matériau"
+    },
+    "Memory %@": {
+      "en": "Memory {0}",
+      "tr": "Bellek {0}",
+      "es": "Memoria {0}",
+      "es-419": "Memoria {0}",
+      "fr": "Mémoire {0}"
+    },
+    "Midnight": {
+      "en": "Midnight",
+      "tr": "Gece Yarısı",
+      "es": "Medianoche",
+      "es-419": "Medianoche",
+      "fr": "Minuit"
+    },
+    "Monospaced": {
+      "en": "Monospaced",
+      "tr": "Eş aralıklı",
+      "es": "Monoespaciado",
+      "es-419": "Monoespaciado",
+      "fr": "Chasse fixe"
+    },
+    "Move Down": {
+      "en": "Move Down",
+      "tr": "Aşağı Taşı",
+      "es": "Bajar",
+      "es-419": "Bajar",
+      "fr": "Descendre"
+    },
+    "Move Up": {
+      "en": "Move Up",
+      "tr": "Yukarı Taşı",
+      "es": "Subir",
+      "es-419": "Subir",
+      "fr": "Monter"
+    },
+    "Name": {
+      "en": "Name",
+      "tr": "Ad",
+      "es": "Nombre",
+      "es-419": "Nombre",
+      "fr": "Nom"
+    },
+    "Neon Palms": {
+      "en": "Neon Palms",
+      "tr": "Neon Palmiyeler",
+      "es": "Palmeras de neón",
+      "es-419": "Palmeras de neón",
+      "fr": "Palmiers néon"
+    },
+    "Neon Tokyo": {
+      "en": "Neon Tokyo",
+      "tr": "Neon Tokyo",
+      "es": "Neon Tokyo",
+      "es-419": "Neon Tokyo",
+      "fr": "Neon Tokyo"
+    },
+    "Neon edge": {
+      "en": "Neon edge",
+      "tr": "Neon kenar",
+      "es": "Borde de neón",
+      "es-419": "Borde de neón",
+      "fr": "Contour néon"
+    },
+    "New Tab": {
+      "en": "New Tab",
+      "tr": "Yeni Sekme",
+      "es": "Nueva pestaña",
+      "es-419": "Nueva pestaña",
+      "fr": "Nouvel onglet"
+    },
+    "New Theme": {
+      "en": "New Theme",
+      "tr": "Yeni Tema",
+      "es": "Nuevo tema",
+      "es-419": "Nuevo tema",
+      "fr": "Nouveau thème"
+    },
+    "New Theme…": {
+      "en": "New Theme…",
+      "tr": "Yeni Tema…",
+      "es": "Nuevo tema…",
+      "es-419": "Nuevo tema…",
+      "fr": "Nouveau thème…"
+    },
+    "OK": {
+      "en": "OK",
+      "tr": "Tamam",
+      "es": "Aceptar",
+      "es-419": "Aceptar",
+      "fr": "OK"
+    },
+    "On click": {
+      "en": "On click",
+      "tr": "Tıklayınca",
+      "es": "Al hacer clic",
+      "es-419": "Al hacer clic",
+      "fr": "Au clic"
+    },
+    "On hover": {
+      "en": "On hover",
+      "tr": "Üzerine gelince",
+      "es": "Al pasar el puntero",
+      "es-419": "Al pasar el puntero",
+      "fr": "Au survol"
+    },
+    "Open delay": {
+      "en": "Open delay",
+      "tr": "Açılma gecikmesi",
+      "es": "Retraso al abrir",
+      "es-419": "Retraso al abrir",
+      "fr": "Délai d’ouverture"
+    },
+    "Open the panel": {
+      "en": "Open the panel",
+      "tr": "Paneli aç",
+      "es": "Abrir el panel",
+      "es-419": "Abrir el panel",
+      "fr": "Ouvrir le panneau"
+    },
+    "Opening": {
+      "en": "Opening",
+      "tr": "Açılış",
+      "es": "Apertura",
+      "es-419": "Apertura",
+      "fr": "Ouverture"
+    },
+    "Opening Tab": {
+      "en": "Opening Tab",
+      "tr": "Açılış Sekmesi",
+      "es": "Pestaña al abrir",
+      "es-419": "Pestaña al abrir",
+      "fr": "Onglet d’ouverture"
+    },
+    "Palm trees": {
+      "en": "Palm trees",
+      "tr": "Palmiyeler",
+      "es": "Palmeras",
+      "es-419": "Palmeras",
+      "fr": "Palmiers"
+    },
+    "Panel Size": {
+      "en": "Panel Size",
+      "tr": "Panel Boyutu",
+      "es": "Tamaño del panel",
+      "es-419": "Tamaño del panel",
+      "fr": "Taille du panneau"
+    },
+    "Pause": {
+      "en": "Pause",
+      "tr": "Duraklat",
+      "es": "Pausar",
+      "es-419": "Pausar",
+      "fr": "Pause"
+    },
+    "Pick a theme and the tabs' style, size the panel and make your own look.": {
+      "en": "Pick a theme and the tabs' style, size the panel and make your own look.",
+      "tr": "Bir tema ve sekme stili seçin, paneli boyutlandırın ve kendi görünümünüzü oluşturun.",
+      "es": "Elige un tema y el estilo de las pestañas, ajusta el tamaño del panel y crea tu propio aspecto.",
+      "es-419": "Elige un tema y el estilo de las pestañas, ajusta el tamaño del panel y crea tu propio aspecto.",
+      "fr": "Choisissez un thème et le style des onglets, réglez la taille du panneau et créez votre propre apparence."
+    },
+    "Pin panel": {
+      "en": "Pin panel",
+      "tr": "Paneli sabitle",
+      "es": "Fijar el panel",
+      "es-419": "Fijar el panel",
+      "fr": "Épingler le panneau"
+    },
+    "Quit": {
+      "en": "Quit",
+      "tr": "Çık",
+      "es": "Salir",
+      "es-419": "Salir",
+      "fr": "Quitter"
+    },
+    "Quit Cumba": {
+      "en": "Quit Cumba",
+      "tr": "Cumba'dan Çık",
+      "es": "Salir de Cumba",
+      "es-419": "Salir de Cumba",
+      "fr": "Quitter Cumba"
+    },
+    "Remove Tab": {
+      "en": "Remove Tab",
+      "tr": "Sekmeyi Kaldır",
+      "es": "Quitar pestaña",
+      "es-419": "Quitar pestaña",
+      "fr": "Retirer l’onglet"
+    },
+    "Reset Panel": {
+      "en": "Reset Panel",
+      "tr": "Paneli Sıfırla",
+      "es": "Restablecer el panel",
+      "es-419": "Restablecer el panel",
+      "fr": "Réinitialiser le panneau"
+    },
+    "Resource use": {
+      "en": "Resource use",
+      "tr": "Kaynak kullanımı",
+      "es": "Uso de recursos",
+      "es-419": "Uso de recursos",
+      "fr": "Utilisation des ressources"
+    },
+    "Restore Defaults": {
+      "en": "Restore Defaults",
+      "tr": "Varsayılanlara Dön",
+      "es": "Restaurar valores por omisión",
+      "es-419": "Restaurar valores por omisión",
+      "fr": "Rétablir les valeurs par défaut"
+    },
+    "Rounded": {
+      "en": "Rounded",
+      "tr": "Yuvarlak",
+      "es": "Redondeado",
+      "es-419": "Redondeado",
+      "fr": "Arrondie"
+    },
+    "Sakura": {
+      "en": "Sakura",
+      "tr": "Sakura",
+      "es": "Sakura",
+      "es-419": "Sakura",
+      "fr": "Sakura"
+    },
+    "Search Settings": {
+      "en": "Search Settings",
+      "tr": "Ayarlarda Ara",
+      "es": "Buscar",
+      "es-419": "Buscar",
+      "fr": "Rechercher"
+    },
+    "Secondary text": {
+      "en": "Secondary text",
+      "tr": "İkincil metin",
+      "es": "Texto secundario",
+      "es-419": "Texto secundario",
+      "fr": "Texte secondaire"
+    },
+    "Serif": {
+      "en": "Serif",
+      "tr": "Tırnaklı",
+      "es": "Con serifa",
+      "es-419": "Con serifa",
+      "fr": "Avec empattements"
+    },
+    "Shadow": {
+      "en": "Shadow",
+      "tr": "Gölge",
+      "es": "Sombra",
+      "es-419": "Sombra",
+      "fr": "Ombre"
+    },
+    "Shape": {
+      "en": "Shape",
+      "tr": "Şekil",
+      "es": "Forma",
+      "es-419": "Forma",
+      "fr": "Forme"
+    },
+    "Solid black": {
+      "en": "Solid black",
+      "tr": "Düz siyah",
+      "es": "Negro liso",
+      "es-419": "Negro sólido",
+      "fr": "Noir uni"
+    },
+    "Symbol": {
+      "en": "Symbol",
+      "tr": "Simge",
+      "es": "Símbolo",
+      "es-419": "Símbolo",
+      "fr": "Symbole"
+    },
+    "Symbols": {
+      "en": "Symbols",
+      "tr": "Simgeler",
+      "es": "Símbolos",
+      "es-419": "Símbolos",
+      "fr": "Symboles"
+    },
+    "Synthwave": {
+      "en": "Synthwave",
+      "tr": "Synthwave",
+      "es": "Synthwave",
+      "es-419": "Synthwave",
+      "fr": "Synthwave"
+    },
+    "Tab": {
+      "en": "Tab",
+      "tr": "Sekme",
+      "es": "Pestaña",
+      "es-419": "Pestaña",
+      "fr": "Onglet"
+    },
+    "Tab name": {
+      "en": "Tab name",
+      "tr": "Sekme adı",
+      "es": "Nombre de la pestaña",
+      "es-419": "Nombre de la pestaña",
+      "fr": "Nom de l’onglet"
+    },
+    "Tabs": {
+      "en": "Tabs",
+      "tr": "Sekmeler",
+      "es": "Pestañas",
+      "es-419": "Pestañas",
+      "fr": "Onglets"
+    },
+    "Text": {
+      "en": "Text",
+      "tr": "Metin",
+      "es": "Texto",
+      "es-419": "Texto",
+      "fr": "Texte"
+    },
+    "Text size": {
+      "en": "Text size",
+      "tr": "Yazı boyutu",
+      "es": "Tamaño del texto",
+      "es-419": "Tamaño del texto",
+      "fr": "Taille du texte"
+    },
+    "The edge fades from this color into the accent.": {
+      "en": "The edge fades from this color into the accent.",
+      "tr": "Kenar bu renkten vurgu rengine geçer.",
+      "es": "El borde pasa de este color al de realce.",
+      "es-419": "El borde pasa de este color al de realce.",
+      "fr": "Le contour passe de cette couleur à la couleur d’accentuation."
+    },
+    "The tab it was left on": {
+      "en": "The tab it was left on",
+      "tr": "En son açık kalan sekme",
+      "es": "La última pestaña abierta",
+      "es-419": "La última pestaña abierta",
+      "fr": "Le dernier onglet ouvert"
+    },
+    "The theme file couldn't be used.": {
+      "en": "The theme file couldn't be used.",
+      "tr": "Tema dosyası kullanılamadı.",
+      "es": "No se ha podido usar el archivo del tema.",
+      "es-419": "No se pudo usar el archivo del tema.",
+      "fr": "Impossible d’utiliser le fichier du thème."
+    },
+    "Theme": {
+      "en": "Theme",
+      "tr": "Tema",
+      "es": "Tema",
+      "es-419": "Tema",
+      "fr": "Thème"
+    },
+    "Theme colors": {
+      "en": "Theme colors",
+      "tr": "Tema renkleri",
+      "es": "Colores del tema",
+      "es-419": "Colores del tema",
+      "fr": "Couleurs du thème"
+    },
+    "This tab is empty.": {
+      "en": "This tab is empty.",
+      "tr": "Bu sekme boş.",
+      "es": "Esta pestaña está vacía.",
+      "es-419": "Esta pestaña está vacía.",
+      "fr": "Cet onglet est vide."
+    },
+    "Tint": {
+      "en": "Tint",
+      "tr": "Renk tonu",
+      "es": "Tinte",
+      "es-419": "Tinte",
+      "fr": "Teinte"
+    },
+    "Tinted glass": {
+      "en": "Tinted glass",
+      "tr": "Renkli cam",
+      "es": "Cristal tintado",
+      "es-419": "Vidrio teñido",
+      "fr": "Verre teinté"
+    },
+    "Unpin panel": {
+      "en": "Unpin panel",
+      "tr": "Panelin sabitlenmesini kaldır",
+      "es": "Dejar de fijar el panel",
+      "es-419": "Dejar de fijar el panel",
+      "fr": "Désépingler le panneau"
+    },
+    "Untitled Theme": {
+      "en": "Untitled Theme",
+      "tr": "Adsız Tema",
+      "es": "Tema sin título",
+      "es-419": "Tema sin título",
+      "fr": "Thème sans titre"
+    },
+    "Version": {
+      "en": "Version",
+      "tr": "Sürüm",
+      "es": "Versión",
+      "es-419": "Versión",
+      "fr": "Version"
+    },
+    "Violet Night": {
+      "en": "Violet Night",
+      "tr": "Gece Moru",
+      "es": "Noche violeta",
+      "es-419": "Noche violeta",
+      "fr": "Nuit violette"
+    },
+    "Where the open panel's tabs are and how they look.": {
+      "en": "Where the open panel's tabs are and how they look.",
+      "tr": "Açık paneldeki sekmelerin yeri ve görünüşü.",
+      "es": "Dónde están las pestañas del panel abierto y qué aspecto tienen.",
+      "es-419": "Dónde están las pestañas del panel abierto y qué aspecto tienen.",
+      "fr": "L’emplacement et l’apparence des onglets du panneau ouvert."
+    },
+    "Width": {
+      "en": "Width",
+      "tr": "Genişlik",
+      "es": "Ancho",
+      "es-419": "Ancho",
+      "fr": "Largeur"
+    },
+    "win-general-summary": {
+      "en": "See how Cumba is doing.",
+      "tr": "Cumba'nın durumunu izleyin.",
+      "es": "Consulta el estado de Cumba.",
+      "es-419": "Revisa el estado de Cumba.",
+      "fr": "Voyez comment Cumba se porte."
+    },
+    "win-panel-size-help": {
+      "en": "The same for every theme. While you drag the closed notch values, the notch shows them.",
+      "tr": "Her tema için aynıdır. Kapalı notch değerlerini sürüklerken notch bunları gösterir.",
+      "es": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
+      "es-419": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
+      "fr": "Identique pour tous les thèmes. Pendant que vous faites glisser les curseurs de l’encoche fermée, l’encoche les affiche."
+    },
+    "win-settings-menu": {
+      "en": "Settings…",
+      "tr": "Ayarlar…",
+      "es": "Configuración…",
+      "es-419": "Configuración…",
+      "fr": "Paramètres…"
+    },
+    "win-settings-title": {
+      "en": "Settings",
+      "tr": "Ayarlar",
+      "es": "Configuración",
+      "es-419": "Configuración",
+      "fr": "Paramètres"
+    }
+  }
+}

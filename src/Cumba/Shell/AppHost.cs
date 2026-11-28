@@ -1,0 +1,158 @@
+using Cumba.Core.Layout;
+using Cumba.Core.Localization;
+using Cumba.Core.Settings;
+using Cumba.Core.Themes;
+using Cumba.Interop;
+using Cumba.Notch;
+using Cumba.Preferences;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+
+namespace Cumba.Shell;
+
+/// <summary>
+/// Starts Cumba: reads its files off the UI thread, then sets up the notch, the tray icon
+/// and (when asked) Settings, and runs the tray's commands.
+/// </summary>
+internal sealed class AppHost
+{
+    private readonly DispatcherQueue queue;
+    private readonly AppModel model;
+    private readonly NotchWindow notch;
+    private readonly TrayIcon tray = new();
+    private SettingsWindow? settings;
+
+    private sealed record Files(
+        Localizer Strings, AppSettings Settings, TabLayout Layout, IReadOnlyList<Theme> BuiltIns,
+        IReadOnlyList<Theme> Saved, PalmShapes Palms);
+
+    private AppHost(DispatcherQueue queue, Files files)
+    {
+        this.queue = queue;
+        var catalog = new ThemeCatalog(files.BuiltIns, files.Settings.SelectedThemeId);
+        catalog.Load(files.Saved);
+        model = new AppModel(files.Strings, files.Settings, files.Layout, catalog, SystemLook.Read(), files.Palms, new FileWriter());
+        Log.Write($"language={files.Strings.Language} theme={catalog.Current.Id} tabs={files.Layout.Tabs.Count}");
+
+        notch = new NotchWindow(model);
+        notch.MenuRequested += tray.ShowMenu;
+        tray.Text = MenuText;
+        tray.Command += Run;
+        tray.SystemChanged += OnSystemChanged;
+        model.Changed += what =>
+        {
+            if ((what & (ModelChange.Paused | ModelChange.Look)) != 0)
+            {
+                ShowTray();
+            }
+        };
+        notch.Show();
+        ShowTray();
+        SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
+        if (LaunchOptions.Current.OpensSettings)
+        {
+            ShowSettings(LaunchOptions.Current.SettingsPage);
+        }
+    }
+
+    public static async Task<AppHost> StartAsync(LaunchOptions options)
+    {
+        var queue = DispatcherQueue.GetForCurrentThread();
+        var files = await Task.Run(() => Read(options));
+        return new AppHost(queue, files);
+    }
+
+    private static Files Read(LaunchOptions options)
+    {
+        var language = options.Language
+            ?? Localizer.ResolveLanguage(Windows.System.UserProfile.GlobalizationPreferences.Languages);
+        var strings = Localizer.Load(File.ReadAllText(AppPaths.Asset("Strings.json")), language);
+        var settings = AppSettings.Parse(ReadIfThere(AppPaths.Settings));
+        // Widgets come in a later version; until then every tab is empty.
+        var layout = TabLayout.Parse(ReadIfThere(AppPaths.Layout), [], strings["Home"]);
+        var builtIns = ThemeJson.ParseList(File.ReadAllText(AppPaths.Asset("BuiltInThemes.json")));
+        var saved = new ThemeFiles(AppPaths.Themes).LoadAll((name, e) => Log.Write($"theme skipped {name}: {e.Message}"));
+        var palms = PalmShapes.Parse(File.ReadAllText(AppPaths.Asset(Path.Combine("Scenery", "palms.json"))));
+        return new Files(strings, settings, layout, builtIns, saved, palms);
+    }
+
+    private static string? ReadIfThere(string path)
+    {
+        try
+        {
+            return File.Exists(path) ? File.ReadAllText(path) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"could not read {Path.GetFileName(path)}: {e.Message}");
+            return null;
+        }
+    }
+
+    private string MenuText(TrayCommand command) => command switch
+    {
+        TrayCommand.Settings => model.Strings["win-settings-menu"],
+        TrayCommand.Pause => model.Strings["Pause"],
+        TrayCommand.ResetPanel => model.Strings["Reset Panel"],
+        _ => model.Strings["Quit Cumba"],
+    };
+
+    private void ShowTray()
+    {
+        var paused = model.Settings.IsPaused;
+        tray.Show(model.Look.TaskbarIsLight, paused, model.Strings[paused ? "Cumba (paused)" : "Cumba"]);
+    }
+
+    private void Run(TrayCommand command)
+    {
+        Log.Write($"command {command}");
+        switch (command)
+        {
+            case TrayCommand.Settings:
+                ShowSettings(null);
+                break;
+            case TrayCommand.Pause:
+                model.Update(s => s with { IsPaused = !s.IsPaused }, ModelChange.Paused);
+                break;
+            case TrayCommand.ResetPanel:
+                notch.ResetPanel();
+                break;
+            case TrayCommand.Quit:
+                Quit();
+                break;
+        }
+    }
+
+    private void OnSystemChanged(uint message)
+    {
+        model.SetLook(SystemLook.Read());
+        if (message != Native.WM_SYSCOLORCHANGE && message != Native.WM_THEMECHANGED)
+        {
+            notch.OnSystemChanged();
+        }
+    }
+
+    private void ShowSettings(string? page)
+    {
+        if (settings is null)
+        {
+            settings = new SettingsWindow(model, Quit);
+            settings.Closed += (_, _) =>
+            {
+                settings = null;
+                model.SetPreview(PanelPreview.None);
+            };
+        }
+        settings.Show(page);
+    }
+
+    private void Quit()
+    {
+        Log.Write($"quit");
+        model.Flush();
+        tray.Dispose();
+        settings?.Close();
+        notch.Close();
+        Application.Current.Exit();
+    }
+}

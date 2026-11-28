@@ -1,0 +1,260 @@
+using System.Runtime.InteropServices;
+using Cumba.Core.Notch;
+using Cumba.Interop;
+using Cumba.NotchPanel;
+using Cumba.Shell;
+using Microsoft.UI.Composition;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
+
+namespace Cumba.Notch;
+
+/// <summary>
+/// The notch, drawn against the top edge of the primary screen. The window has a fixed size
+/// (the largest panel plus its shadow and tab bar) and is transparent outside the shape; it
+/// never takes focus, stays off the taskbar and Alt+Tab, and a window region lets clicks
+/// outside the shape fall through. The recipe is the one Faz 0 measured.
+/// </summary>
+internal sealed partial class NotchWindow : Window
+{
+    private const uint SubclassId = 1;
+
+    private readonly AppModel model;
+    private readonly IntPtr hwnd;
+    private readonly Native.SubclassProc subclassProc;
+    private readonly FullScreenWatcher fullScreen;
+    private readonly NotchDriver driver;
+    private readonly TabState tabs;
+    private readonly Grid root = new() { Background = PanelLook.Clear };
+    private readonly NotchDecor decor = new();
+    private readonly PanelView panel;
+    private readonly FloatingTabBar tabBar;
+    private readonly ShapeMotion motion;
+    private readonly NotchFill fill;
+    private readonly NotchEdge edge;
+    private readonly Visual contentVisual;
+    private readonly Visual sceneryVisual;
+    private readonly Visual tabBarVisual;
+    private NotchGeometry geometry;
+    private double scale = 1;
+    private bool isHidden;
+    private bool topmostRepairQueued;
+
+    public NotchWindow(AppModel model)
+    {
+        this.model = model;
+        tabs = new TabState(model);
+        geometry = Geometry();
+        Title = "Cumba";
+        driver = new NotchDriver(new UiTimer(DispatcherQueue));
+
+        panel = new PanelView(model, tabs) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+        panel.PinToggled += () => driver.Send(NotchEvent.PinToggled);
+        tabBar = new FloatingTabBar(tabs);
+        root.Children.Add(panel);
+        root.Children.Add(tabBar);
+        root.RequestedTheme = ElementTheme.Dark;
+        // The content first, then the window recipe (as in Faz 0): set before there is any
+        // content, the transparent backdrop leaves the window black outside the shape.
+        Content = root;
+        hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        // Subclass first, so the frame change below already goes through WM_NCCALCSIZE.
+        subclassProc = WndProc;
+        Native.SetWindowSubclass(hwnd, subclassProc, SubclassId, UIntPtr.Zero);
+        ConfigureWindow();
+
+        var compositor = ElementCompositionPreview.GetElementVisual(root).Compositor;
+        motion = new ShapeMotion(compositor);
+        fill = new NotchFill(motion);
+        edge = new NotchEdge(motion);
+        ElementCompositionPreview.SetElementChildVisual(decor.ShapeHost, fill.Root);
+        ElementCompositionPreview.SetElementChildVisual(decor.EdgeHost, edge.Root);
+        ElementCompositionPreview.GetElementVisual(panel).Clip = compositor.CreateGeometricClip(motion.Body("p.PX"));
+        contentVisual = ElementCompositionPreview.GetElementVisual(panel.ContentLayer);
+        sceneryVisual = ElementCompositionPreview.GetElementVisual(panel.SceneryLayer);
+        ElementCompositionPreview.SetIsTranslationEnabled(tabBar, true);
+        tabBarVisual = ElementCompositionPreview.GetElementVisual(tabBar);
+
+        driver.StateChanged += (_, _) => ShowState(animate: true);
+        fullScreen = new FullScreenWatcher(hwnd);
+        fullScreen.Changed += _ => UpdateVisibility();
+        swipeEnd = DispatcherQueue.CreateTimer();
+        SetUpInput();
+
+        ApplyBehavior();
+        ApplyTheme(animate: false);
+        Relayout(animate: false);
+        ShowState(animate: false);
+        model.Changed += OnModelChanged;
+        Closed += (_, _) =>
+        {
+            fullScreen.Dispose();
+            decor.Close();
+        };
+    }
+
+    /// <summary>Right-click on the notch: the tray's menu, at this screen point.</summary>
+    public event Action<int, int>? MenuRequested;
+
+    public void Show()
+    {
+        UpdateVisibility(force: true);
+        if (LaunchOptions.Current.Pins)
+        {
+            driver.Send(NotchEvent.Clicked);
+            driver.Send(NotchEvent.PinToggled);
+        }
+    }
+
+    /// <summary>"Reset Panel": back to closed, placed again, on top again.</summary>
+    public void ResetPanel()
+    {
+        driver.Send(NotchEvent.Reset);
+        Place();
+        ShowState(animate: false);
+        PutOnTop();
+        Log.Write($"panel reset");
+    }
+
+    /// <summary>The screen, the taskbar or the scale changed, or the session came back.</summary>
+    public void OnSystemChanged()
+    {
+        Place();
+        PutOnTop();
+    }
+
+    private NotchGeometry Geometry() =>
+        new(model.Settings.PanelSize, model.Settings.TabBarStyle, model.Layout.Tabs.Count);
+
+    private void ConfigureWindow() => NotchChrome.Configure(this, hwnd, clickThrough: false);
+
+    /// <summary>Centered at the top of the primary screen's work area, at its scale.</summary>
+    private void Place()
+    {
+        var primary = Native.MonitorFromPoint(default, Native.MONITOR_DEFAULTTOPRIMARY);
+        var info = new Native.MONITORINFO { cbSize = Marshal.SizeOf<Native.MONITORINFO>() };
+        Native.GetMonitorInfo(primary, ref info);
+        Native.GetDpiForMonitor(primary, Native.MDT_EFFECTIVE_DPI, out var dpi, out _);
+        scale = dpi / 96.0;
+        var placement = geometry.WindowPlacement(Pixels(info.rcMonitor), Pixels(info.rcWork), scale);
+        Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, placement.X, placement.Y, placement.Width, placement.Height,
+            Native.SWP_NOACTIVATE);
+        decor.Follow(hwnd, placement);
+        UpdateRegion();
+        Log.Write($"placed dpi={dpi} window={placement}");
+    }
+
+    private static PixelRect Pixels(Native.RECT r) => new(r.Left, r.Top, r.Width, r.Height);
+
+    /// <summary>Only the region gets the mouse; everything else falls through to the window below.</summary>
+    private void UpdateRegion()
+    {
+        var rect = geometry.RegionRect(ShownState, motion.IsMoving).ToPixels(scale);
+        var region = Native.CreateRectRgn(rect.X, rect.Y, rect.Right, rect.Bottom);
+        // On success the system owns the region.
+        if (Native.SetWindowRgn(hwnd, region, true) == 0)
+        {
+            Native.DeleteObject(region);
+        }
+    }
+
+    private void UpdateVisibility(bool force = false)
+    {
+        var settings = model.Settings;
+        if (settings.HidesInFullScreen && !settings.IsPaused)
+        {
+            fullScreen.Start();
+        }
+        else
+        {
+            fullScreen.Stop();
+        }
+        var hide = settings.IsPaused || (settings.HidesInFullScreen && fullScreen.IsFullScreen);
+        if (hide == isHidden && !force)
+        {
+            return;
+        }
+        isHidden = hide;
+        if (hide)
+        {
+            driver.Send(NotchEvent.Reset);
+            ShowState(animate: false);
+            Native.ShowWindow(hwnd, Native.SW_HIDE);
+            decor.SetShown(false);
+        }
+        else
+        {
+            Place();
+            decor.SetShown(true);
+            Native.ShowWindow(hwnd, Native.SW_SHOWNOACTIVATE);
+            PutOnTop();
+        }
+        Log.Write($"notch {(hide ? "hidden" : "shown")} paused={settings.IsPaused} fullScreen={fullScreen.IsFullScreen}");
+    }
+
+    private void PutOnTop()
+    {
+        const uint keep = Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE;
+        Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, 0, 0, 0, 0, keep);
+        // The look goes right under the interactive window.
+        Native.SetWindowPos(decor.Handle, hwnd, 0, 0, 0, 0, keep);
+    }
+
+    /// <summary>
+    /// Something can drop the window out of the topmost band (seen right after the first
+    /// show); put it back once, without activating it.
+    /// </summary>
+    private void CheckTopmost()
+    {
+        var ex = Native.GetWindowLongPtr(hwnd, Native.GWL_EXSTYLE).ToInt64();
+        if ((ex & Native.WS_EX_TOPMOST) != 0 || isHidden || topmostRepairQueued)
+        {
+            return;
+        }
+        topmostRepairQueued = true;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            topmostRepairQueued = false;
+            PutOnTop();
+            Log.Write($"topmost restored");
+        });
+    }
+
+    private IntPtr WndProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam, UIntPtr id, UIntPtr data)
+    {
+        switch (message)
+        {
+            case Native.WM_MOUSEACTIVATE:
+            case Native.WM_NCCALCSIZE:
+            case Native.WM_NCHITTEST:
+            case Native.WM_NCACTIVATE:
+                if (NotchChrome.Handle(message, wParam) is { } handled)
+                {
+                    return handled;
+                }
+                break;
+            case FullScreenWatcher.AppBarCallback:
+                fullScreen?.OnAppBarMessage(wParam, lParam);
+                return IntPtr.Zero;
+            case Native.WM_DPICHANGED:
+            {
+                var result = Native.DefSubclassProc(window, message, wParam, lParam);
+                DispatcherQueue.TryEnqueue(Place);
+                return result;
+            }
+            case Native.WM_WINDOWPOSCHANGED:
+            {
+                var result = Native.DefSubclassProc(window, message, wParam, lParam);
+                CheckTopmost();
+                return result;
+            }
+            case Native.WM_DISPLAYCHANGE:
+                DispatcherQueue.TryEnqueue(Place);
+                break;
+        }
+        return Native.DefSubclassProc(window, message, wParam, lParam);
+    }
+}

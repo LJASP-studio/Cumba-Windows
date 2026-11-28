@@ -1,0 +1,31 @@
+using Cumba.Shell;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+
+namespace Cumba;
+
+public static class Program
+{
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        var options = LaunchOptions.Parse(args);
+        AppPaths.UseDataFolder(options.DataFolder);
+        using var instance = SingleInstance.TryClaim();
+        if (instance is null)
+        {
+            SingleInstance.SignalRunningCopy();
+            return 0;
+        }
+        Log.Start();
+        WinRT.ComWrappersSupport.InitializeComWrappers();
+        Application.Start(start =>
+        {
+            var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
+            SynchronizationContext.SetSynchronizationContext(context);
+            _ = new App();
+        });
+        Log.Finish();
+        return 0;
+    }
+}
