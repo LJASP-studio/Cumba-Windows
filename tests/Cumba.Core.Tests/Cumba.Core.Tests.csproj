@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A small runner of our own instead of a test framework: no packages to download and
+       no test platform telemetry. Run it with tools/vm/build.sh. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cumba.Core.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Cumba.Core\Cumba.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\Cumba\Assets\BuiltInThemes.json" Link="Data\BuiltInThemes.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Cumba\Assets\Strings.json" Link="Data\Strings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

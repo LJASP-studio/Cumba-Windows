@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything that doesn't need WinUI: the panel's state machine and geometry, themes,
+       tabs, settings and strings. Plain .NET, so it is tested without a window. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cumba.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>
