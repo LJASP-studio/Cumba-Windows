@@ -1,0 +1,123 @@
+# Keys of the Mac app's Localizable.xcstrings that the Windows app uses, one per line.
+# tools/sync-from-mac.py copies them, in all five languages, into src/Cumba/Assets/Strings.json.
+# Only strings that are true on Windows: nothing that names the Mac, the menu bar, the camera
+# or System Settings.
+
+# Tray, notch menu, panel
+Cumba
+Cumba (paused)
+Pause
+Reset Panel
+Quit Cumba
+Quit
+Pin panel
+Unpin panel
+This tab is empty.
+Home
+Tab
+
+# Settings window and pages
+Search Settings
+General
+Appearance
+Behavior
+Pick a theme and the tabs' style, size the panel and make your own look.
+How the panel opens and closes.
+About
+Version
+Resource use
+CPU %@ · Memory %@
+Memory %@
+
+# Themes
+Theme
+Classic
+Glass
+Midnight
+Neon Tokyo
+Sakura
+Synthwave
+Violet Night
+Citrus
+Neon Palms
+Untitled Theme
+New Theme…
+New Theme
+It starts from %@.
+%@ Copy
+Name
+Create
+Cancel
+OK
+Delete
+Import…
+Export…
+Restore Defaults
+Built-in themes keep their name. Your changes are saved with them.
+The theme file couldn't be used.
+
+# Theme editor
+Material
+Solid black
+Tinted glass
+Colors
+Theme colors
+Background
+Gradient
+Bottom color
+Neon edge
+Edge color
+The edge fades from this color into the accent.
+Text
+Secondary text
+Accent
+Tint
+Shape
+Corner radius
+Shadow
+Animation
+Duration
+Bounce
+Font
+Default
+Rounded
+Monospaced
+Serif
+Palm trees
+Faint palm silhouettes in the bottom corners of the open panel.
+
+# Panel size
+Panel Size
+Width
+Height
+Text size
+Closed notch width
+Closed notch height
+
+# Tabs
+Tabs
+Where the open panel's tabs are and how they look.
+Compact
+Symbols
+Dots
+In the Panel
+At the Top
+Add Tab
+New Tab
+Remove Tab
+Tab name
+Symbol
+Move Up
+Move Down
+
+# Behavior
+Open the panel
+On hover
+On click
+Open delay
+Close delay
+Opening
+Opening Tab
+The tab it was left on
+Full Screen
+Hide in full screen apps

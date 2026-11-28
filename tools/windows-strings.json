@@ -1,0 +1,37 @@
+{
+  "_comment": "Strings only the Windows app has. Each one was approved in all five languages before it went in (2026-11-28).",
+  "strings": {
+    "win-settings-title": {
+      "comment": "Title of the Settings window; Windows's own word for its Settings app",
+      "en": "Settings",
+      "tr": "Ayarlar",
+      "es": "Configuración",
+      "es-419": "Configuración",
+      "fr": "Paramètres"
+    },
+    "win-settings-menu": {
+      "comment": "Tray and notch menu item that opens the Settings window",
+      "en": "Settings…",
+      "tr": "Ayarlar…",
+      "es": "Configuración…",
+      "es-419": "Configuración…",
+      "fr": "Paramètres…"
+    },
+    "win-general-summary": {
+      "comment": "Settings page description (General), the Mac sentence without the Mac and update parts",
+      "en": "See how Cumba is doing.",
+      "tr": "Cumba'nın durumunu izleyin.",
+      "es": "Consulta el estado de Cumba.",
+      "es-419": "Revisa el estado de Cumba.",
+      "fr": "Voyez comment Cumba se porte."
+    },
+    "win-panel-size-help": {
+      "comment": "Help under Panel Size; there is no camera on Windows",
+      "en": "The same for every theme. While you drag the closed notch values, the notch shows them.",
+      "tr": "Her tema için aynıdır. Kapalı notch değerlerini sürüklerken notch bunları gösterir.",
+      "es": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
+      "es-419": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
+      "fr": "Identique pour tous les thèmes. Pendant que vous faites glisser les curseurs de l’encoche fermée, l’encoche les affiche."
+    }
+  }
+}
