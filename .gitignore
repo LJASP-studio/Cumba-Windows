@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+.DS_Store
+
+# Local working rules and notes, never in the public repository.
+CLAUDE.md
+CLAUDE.local.md
+
+# Screenshots and measurements from the development VM.
+shots/
+results/
