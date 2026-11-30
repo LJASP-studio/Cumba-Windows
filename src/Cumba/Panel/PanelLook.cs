@@ -9,9 +9,11 @@ namespace Cumba.NotchPanel;
 /// <summary>Brushes, font and text sizes of the panel for the current theme and panel size.</summary>
 internal sealed class PanelLook
 {
-    /// <summary>The Mac's text style sizes (callout 12 pt, body 13 pt), times the panel's text size.</summary>
+    /// <summary>The Mac's text style sizes (caption 10 pt, callout 12, body 13, title 3 15), times the panel's text size.</summary>
+    public const double Caption = 10;
     public const double Callout = 12;
     public const double Body = 13;
+    public const double Title3 = 15;
 
     public PanelLook(Theme theme, PanelSize size, bool reduceTransparency)
     {

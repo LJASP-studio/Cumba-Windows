@@ -27,6 +27,8 @@ public sealed record NowPlaying(
     public bool CanGoPrevious { get; init; } = true;
     public bool CanGoNext { get; init; } = true;
     public bool CanPlayPause { get; init; } = true;
+    /// <summary>The player lets the progress bar move its position.</summary>
+    public bool CanSeek { get; init; }
 
     /// <summary>Position now, estimated from the last known position while playing.</summary>
     public TimeSpan? CurrentPosition(DateTimeOffset now)

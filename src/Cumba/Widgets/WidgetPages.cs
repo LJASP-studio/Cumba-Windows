@@ -1,0 +1,126 @@
+using Cumba.Core.Layout;
+using Cumba.Core.Localization;
+using Cumba.Core.Widgets;
+using Cumba.NotchPanel;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+
+namespace Cumba.Widgets;
+
+/// <summary>
+/// The panel's pages, one per tab: the tab's widgets side by side, each as wide as its units
+/// (the Mac's WidgetRow), with a faint line between them; an empty tab offers to add widgets.
+/// Widgets live as long as they're in a tab, so a new layout moves them rather than rebuilding.
+/// </summary>
+internal sealed class WidgetPages(WidgetContext context, Localizer strings)
+{
+    private const double Spacing = 10;
+
+    private readonly Dictionary<string, PanelWidget> widgets = [];
+
+    /// <summary>Builds one page per tab for the panel's width and look.</summary>
+    public List<FrameworkElement> Build(IReadOnlyList<PanelTab> tabs, PanelLook look, double pageWidth)
+    {
+        var kinds = tabs.SelectMany(t => t.Widgets).Where(k => WidgetCatalog.Find(k) is not null).ToHashSet();
+        foreach (var gone in widgets.Keys.Where(k => !kinds.Contains(k)).ToList())
+        {
+            widgets[gone].Close();
+            widgets.Remove(gone);
+        }
+        foreach (var widget in widgets.Values)
+        {
+            if (widget.Parent is Panel parent)
+            {
+                parent.Children.Remove(widget);
+            }
+        }
+        return tabs.Select(tab => Page(tab, look, pageWidth)).ToList();
+    }
+
+    /// <summary>The panel opened or closed; widgets with clocks run them only while it's open.</summary>
+    public void SetOnScreen(bool open)
+    {
+        foreach (var widget in widgets.Values)
+        {
+            widget.SetOnScreen(open);
+        }
+    }
+
+    private FrameworkElement Page(PanelTab tab, PanelLook look, double pageWidth)
+    {
+        var kinds = tab.Widgets.Where(k => WidgetCatalog.Find(k) is not null).ToList();
+        if (kinds.Count == 0)
+        {
+            return EmptyPage(look, pageWidth);
+        }
+        var page = new Grid { Width = pageWidth, ColumnSpacing = Spacing };
+        for (var i = 0; i < kinds.Count; i++)
+        {
+            page.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(WidgetCatalog.UnitsOf(kinds[i]), GridUnitType.Star) });
+            var widget = Widget(kinds[i]);
+            widget.Apply(look, detailed: kinds.Count == 1);
+            Grid.SetColumn(widget, i);
+            page.Children.Add(widget);
+            if (i > 0)
+            {
+                // A faint line in the gap before every widget but the first.
+                var line = new Border
+                {
+                    Width = 1,
+                    Background = PanelLook.White(0.1),
+                    Margin = new Thickness(-Spacing / 2 - 0.5, 14, 0, 14),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    IsHitTestVisible = false,
+                };
+                Grid.SetColumn(line, i);
+                page.Children.Add(line);
+            }
+        }
+        return page;
+    }
+
+    private PanelWidget Widget(string kind)
+    {
+        if (!widgets.TryGetValue(kind, out var widget))
+        {
+            widget = kind switch
+            {
+                "media" => new MediaWidget(context, strings),
+                _ => throw new ArgumentException($"no widget {kind}"),
+            };
+            widgets[kind] = widget;
+        }
+        return widget;
+    }
+
+    /// <summary>"This tab is empty." with a button that opens Settings at the widgets.</summary>
+    private FrameworkElement EmptyPage(PanelLook look, double pageWidth)
+    {
+        var stack = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        stack.Children.Add(new TextBlock
+        {
+            Text = strings["This tab is empty."],
+            FontSize = look.Size(PanelLook.Callout),
+            FontFamily = look.Font ?? FontFamily.XamlAutoFontFamily,
+            Foreground = look.Secondary,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            TextAlignment = TextAlignment.Center,
+            TextWrapping = TextWrapping.Wrap,
+        });
+        var label = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(12, 6, 12, 6) };
+        label.Children.Add(new FontIcon { FontFamily = new FontFamily(SymbolMap.FontFamily), Glyph = "", FontSize = look.Size(PanelLook.Callout), Foreground = look.Foreground });
+        label.Children.Add(new TextBlock
+        {
+            Text = strings["Add Widget"],
+            FontSize = look.Size(PanelLook.Callout),
+            FontWeight = Microsoft.UI.Text.FontWeights.Medium,
+            FontFamily = look.Font ?? FontFamily.XamlAutoFontFamily,
+            Foreground = look.Foreground,
+        });
+        var button = new PanelButton(label) { Label = strings["Add Widget"], HorizontalAlignment = HorizontalAlignment.Center, IsSelected = true };
+        button.Click += () => context.OpenSettings("widgets");
+        stack.Children.Add(button);
+        return new Grid { Width = pageWidth, Children = { stack } };
+    }
+}

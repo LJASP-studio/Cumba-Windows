@@ -58,6 +58,16 @@ internal sealed class PanelButton : Grid
         }
     }
 
+    /// <summary>A button that can't act now is faded and ignores the pointer, like the Mac's.</summary>
+    public bool IsActive
+    {
+        set
+        {
+            Opacity = value ? 1 : 0.4;
+            IsHitTestVisible = value;
+        }
+    }
+
     public string Label
     {
         set

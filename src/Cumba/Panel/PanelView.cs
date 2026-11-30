@@ -1,6 +1,7 @@
 using System.Numerics;
 using Cumba.Core.Notch;
 using Cumba.Shell;
+using Cumba.Widgets;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -21,6 +22,7 @@ internal sealed class PanelView : Grid
 
     private readonly AppModel model;
     private readonly TabState tabs;
+    private readonly WidgetPages pages;
     private readonly Grid band = new();
     private readonly Grid pager = new();
     private readonly StackPanel strip = new() { Orientation = Orientation.Horizontal };
@@ -31,10 +33,11 @@ internal sealed class PanelView : Grid
     private readonly Visual stripVisual;
     private double pageWidth = 1;
 
-    public PanelView(AppModel model, TabState tabs)
+    public PanelView(AppModel model, TabState tabs, WidgetContext widgets)
     {
         this.model = model;
         this.tabs = tabs;
+        pages = new WidgetPages(widgets, model.Strings);
         IsTabStop = false;
         SceneryLayer = new Grid { IsHitTestVisible = false };
         ContentLayer = new Grid();
@@ -104,30 +107,16 @@ internal sealed class PanelView : Grid
 
         pageWidth = Math.Max(1, geometry.OpenSize.Width - 2 * SidePadding);
         strip.Children.Clear();
-        foreach (var _ in tabs.Tabs)
+        foreach (var page in pages.Build(tabs.Tabs, newLook, pageWidth))
         {
-            strip.Children.Add(EmptyPage(newLook));
+            strip.Children.Add(page);
         }
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(false);
     }
 
-    private Grid EmptyPage(PanelLook panelLook)
-    {
-        var page = new Grid { Width = pageWidth };
-        page.Children.Add(new TextBlock
-        {
-            Text = model.Strings["This tab is empty."],
-            FontSize = panelLook.Size(PanelLook.Callout),
-            FontFamily = panelLook.Font ?? FontFamily.XamlAutoFontFamily,
-            Foreground = panelLook.Secondary,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            TextAlignment = TextAlignment.Center,
-            TextWrapping = TextWrapping.Wrap,
-        });
-        return page;
-    }
+    /// <summary>The panel opened or closed.</summary>
+    public void SetOpen(bool open) => pages.SetOnScreen(open);
 
     private void ShowPage(bool animated)
     {

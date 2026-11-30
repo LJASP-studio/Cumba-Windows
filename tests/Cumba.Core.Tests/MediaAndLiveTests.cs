@@ -2,6 +2,7 @@ using Cumba.Core.Indicators;
 using Cumba.Core.Layout;
 using Cumba.Core.Live;
 using Cumba.Core.Media;
+using Cumba.Core.Themes;
 using Cumba.Core.Widgets;
 
 namespace Cumba.Core.Tests;
@@ -159,5 +160,26 @@ public static class MediaAndLiveTests
         Expect.True(placed.TryMoveWidget("a", "more-1", 0, out var moved));
         Expect.SequenceEqual(["a", "media"], moved.Tabs[1].Widgets);
         Expect.SequenceEqual(["b", "c", "d", "e", "f"], moved.Tabs[0].Widgets);
+    }
+
+    [Test]
+    public static void ArtworkGlowIsTheLiftedAverage()
+    {
+        // Two pixels, blue-green-red-alpha: pure blue and pure red average to (127, 0, 127).
+        byte[] pixels = [255, 0, 0, 255, 0, 0, 255, 255];
+        Expect.Equal(new HexColor(178, 20, 178), ArtworkColor.Average(pixels));
+        Expect.Equal(new HexColor(255, 255, 255), ArtworkColor.Average([255, 255, 255, 255]));
+        Expect.True(ArtworkColor.Average([]) is null);
+    }
+
+    [Test]
+    public static void IndicatorColorsFollowTheThemeOrTheChoice()
+    {
+        var plain = new Theme { Id = "t", Name = "T", Accent = new HexColor(1, 2, 3) };
+        Expect.SequenceEqual([new HexColor(255, 255, 255)], ThemeLook.IndicatorColors(plain));
+        Expect.SequenceEqual([new HexColor(1, 2, 3)], ThemeLook.IndicatorColors(plain with { IndicatorColor = IndicatorColor.Theme }));
+        var neon = plain with { IndicatorColor = IndicatorColor.Theme, Glow = new HexColor(9, 9, 9) };
+        Expect.SequenceEqual([new HexColor(9, 9, 9), new HexColor(1, 2, 3)], ThemeLook.IndicatorColors(neon));
+        Expect.SequenceEqual([ThemeLook.SystemPink], ThemeLook.IndicatorColors(plain with { IndicatorColor = IndicatorColor.Pink }));
     }
 }

@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- A silent test player for Cumba's media widget: plays digital silence (every sample 0)
+     and tells Windows the track's title, artist, album and artwork through Media Session.
+     silent.html?track=0 ; next/previous switch between the made-up tracks below. -->
+<meta charset="utf-8">
+<title>Silent test player</title>
+<body style="background:#111;color:#ccc;font:14px system-ui">
+<p id="info"></p>
+<audio id="player" loop></audio>
+<script>
+const tracks = [
+  { title: 'Quiet Harbor', artist: 'Test Signal', album: 'Silent Takes', colors: ['#0f766e', '#f59e0b'], seconds: 214 },
+  { title: 'Paper Lanterns Over the Old Bridge', artist: 'Test Signal', album: 'Silent Takes', colors: ['#7c3aed', '#ec4899'], seconds: 187 },
+  { title: 'Night Bus', artist: 'Zero Sample Trio', album: 'Long Pauses', colors: ['#1d4ed8', '#22d3ee'], seconds: 3725 },
+];
+const params = new URLSearchParams(location.search);
+let index = Number(params.get('track') || 0) % tracks.length;
+const player = document.getElementById('player');
+
+// 16-bit mono PCM where every sample is 0: digital silence, nothing reaches the speaker.
+function silentWav(seconds) {
+  const rate = 8000, samples = rate * seconds, bytes = samples * 2;
+  const buffer = new ArrayBuffer(44 + bytes), view = new DataView(buffer);
+  const text = (o, s) => [...s].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + bytes, true); text(8, 'WAVE');
+  text(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, bytes, true);
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
+
+function artwork(colors) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const g = canvas.getContext('2d');
+  const fill = g.createLinearGradient(0, 0, 256, 256);
+  fill.addColorStop(0, colors[0]); fill.addColorStop(1, colors[1]);
+  g.fillStyle = fill; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = 'rgba(255,255,255,0.85)';
+  g.beginPath(); g.arc(128, 128, 54, 0, Math.PI * 2); g.fill();
+  g.fillStyle = colors[0];
+  g.beginPath(); g.arc(128, 128, 14, 0, Math.PI * 2); g.fill();
+  return canvas.toDataURL('image/png');
+}
+
+function load(i, play) {
+  const t = tracks[i];
+  player.src = silentWav(t.seconds);
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: t.title, artist: t.artist, album: t.album,
+    artwork: [{ src: artwork(t.colors), sizes: '256x256', type: 'image/png' }],
+  });
+  document.getElementById('info').textContent = `${t.title} — ${t.artist}`;
+  if (play) player.play();
+}
+
+navigator.mediaSession.setActionHandler('play', () => player.play());
+navigator.mediaSession.setActionHandler('pause', () => player.pause());
+navigator.mediaSession.setActionHandler('nexttrack', () => { index = (index + 1) % tracks.length; load(index, true); });
+navigator.mediaSession.setActionHandler('previoustrack', () => { index = (index + tracks.length - 1) % tracks.length; load(index, true); });
+navigator.mediaSession.setActionHandler('seekto', d => { player.currentTime = d.seekTime; });
+player.addEventListener('playing', () => navigator.mediaSession.playbackState = 'playing');
+player.addEventListener('pause', () => navigator.mediaSession.playbackState = 'paused');
+load(index, params.get('autoplay') !== '0');
+</script>

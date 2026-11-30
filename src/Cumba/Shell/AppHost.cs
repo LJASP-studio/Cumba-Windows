@@ -2,7 +2,10 @@ using Cumba.Core.Layout;
 using Cumba.Core.Localization;
 using Cumba.Core.Settings;
 using Cumba.Core.Themes;
+using Cumba.Core.Widgets;
 using Cumba.Interop;
+using Cumba.Live;
+using Cumba.Media;
 using Cumba.Notch;
 using Cumba.Preferences;
 using Microsoft.UI.Dispatching;
@@ -18,13 +21,16 @@ internal sealed class AppHost
 {
     private readonly DispatcherQueue queue;
     private readonly AppModel model;
+    private readonly LiveActivities live;
+    private readonly MediaService media;
     private readonly NotchWindow notch;
     private readonly TrayIcon tray = new();
     private readonly MenuHost menu = new();
     private SettingsWindow? settings;
 
+    /// <param name="LayoutChanged">New widgets were placed in the layout, so it's saved again.</param>
     private sealed record Files(
-        Localizer Strings, AppSettings Settings, TabLayout Layout, IReadOnlyList<Theme> BuiltIns,
+        Localizer Strings, AppSettings Settings, TabLayout Layout, bool LayoutChanged, IReadOnlyList<Theme> BuiltIns,
         IReadOnlyList<Theme> Saved, PalmShapes Palms);
 
     /// <summary>The strings, once read; the start-up error message uses them when it can.</summary>
@@ -38,9 +44,16 @@ internal sealed class AppHost
         model = new AppModel(files.Strings, files.Settings, files.Layout, catalog, SystemLook.Read(), files.Palms, new FileWriter());
         Log.Write($"language={files.Strings.Language} theme={catalog.Current.Id} tabs={files.Layout.Tabs.Count}");
 
-        notch = new NotchWindow(model);
+        if (files.LayoutChanged)
+        {
+            model.SetLayout(files.Layout);
+        }
+
+        live = new LiveActivities(queue);
+        media = new MediaService(queue, model, live);
+        notch = new NotchWindow(model, live, media, ShowSettings);
         notch.MenuRequested += ShowMenu;
-        tray.MenuRequested += ShowMenu;
+        tray.MenuRequested += (x, y) => ShowMenu(x, y, null);
         menu.Closed += notch.OnMenuClosed;
         tray.SystemChanged += OnSystemChanged;
         model.Changed += what =>
@@ -52,6 +65,7 @@ internal sealed class AppHost
         };
         notch.Show();
         ShowTray();
+        media.Start();
         SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
         if (LaunchOptions.Current.OpensSettings)
         {
@@ -98,12 +112,15 @@ internal sealed class AppHost
         var strings = Localizer.Load(File.ReadAllText(AppPaths.Asset("Strings.json")), language);
         Strings = strings;
         var settings = AppSettings.Parse(ReadIfThere(AppPaths.Settings));
-        // Widgets come in a later version; until then every tab is empty.
-        var layout = TabLayout.Parse(ReadIfThere(AppPaths.Layout), [], strings["Home"]);
+        // Widgets this version adds go into the panel once; the ones the user removed stay out.
+        var read = TabLayout.Parse(ReadIfThere(AppPaths.Layout), WidgetCatalog.Ids, strings["Home"]);
+        var layout = read.AdoptNewKinds(WidgetCatalog.All, strings["More"]);
         var builtIns = ThemeJson.ParseList(File.ReadAllText(AppPaths.Asset("BuiltInThemes.json")));
         var saved = new ThemeFiles(AppPaths.Themes).LoadAll((name, e) => Log.Write($"theme skipped {name}: {e.Message}"));
         var palms = PalmShapes.Parse(File.ReadAllText(AppPaths.Asset(Path.Combine("Scenery", "palms.json"))));
-        return new Files(strings, settings, layout, builtIns, saved, palms);
+        var layoutChanged = !layout.SeenKinds.SequenceEqual(read.SeenKinds) || layout.Tabs.Count != read.Tabs.Count
+            || layout.Tabs.Zip(read.Tabs).Any(t => !t.First.Widgets.SequenceEqual(t.Second.Widgets));
+        return new Files(strings, settings, layout, layoutChanged, builtIns, saved, palms);
     }
 
     private static string? ReadIfThere(string path)
@@ -119,11 +136,11 @@ internal sealed class AppHost
         }
     }
 
-    /// <summary>Cumba's menu, from the tray icon or a right-click on the notch.</summary>
-    private void ShowMenu(int x, int y)
+    /// <summary>A widget's menu, or Cumba's own (from the tray icon or a right-click on the notch).</summary>
+    private void ShowMenu(int x, int y, IReadOnlyList<MenuEntry>? entries)
     {
         var strings = model.Strings;
-        menu.Show(x, y,
+        menu.Show(x, y, entries ??
         [
             new(strings["win-settings-menu"], () =>
             {

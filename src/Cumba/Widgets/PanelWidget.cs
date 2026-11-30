@@ -1,0 +1,77 @@
+using Cumba.Media;
+using Cumba.NotchPanel;
+using Cumba.Shell;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace Cumba.Widgets;
+
+/// <summary>What widgets may use: the services behind them, Settings, and a menu at the pointer.</summary>
+internal sealed record WidgetContext(MediaService Media, Action<string?> OpenSettings, Action<IReadOnlyList<MenuEntry>> ShowMenu);
+
+/// <summary>
+/// One widget in the panel. It lives as long as it's in a tab and moves between pages when
+/// the panel is laid out again.
+/// </summary>
+internal abstract class PanelWidget : Grid
+{
+    /// <summary>The Mac's WidgetCard padding.</summary>
+    protected const double Padding10 = 10;
+
+    protected PanelWidget()
+    {
+        Padding = new Thickness(Padding10);
+    }
+
+    /// <summary>Alone in its tab, the widget has room for its detailed view.</summary>
+    public bool IsDetailed { get; private set; }
+
+    /// <summary>Whether the panel is open; clocks and progress run only then.</summary>
+    public bool IsOnScreen { get; private set; }
+
+    protected PanelLook? Look { get; private set; }
+
+    public void Apply(PanelLook look, bool detailed)
+    {
+        Look = look;
+        IsDetailed = detailed;
+        Render();
+    }
+
+    public void SetOnScreen(bool onScreen)
+    {
+        if (onScreen == IsOnScreen)
+        {
+            return;
+        }
+        IsOnScreen = onScreen;
+        OnScreenChanged();
+    }
+
+    /// <summary>Builds or updates the view for <see cref="Look"/> and <see cref="IsDetailed"/>.</summary>
+    protected abstract void Render();
+
+    protected virtual void OnScreenChanged()
+    {
+    }
+
+    /// <summary>The widget left the panel for good.</summary>
+    public virtual void Close()
+    {
+    }
+
+    protected TextBlock Text(double points, Microsoft.UI.Xaml.Media.Brush? brush = null, bool semibold = false)
+    {
+        var look = Look!;
+        return new TextBlock
+        {
+            FontSize = look.Size(points),
+            FontFamily = look.Font ?? Microsoft.UI.Xaml.Media.FontFamily.XamlAutoFontFamily,
+            Foreground = brush ?? look.Foreground,
+            FontWeight = semibold ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            TextWrapping = TextWrapping.NoWrap,
+            MaxLines = 1,
+        };
+    }
+}

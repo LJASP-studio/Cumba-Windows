@@ -34,6 +34,29 @@ public static class ThemeLook
         }
     }
 
+    /// <summary>The system colors the Mac uses on the always-dark notch (its dark-mode variants).</summary>
+    public static readonly HexColor SystemBlue = new(0x0A, 0x84, 0xFF);
+    public static readonly HexColor SystemGreen = new(0x30, 0xD1, 0x58);
+    public static readonly HexColor SystemOrange = new(0xFF, 0x9F, 0x0A);
+    public static readonly HexColor SystemPink = new(0xFF, 0x37, 0x5F);
+    public static readonly HexColor SystemPurple = new(0xBF, 0x5A, 0xF2);
+    public static readonly HexColor SystemRed = new(0xFF, 0x45, 0x3A);
+
+    /// <summary>
+    /// The volume and brightness levels' colors, from one end to the other: the chosen color,
+    /// or the theme's own (its neon edge fading into the accent, or just the accent).
+    /// </summary>
+    public static IReadOnlyList<HexColor> IndicatorColors(Theme theme) => theme.IndicatorColor switch
+    {
+        IndicatorColor.Theme => theme.Glow is { } glow ? [glow, theme.Accent] : [theme.Accent],
+        IndicatorColor.Blue => [SystemBlue],
+        IndicatorColor.Green => [SystemGreen],
+        IndicatorColor.Orange => [SystemOrange],
+        IndicatorColor.Pink => [SystemPink],
+        IndicatorColor.Purple => [SystemPurple],
+        _ => [HexColor.White],
+    };
+
     /// <summary>
     /// Colors of the neon edge, from one side to the other; null draws the faint hairline
     /// instead.

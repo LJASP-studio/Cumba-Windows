@@ -73,6 +73,7 @@ internal sealed partial class NotchWindow
         fill.SetColors(top, bottom, animate);
         edge.SetTheme(theme, model.Look.HighContrast);
         fill.SetShadow(theme.Shadow && shown.IsOpen(), animate);
+        ApplyPeekStyle();
     }
 
     /// <summary>New panel size, tab style or tabs: size the window, lay the panel out, move the shape.</summary>
@@ -93,6 +94,7 @@ internal sealed partial class NotchWindow
         tabBar.Refresh(look, geometry.TabBarStyle);
         tabBar.Margin = new Thickness(0, geometry.FloatingTabBarArea.Y, 0, 0);
         tabs.Sync(previousTab);
+        LayoutPeek();
         if (canvasChanged)
         {
             Place();
@@ -111,6 +113,7 @@ internal sealed partial class NotchWindow
         if (target.IsOpen() == wasOpen && animate)
         {
             MoveShape(ThemeLook.SpringFor(model.Theme, target.IsOpen()), jump: false);
+            UpdatePeek(animate);
             return;
         }
         if (target.IsOpen() && !wasOpen)
@@ -119,6 +122,7 @@ internal sealed partial class NotchWindow
         }
         MoveShape(ThemeLook.SpringFor(model.Theme, target.IsOpen()), jump: !animate);
         ShowContent(target.IsOpen(), animate);
+        UpdatePeek(animate);
         Log.Write($"state {target}");
     }
 
@@ -153,6 +157,7 @@ internal sealed partial class NotchWindow
     private void ShowContent(bool open, bool animate)
     {
         panel.IsHitTestVisible = open;
+        panel.SetOpen(open);
         tabBar.IsHitTestVisible = open;
         edge.SetVisible(open, animate);
         fill.SetShadow(open && model.Theme.Shadow, animate);
@@ -281,6 +286,18 @@ internal sealed partial class NotchWindow
         driver.Send(inside ? NotchEvent.PointerEntered : NotchEvent.PointerExited);
     }
 
+    /// <summary>A widget's menu, under the pointer; the panel stays open while it's up.</summary>
+    private void ShowWidgetMenu(IReadOnlyList<MenuEntry> entries)
+    {
+        if (entries.Count == 0 || !Native.GetCursorPos(out var cursor))
+        {
+            return;
+        }
+        SetPointerInside(true);
+        menuOpen = true;
+        MenuRequested?.Invoke(cursor.X, cursor.Y, entries);
+    }
+
     /// <summary>Cumba's menu closed; the pointer may have left meanwhile.</summary>
     public void OnMenuClosed()
     {
@@ -315,7 +332,7 @@ internal sealed partial class NotchWindow
             if (Native.GetCursorPos(out var cursor))
             {
                 menuOpen = true;
-                MenuRequested?.Invoke(cursor.X, cursor.Y);
+                MenuRequested?.Invoke(cursor.X, cursor.Y, null);
             }
             return;
         }

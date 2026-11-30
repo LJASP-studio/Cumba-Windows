@@ -1,8 +1,11 @@
 using System.Runtime.InteropServices;
 using Cumba.Core.Notch;
 using Cumba.Interop;
+using Cumba.Live;
+using Cumba.Media;
 using Cumba.NotchPanel;
 using Cumba.Shell;
+using Cumba.Widgets;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
@@ -23,6 +26,7 @@ internal sealed partial class NotchWindow : Window
     private const uint SubclassId = 1;
 
     private readonly AppModel model;
+    private readonly LiveActivities live;
     private readonly IntPtr hwnd;
     private readonly Native.SubclassProc subclassProc;
     private readonly FullScreenWatcher fullScreen;
@@ -43,17 +47,20 @@ internal sealed partial class NotchWindow : Window
     private bool isHidden;
     private bool topmostRepairQueued;
 
-    public NotchWindow(AppModel model)
+    public NotchWindow(AppModel model, LiveActivities live, MediaService media, Action<string?> openSettings)
     {
         this.model = model;
+        this.live = live;
         tabs = new TabState(model);
         geometry = Geometry();
         Title = "Cumba";
         driver = new NotchDriver(new UiTimer(DispatcherQueue));
 
-        panel = new PanelView(model, tabs) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+        var widgets = new WidgetContext(media, openSettings, ShowWidgetMenu);
+        panel = new PanelView(model, tabs, widgets) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         panel.PinToggled += () => driver.Send(NotchEvent.PinToggled);
         tabBar = new FloatingTabBar(tabs);
+        root.Children.Add(peekRow);
         root.Children.Add(panel);
         root.Children.Add(tabBar);
         root.RequestedTheme = ElementTheme.Dark;
@@ -77,6 +84,7 @@ internal sealed partial class NotchWindow : Window
         sceneryVisual = ElementCompositionPreview.GetElementVisual(panel.SceneryLayer);
         ElementCompositionPreview.SetIsTranslationEnabled(tabBar, true);
         tabBarVisual = ElementCompositionPreview.GetElementVisual(tabBar);
+        SetUpPeek(compositor);
 
         driver.StateChanged += (_, _) => ShowState(animate: true);
         fullScreen = new FullScreenWatcher(hwnd);
@@ -96,8 +104,11 @@ internal sealed partial class NotchWindow : Window
         };
     }
 
-    /// <summary>Right-click on the notch: the tray's menu, at this screen point.</summary>
-    public event Action<int, int>? MenuRequested;
+    /// <summary>
+    /// A menu at this screen point: Cumba's own (null entries) on a right-click, or a
+    /// widget's. The panel stays open while it's up.
+    /// </summary>
+    public event Action<int, int, IReadOnlyList<MenuEntry>?>? MenuRequested;
 
     public void Show()
     {
