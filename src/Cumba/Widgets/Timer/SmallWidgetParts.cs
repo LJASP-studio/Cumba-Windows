@@ -55,23 +55,31 @@ internal static class SmallWidgetParts
 
     /// <summary>
     /// The Mac's WidgetHeader: the widget's symbol and name in its own color, caption semibold,
-    /// and anything trailing on the right.
+    /// and anything trailing on the right. In a one-unit widget a long name (Keep Awake in
+    /// Spanish or French) takes a second line rather than being cut off.
     /// </summary>
     public static Grid Header(PanelLook look, string glyph, Brush color, string title, FrameworkElement? trailing = null)
     {
         var row = new Grid { ColumnSpacing = 5 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var icon = Icon(look, glyph, PanelLook.Caption, color);
+        // On the first line's middle, also when the name wraps.
+        icon.VerticalAlignment = VerticalAlignment.Top;
+        icon.Margin = new Thickness(0, look.Size(PanelLook.Caption) * 0.2, 0, 0);
         AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
         row.Children.Add(icon);
         var name = Label(look, PanelLook.Caption, color, semibold: true);
         name.Text = title;
+        name.TextWrapping = TextWrapping.WrapWholeWords;
+        name.MaxLines = 2;
+        name.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetColumn(name, 1);
         row.Children.Add(name);
         if (trailing is not null)
         {
+            // Only with something trailing: an empty column would still take the spacing.
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             trailing.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(trailing, 2);
             row.Children.Add(trailing);

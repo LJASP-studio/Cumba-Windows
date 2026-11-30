@@ -91,8 +91,6 @@ internal sealed class PermissionCardView : Grid
             Background = AgentUi.Brush(new HexColor(0, 0, 0), 0.25),
         });
 
-        Children.Add(hint);
-
         var buttons = new WrapRow();
         if (request.CanAllow)
         {
@@ -106,7 +104,24 @@ internal sealed class PermissionCardView : Grid
         inTerminal = new CardButton(strings["In Terminal"], look) { Tip = strings["Answer in Claude Code instead"] };
         inTerminal.Click += () => answer(AgentDecision.AskInTerminal);
         buttons.Children.Add(inTerminal);
-        Children.Add(buttons);
+        if (compact)
+        {
+            Children.Add(hint);
+            Children.Add(buttons);
+        }
+        else
+        {
+            // In the wide banner the hint sits beside the buttons, so the request keeps that line:
+            // the panel doesn't grow for a card here as it does on the Mac.
+            var footer = new Grid { ColumnSpacing = 12 };
+            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            footer.Children.Add(buttons);
+            hint.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(hint, 1);
+            footer.Children.Add(hint);
+            Children.Add(footer);
+        }
 
         // Rows instead of a stack: when the panel is short the detail box gives up its height
         // (and scrolls), so the buttons always stay in view.

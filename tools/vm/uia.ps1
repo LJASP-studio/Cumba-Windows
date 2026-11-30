@@ -13,6 +13,7 @@
 #   hit <x> <y> ...         the top-level window each screen point (physical pixels) hits
 #   rclick <x,y>            a right click at a screen point
 #   click <x,y>             moves the pointer there like a hand and left-clicks
+#   wheel <x,y> <notches>   turns the mouse wheel down there, one notch at a time
 #   key <name>              presses a key: escape, enter, down, up
 #   cycles <n>              moves the pointer onto the notch and away n times
 param([string] $Command = 'windows', [string] $Target = '', [string] $Value = '')
@@ -48,6 +49,13 @@ public static class Win {
   public static void RightClick(int x, int y) {
     SetCursorPos(x, y); System.Threading.Thread.Sleep(80);
     mouse_event(0x0008, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(40); mouse_event(0x0010, 0, 0, 0, UIntPtr.Zero);
+  }
+  // Wheel notches at a point: negative turns it down (toward the user), as a mouse does.
+  public static void Wheel(int x, int y, int notches) {
+    Glide(x, y); System.Threading.Thread.Sleep(80);
+    for (int i = 0; i < Math.Abs(notches); i++) {
+      mouse_event(0x0800, 0, 0, (uint)(Math.Sign(notches) * 120), UIntPtr.Zero); System.Threading.Thread.Sleep(60);
+    }
   }
   public static void LeftClick(int x, int y) {
     Glide(x, y); System.Threading.Thread.Sleep(80);
@@ -189,6 +197,7 @@ $result = switch ($Command) {
   }
   'rclick' { $xy = $Target -split ','; [Win]::RightClick([int] $xy[0], [int] $xy[1]); "right click $Target" }
   'click' { $xy = $Target -split ','; [Win]::LeftClick([int] $xy[0], [int] $xy[1]); "click $Target" }
+  'wheel' { $xy = $Target -split ','; [Win]::Wheel([int] $xy[0], [int] $xy[1], -[int] $Value); "wheel $Target down $Value" }
   'key' {
     $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26 }[$Target]
     [Win]::Key([byte] $vk); "key $Target"

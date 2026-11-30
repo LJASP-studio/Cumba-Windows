@@ -38,6 +38,7 @@ internal sealed class PomodoroWidget : PanelWidget
     private PanelButton? playPause;
     private FontIcon? playPauseIcon;
     private TextBlock? today;
+    private StackPanel? column;
 
     public PomodoroWidget(WidgetContext context)
     {
@@ -105,11 +106,11 @@ internal sealed class PomodoroWidget : PanelWidget
         bottom.Children.Add(today);
         bottom.SizeChanged += (_, _) => FitToday();
 
-        var stack = new StackPanel { Spacing = 8 };
-        stack.Children.Add(header);
-        stack.Children.Add(countdown);
-        stack.Children.Add(bottom);
-        Children.Add(stack);
+        column = new StackPanel { Spacing = 8 };
+        column.Children.Add(header);
+        column.Children.Add(countdown);
+        column.Children.Add(bottom);
+        Children.Add(column);
         PlaceToday(beside: true);
         Update();
     }
@@ -191,7 +192,14 @@ internal sealed class PomodoroWidget : PanelWidget
         Grid.SetRow(today, beside ? 0 : 1);
         Grid.SetColumn(today, beside ? 2 : 0);
         Grid.SetColumnSpan(today, beside ? 1 : 3);
-        today.Margin = new Thickness(0, beside ? 0 : ButtonSpacing, 0, 0);
+        today.Margin = new Thickness(0, beside ? 0 : 2, 0, 0);
+        // The Mac makes the panel taller for the line under the buttons; this panel keeps its
+        // height, so the card tightens up instead: less spacing and a slightly smaller countdown.
+        if (column is not null && countdown is not null && Look is { } look)
+        {
+            column.Spacing = beside ? 8 : 3;
+            countdown.FontSize = look.Size(beside ? 30 : 26);
+        }
     }
 
     /// <summary>The width a text wants on one line, measured on a copy so the panel's layout isn't disturbed.</summary>

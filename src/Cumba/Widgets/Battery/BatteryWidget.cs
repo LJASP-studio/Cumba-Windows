@@ -77,8 +77,9 @@ internal sealed class BatteryWidget : PanelWidget
         else if (battery.HasRead)
         {
             var none = Text(PanelLook.Body, look.Secondary).With(strings["win-battery-none"]);
-            none.TextWrapping = TextWrapping.Wrap;
-            none.MaxLines = 2;
+            // As on the Mac it wraps as far as it needs (Spanish says "Este equipo no tiene batería").
+            none.TextWrapping = TextWrapping.WrapWholeWords;
+            none.MaxLines = 4;
             stack.Children.Add(none);
         }
         Children.Add(stack);

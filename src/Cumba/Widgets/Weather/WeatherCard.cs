@@ -58,25 +58,23 @@ internal sealed class WeatherCard
         var condition = WeatherRules.Condition(code, isDay);
         var (top, bottom) = WeatherRules.Sky(code, isDay);
 
-        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        titleRow.Children.Add(Label(day is null ? place.Name : Culture.DateTimeFormat.GetDayName(day.Date.DayOfWeek), PanelLook.Callout, FontWeights.SemiBold));
+        // Name and arrow in one line that ends in "…" when the column is short, like the Mac's
+        // lineLimit(1); a plain row of the two was cut off mid-letter instead.
+        var title = Label(day is null ? place.Name : Culture.DateTimeFormat.GetDayName(day.Date.DayOfWeek), PanelLook.Callout, FontWeights.SemiBold);
         if (isCurrentLocation && day is null)
         {
-            var arrow = new FontIcon
+            title.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "\u2009" });
+            title.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run
             {
+                Text = "\uE81D",
                 FontFamily = new FontFamily(SymbolMap.FontFamily),
-                Glyph = "",
                 FontSize = look.Size(9),
-                Foreground = White,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            AutomationProperties.SetName(arrow, strings["Current location"]);
-            titleRow.Children.Add(arrow);
+            });
         }
         var temperature = Label(WeatherRules.Degrees(day?.High ?? forecast.Temperature), 34, FontWeights.Light);
         temperature.TextTrimming = TextTrimming.None;
         var left = new StackPanel();
-        left.Children.Add(titleRow);
+        left.Children.Add(title);
         // Shrinks rather than cuts off in a narrow column, like the Mac's minimum scale factor.
         left.Children.Add(new Viewbox { Child = temperature, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
 
@@ -95,6 +93,18 @@ internal sealed class WeatherCard
         }
 
         var head = new Grid { ColumnSpacing = 6 };
+        // The name keeps its width while the high and low can shrink to 80 % (the Mac's minimum
+        // scale factor); past that the name ends in "…".
+        head.SizeChanged += (_, e) =>
+        {
+            var unlimited = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+            title.Measure(unlimited);
+            right.MaxWidth = double.PositiveInfinity;
+            right.Measure(unlimited);
+            var natural = right.DesiredSize.Width;
+            var room = e.NewSize.Width - head.ColumnSpacing - title.DesiredSize.Width;
+            right.MaxWidth = Math.Max(natural * 0.8, Math.Min(natural, room));
+        };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         head.Children.Add(left);

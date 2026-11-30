@@ -119,7 +119,11 @@ internal sealed class MediaWidget : PanelWidget
         header.Children.Add(Text(PanelLook.Caption, pink, semibold: true).With(strings["Media"]));
         var panel = new StackPanel { Spacing = 6 };
         panel.Children.Add(header);
-        panel.Children.Add(Text(PanelLook.Caption, look.Secondary).With(strings["Nothing is playing."]));
+        var nothing = Text(PanelLook.Caption, look.Secondary).With(strings["Nothing is playing."]);
+        // As on the Mac it wraps (Spanish: "No se está reproduciendo nada.").
+        nothing.TextWrapping = TextWrapping.WrapWholeWords;
+        nothing.MaxLines = 3;
+        panel.Children.Add(nothing);
         return panel;
     }
 
