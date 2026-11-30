@@ -9,6 +9,11 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Claude Code and Codex run "Cumba.exe --hook <agent>" for each event: no window, no WinUI.
+        if (args is ["--hook", var agent, ..])
+        {
+            return Agents.HookClient.Run(agent);
+        }
         var options = LaunchOptions.Parse(args);
         AppPaths.UseDataFolder(options.DataFolder);
         using var instance = SingleInstance.TryClaim();
