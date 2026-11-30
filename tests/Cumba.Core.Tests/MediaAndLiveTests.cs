@@ -1,0 +1,163 @@
+using Cumba.Core.Indicators;
+using Cumba.Core.Layout;
+using Cumba.Core.Live;
+using Cumba.Core.Media;
+using Cumba.Core.Widgets;
+
+namespace Cumba.Core.Tests;
+
+public static class MediaAndLiveTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+
+    private static NowPlaying Track(string title, bool playing, MediaSource source = MediaSource.Spotify) =>
+        new(source, title, "Artist", null, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(10), T0, playing);
+
+    [Test]
+    public static void TheHighestPriorityWinsAndTiesGoToTheMostRecent()
+    {
+        var center = new LiveActivityCenter();
+        center.Show("media", LivePriority.Media, T0);
+        center.Show("battery", LivePriority.LowBattery, T0.AddSeconds(1));
+        Expect.Equal("battery", center.Current(T0.AddSeconds(2))?.Id);
+        center.Show("volume", LivePriority.Volume, T0.AddSeconds(3), IndicatorMath.LevelDuration);
+        Expect.Equal("volume", center.Current(T0.AddSeconds(4))?.Id);
+        Expect.Equal(T0.AddSeconds(4.5), center.NextChange(T0.AddSeconds(4)));
+        center.Show("brightness", LivePriority.Volume, T0.AddSeconds(4), IndicatorMath.LevelDuration);
+        Expect.Equal("brightness", center.Current(T0.AddSeconds(4.2))?.Id);
+        Expect.Equal("battery", center.Current(T0.AddSeconds(6))?.Id);
+        Expect.True(center.Dismiss("battery"));
+        Expect.Equal("media", center.Current(T0.AddSeconds(6))?.Id);
+        Expect.Equal<DateTimeOffset?>(null, center.NextChange(T0.AddSeconds(6)));
+    }
+
+    [Test]
+    public static void ThePriorityOrderIsTheMacs()
+    {
+        LivePriority[] order =
+        [
+            LivePriority.Media, LivePriority.LowBattery, LivePriority.KeepAwake, LivePriority.TimerRunning,
+            LivePriority.Battery, LivePriority.Script, LivePriority.Calendar, LivePriority.ClaudeWorking,
+            LivePriority.ClaudeStatus, LivePriority.Privacy, LivePriority.TimerFinished, LivePriority.Volume,
+            LivePriority.ClaudePermission,
+        ];
+        Expect.SequenceEqual(order, order.OrderBy(p => (int)p));
+    }
+
+    [Test]
+    public static void APlayingPlayerWinsAndTheLatestStartedAmongThem()
+    {
+        var selection = new MediaSelection();
+        selection.Update("spotify", Track("A", playing: true), T0);
+        selection.Update("edge", Track("B", playing: true, MediaSource.Browser), T0.AddSeconds(5));
+        Expect.Equal("edge", selection.Current(T0.AddSeconds(6))?.Key);
+        // A new update of a player that was already playing keeps its start time.
+        selection.Update("spotify", Track("A2", playing: true), T0.AddSeconds(7));
+        Expect.Equal("edge", selection.Current(T0.AddSeconds(8))?.Key);
+        selection.Update("edge", Track("B", playing: false, MediaSource.Browser), T0.AddSeconds(9));
+        Expect.Equal("spotify", selection.Current(T0.AddSeconds(10))?.Key);
+    }
+
+    [Test]
+    public static void APausedPlayerStaysForTenMinutes()
+    {
+        var selection = new MediaSelection();
+        selection.Update("spotify", Track("A", playing: true), T0);
+        selection.Update("spotify", Track("A", playing: false), T0.AddMinutes(1));
+        // A second paused update doesn't restart the ten minutes.
+        selection.Update("spotify", Track("A", playing: false), T0.AddMinutes(5));
+        Expect.Equal("A", selection.Current(T0.AddMinutes(10.9))?.NowPlaying.Title);
+        Expect.Equal(T0.AddMinutes(11), selection.NextExpiry(T0.AddMinutes(10.9)));
+        Expect.True(selection.Current(T0.AddMinutes(11)) is null);
+        Expect.Equal(0, selection.Available(T0.AddMinutes(11)).Count);
+    }
+
+    [Test]
+    public static void APickedPlayerWinsWhileItHasSomethingToShow()
+    {
+        var selection = new MediaSelection();
+        selection.Update("spotify", Track("A", playing: false), T0);
+        selection.Update("edge", Track("B", playing: true, MediaSource.Browser), T0);
+        selection.Pinned = "spotify";
+        Expect.Equal("spotify", selection.Current(T0.AddMinutes(1))?.Key);
+        Expect.Equal("edge", selection.Current(T0.AddMinutes(11))?.Key);
+        Expect.SequenceEqual(["spotify", "edge"], selection.Available(T0.AddMinutes(1)).Select(a => a.Key));
+        selection.Update("edge", null, T0.AddMinutes(2));
+        selection.RemoveAll(n => n.Source == MediaSource.Spotify);
+        Expect.True(selection.Current(T0.AddMinutes(2)) is null);
+    }
+
+    [Test]
+    public static void PositionAdvancesWhilePlayingAndStopsAtTheEnd()
+    {
+        var playing = Track("A", playing: true);
+        Expect.Equal(TimeSpan.FromSeconds(40), playing.CurrentPosition(T0.AddSeconds(30)));
+        Expect.Equal(TimeSpan.FromMinutes(3), playing.CurrentPosition(T0.AddHours(1)));
+        var paused = playing with { IsPlaying = false };
+        Expect.Equal(TimeSpan.FromSeconds(10), paused.CurrentPosition(T0.AddSeconds(30)));
+        Expect.Near(10.0 / 180, paused.Progress(T0) ?? -1);
+        Expect.Equal("0:05", NowPlaying.FormatTime(TimeSpan.FromSeconds(5.9)));
+        Expect.Equal("12:34", NowPlaying.FormatTime(TimeSpan.FromSeconds(754)));
+        Expect.Equal("1:02:03", NowPlaying.FormatTime(TimeSpan.FromSeconds(3723)));
+        Expect.True(playing.IsSameTrack(paused));
+        Expect.False(playing.IsSameTrack(playing with { Title = "Z" }));
+    }
+
+    [Test]
+    public static void PlayersAreSortedIntoSpotifyBrowsersAndOtherApps()
+    {
+        Expect.Equal(MediaSource.Spotify, MediaSourceClassifier.Classify("Spotify.exe"));
+        Expect.Equal(MediaSource.Spotify, MediaSourceClassifier.Classify("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"));
+        Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("MSEdge", "Microsoft Edge"));
+        Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("Chrome.UNQ4JKXZ"));
+        Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("308046B0AF4A39CB", "Firefox"));
+        Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("TheBrowserCompany.Arc_ttt!Arc"));
+        Expect.Equal(MediaSource.OtherApp, MediaSourceClassifier.Classify("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "Media Player"));
+        Expect.Equal(MediaSource.OtherApp, MediaSourceClassifier.Classify("VideoLAN.VLC", "Archive Player"));
+        Expect.Equal(MediaSource.OtherApp, MediaSourceClassifier.Classify(""));
+    }
+
+    [Test]
+    public static void IndicatorsFollowTheMacsThresholds()
+    {
+        Expect.Equal(LevelGlyph.SpeakerSlash, IndicatorMath.Speaker(IndicatorMath.ShownVolume(0.8, muted: true)));
+        Expect.Equal(LevelGlyph.SpeakerWave1, IndicatorMath.Speaker(0.33));
+        Expect.Equal(LevelGlyph.SpeakerWave2, IndicatorMath.Speaker(0.34));
+        Expect.Equal(LevelGlyph.SpeakerWave3, IndicatorMath.Speaker(0.67));
+        Expect.Equal(LevelGlyph.SunMin, IndicatorMath.Sun(0.49));
+        Expect.Equal(LevelGlyph.SunMax, IndicatorMath.Sun(0.5));
+        Expect.Near(0, IndicatorMath.FillWidth(0, 100));
+        Expect.Near(7, IndicatorMath.FillWidth(0.01, 100));
+        Expect.Near(50, IndicatorMath.FillWidth(0.5, 100));
+        Expect.Near(100, IndicatorMath.FillWidth(2, 100));
+        Expect.True(new BatteryStatus(20, false, false).IsLow);
+        Expect.False(new BatteryStatus(21, false, false).IsLow);
+        Expect.False(new BatteryStatus(5, false, true).IsLow);
+    }
+
+    [Test]
+    public static void NewDefaultKindsArePlacedOnceAndRemovedOnesStayRemoved()
+    {
+        var layout = TabLayout.Default("Home").AdoptNewKinds(WidgetCatalog.All, "More");
+        Expect.SequenceEqual(["media"], layout.Tabs[0].Widgets);
+        Expect.SequenceEqual(["media"], layout.SeenKinds);
+        var removed = layout.RemoveWidget("media").AdoptNewKinds(WidgetCatalog.All, "More");
+        Expect.Equal(0, removed.Tabs[0].Widgets.Count);
+        Expect.True(TabLayout.UsedUnits(layout.Tabs[0]) == 2);
+    }
+
+    [Test]
+    public static void AFullTabSendsTheNextWidgetToAMoreTab()
+    {
+        var full = new TabLayout([new PanelTab("home", "Home", "house", ["a", "b", "c", "d", "e", "f"])], []);
+        var placed = full.Place("media", "More");
+        Expect.SequenceEqual(["home", "more-1"], placed.Tabs.Select(t => t.Id));
+        Expect.Equal("square.grid.2x2", placed.Tabs[1].Symbol);
+        Expect.Equal("More", placed.Tabs[1].Title);
+        Expect.True(ReferenceEquals(placed, placed.Place("media", "More")));
+        Expect.False(full.TryMoveWidget("media", "home", 0, out _));
+        Expect.True(placed.TryMoveWidget("a", "more-1", 0, out var moved));
+        Expect.SequenceEqual(["a", "media"], moved.Tabs[1].Widgets);
+        Expect.SequenceEqual(["b", "c", "d", "e", "f"], moved.Tabs[0].Widgets);
+    }
+}

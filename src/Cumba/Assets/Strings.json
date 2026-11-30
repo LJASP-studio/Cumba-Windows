@@ -455,6 +455,13 @@
       "es-419": "Monoespaciado",
       "fr": "Chasse fixe"
     },
+    "More": {
+      "en": "More",
+      "tr": "Daha Fazla",
+      "es": "Más",
+      "es-419": "Más",
+      "fr": "Plus"
+    },
     "Move Down": {
       "en": "Move Down",
       "tr": "Aşağı Taşı",

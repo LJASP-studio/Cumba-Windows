@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Cumba.Core.Widgets;
 
 namespace Cumba.Core.Layout;
 
@@ -164,6 +165,69 @@ public sealed record TabLayout(IReadOnlyList<PanelTab> Tabs, IReadOnlyList<strin
         tabs[index] = tabs[index] with { Title = title ?? tabs[index].Title, Symbol = symbol ?? tabs[index].Symbol };
         return this with { Tabs = tabs };
     }
+
+    /// <summary>
+    /// Places kinds this layout hasn't seen before: those added by default go to the first tab
+    /// with room, or to a new "More" tab; the rest only become known and wait in the gallery.
+    /// Kinds the user removed stay removed, as on the Mac.
+    /// </summary>
+    public TabLayout AdoptNewKinds(IReadOnlyList<WidgetKind> kinds, string moreTitle)
+    {
+        var layout = this;
+        foreach (var kind in kinds.Where(k => !SeenKinds.Contains(k.Id) && k.AddedByDefault))
+        {
+            layout = layout.Place(kind.Id, moreTitle);
+        }
+        return layout with { SeenKinds = [.. layout.SeenKinds.Union(kinds.Select(k => k.Id)).Distinct().Order(StringComparer.Ordinal)] };
+    }
+
+    /// <summary>Puts a kind in the first tab with room, or in a new "More" tab; nothing when it's already in one.</summary>
+    public TabLayout Place(string kind, string moreTitle, int capacity = WidgetCatalog.UnitsPerTab)
+    {
+        if (Contains(kind))
+        {
+            return this;
+        }
+        var units = WidgetCatalog.UnitsOf(kind);
+        var tabs = Tabs.ToList();
+        var index = tabs.FindIndex(t => UsedUnits(t) + units <= capacity);
+        if (index >= 0)
+        {
+            tabs[index] = tabs[index] with { Widgets = [.. tabs[index].Widgets, kind] };
+        }
+        else
+        {
+            var number = tabs.Count;
+            tabs.Add(new PanelTab($"more-{number}", moreTitle, number > 1 ? "square.grid.3x3" : "square.grid.2x2", [kind]));
+        }
+        return this with { Tabs = tabs };
+    }
+
+    /// <summary>Takes a widget out of whichever tab holds it.</summary>
+    public TabLayout RemoveWidget(string kind) =>
+        this with { Tabs = [.. Tabs.Select(t => t.Widgets.Contains(kind) ? t with { Widgets = [.. t.Widgets.Where(k => k != kind)] } : t)] };
+
+    /// <summary>Puts a widget in a tab at an index, taking it out of the tab it was in; false when it doesn't fit.</summary>
+    public bool TryMoveWidget(string kind, string tabId, int index, out TabLayout result, int capacity = WidgetCatalog.UnitsPerTab)
+    {
+        result = this;
+        var without = RemoveWidget(kind);
+        var target = without.IndexOf(tabId);
+        if (target < 0 || UsedUnits(without.Tabs[target]) + WidgetCatalog.UnitsOf(kind) > capacity)
+        {
+            return false;
+        }
+        var tabs = without.Tabs.ToList();
+        var widgets = tabs[target].Widgets.ToList();
+        widgets.Insert(Math.Clamp(index, 0, widgets.Count), kind);
+        tabs[target] = tabs[target] with { Widgets = widgets };
+        result = without with { Tabs = tabs };
+        return true;
+    }
+
+    public bool Contains(string kind) => Tabs.Any(t => t.Widgets.Contains(kind));
+
+    public static int UsedUnits(PanelTab tab) => tab.Widgets.Sum(WidgetCatalog.UnitsOf);
 
     /// <summary>Moves a tab to a new index among the tabs.</summary>
     public TabLayout MoveTab(string id, int newIndex)
