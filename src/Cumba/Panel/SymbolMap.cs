@@ -26,6 +26,10 @@ internal static class SymbolMap
         ["target"] = ("\uF272", "\uF272"),
         ["cup.and.saucer"] = ("\uEC32", "\uEC32"),
         ["cpu"] = ("\uEEA1", "\uEEA1"),
+        ["doc.on.clipboard"] = ("\uE77F", "\uE77F"),
+        ["web.camera"] = ("\uE8B8", "\uE8B8"),
+        ["text.aligncenter"] = ("\uE8E3", "\uE8E3"),
+        ["square.stack.3d.up"] = ("\uE81E", "\uE81E"),
         ["pin"] = ("", ""),
     };
 

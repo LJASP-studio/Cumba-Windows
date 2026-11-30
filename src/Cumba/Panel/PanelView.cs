@@ -41,6 +41,7 @@ internal sealed class PanelView : Grid
     private readonly FontIcon pinIcon = new() { FontFamily = new FontFamily(SymbolMap.FontFamily) };
     private readonly Visual stripVisual;
     private double pageWidth = 1;
+    private bool isOpen;
 
     public PanelView(AppModel model, TabState tabs, WidgetContext widgets)
     {
@@ -81,7 +82,11 @@ internal sealed class PanelView : Grid
 
         ElementCompositionPreview.SetIsTranslationEnabled(strip, true);
         stripVisual = ElementCompositionPreview.GetElementVisual(strip);
-        tabs.Changed += animated => ShowPage(animated);
+        tabs.Changed += animated =>
+        {
+            ShowPage(animated);
+            UpdateOnScreen();
+        };
     }
 
     /// <summary>Behind the content; fades in on its own when the panel opens.</summary>
@@ -124,6 +129,7 @@ internal sealed class PanelView : Grid
         }
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(false);
+        UpdateOnScreen();
     }
 
     /// <summary>Whether a request covers the tab; swipes between tabs stop while it does.</summary>
@@ -142,7 +148,14 @@ internal sealed class PanelView : Grid
     }
 
     /// <summary>The panel opened or closed.</summary>
-    public void SetOpen(bool open) => pages.SetOnScreen(open);
+    public void SetOpen(bool open)
+    {
+        isOpen = open;
+        UpdateOnScreen();
+    }
+
+    private void UpdateOnScreen() =>
+        pages.SetOnScreen(isOpen, tabs.Current?.Id);
 
     private void ShowPage(bool animated)
     {

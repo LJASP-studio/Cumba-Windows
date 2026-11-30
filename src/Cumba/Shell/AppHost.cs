@@ -68,6 +68,7 @@ internal sealed class AppHost
         var pomodoro = services.Add(new Widgets.PomodoroService(queue, model, live, timing));
         keepAwake = services.Add(new Widgets.KeepAwakeService(queue, model, live, timing));
         services.Add(new Widgets.SystemStatsService(queue));
+        var clipboard = services.Add(new Widgets.ClipHistory.ClipboardService(queue, model));
         // Until the agents service lands, events are only counted (names, never bodies).
         hub = new Agents.AgentHub(queue, (agent, body, origin, cancel) =>
         {
@@ -94,6 +95,7 @@ internal sealed class AppHost
         timer.Start();
         pomodoro.Start();
         keepAwake.Start();
+        clipboard.Start();
         hub.Start();
         SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
         if (LaunchOptions.Current.OpensSettings)

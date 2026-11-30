@@ -1,5 +1,10 @@
 using Cumba.Preferences;
 using Cumba.Shell;
+using Cumba.Widgets.ClipHistory;
+using Cumba.Widgets.Mirror;
+using Cumba.Widgets.Shortcuts;
+using Cumba.Widgets.Teleprompter;
+using Cumba.Widgets.Tray;
 using Microsoft.UI.Xaml;
 using Color = Windows.UI.Color;
 
@@ -32,9 +37,14 @@ internal static class WidgetRegistry
         MediaWidget.Info,
         TimerWidget.Info,
         BatteryWidget.Info,
+        TrayWidget.Info,
+        MirrorWidget.Info,
+        ShortcutsWidget.Info,
         SystemStatsWidget.Info,
         KeepAwakeWidget.Info,
         PomodoroWidget.Info,
+        ClipboardWidget.Info,
+        TeleprompterWidget.Info,
     ];
 
     public static WidgetInfo? Find(string kind) => All.FirstOrDefault(i => i.Kind == kind);

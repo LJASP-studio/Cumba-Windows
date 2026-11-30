@@ -42,12 +42,16 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
         return pages;
     }
 
-    /// <summary>The panel opened or closed; widgets with clocks run them only while it's open.</summary>
-    public void SetOnScreen(bool open)
+    /// <summary>
+    /// Which widgets are on screen: those of the shown tab while the panel is open. Clocks,
+    /// the camera and capture hiding run only then, as on the Mac.
+    /// </summary>
+    public void SetOnScreen(bool open, string? tabId)
     {
-        foreach (var widget in widgets.Values)
+        var prefix = tabId + "/";
+        foreach (var (key, widget) in widgets)
         {
-            widget.SetOnScreen(open);
+            widget.SetOnScreen(open && tabId is not null && key.StartsWith(prefix, StringComparison.Ordinal));
         }
     }
 

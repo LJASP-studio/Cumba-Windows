@@ -232,3 +232,39 @@ System
 CPU and memory use
 CPU
 Memory
+Clipboard History
+What you copied lately: text, links, images and files, kept in memory only
+Clipboard
+What you copy appears here.
+Link
+Image
+File
+%lld Files
+Screenshot
+Copy
+Copy again
+Copied
+Add new screenshots
+Clear History
+Tray
+Drop files here
+Clear Tray
+Open
+Remove from Tray
+Mirror
+Your camera as a quick mirror
+Click to Show the Camera
+Click to turn the camera off
+Camera mirror
+Open Privacy Settings
+Camera
+Teleprompter
+Scrolls your script under the camera while you talk
+Add your script in Settings > Widgets.
+Back to Start
+Script
+Speed
+Text Size
+Shortcuts
+Choose Shortcuts
+Pick up to %lld shortcuts to show in the panel.

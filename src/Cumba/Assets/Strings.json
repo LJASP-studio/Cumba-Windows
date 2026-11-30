@@ -35,6 +35,28 @@
       "es-419": "Carga completa en {0}",
       "fr": "Pleine charge dans {0}"
     },
+    "%lld Files": {
+      "en": {
+        "one": "{0} File",
+        "other": "{0} Files"
+      },
+      "tr": "{0} Dosya",
+      "es": {
+        "one": "{0} archivo",
+        "many": "{0} de archivos",
+        "other": "{0} archivos"
+      },
+      "es-419": {
+        "one": "{0} archivo",
+        "many": "{0} de archivos",
+        "other": "{0} archivos"
+      },
+      "fr": {
+        "one": "{0} fichier",
+        "many": "{0} de fichiers",
+        "other": "{0} fichiers"
+      }
+    },
     "%lld of %lld rounds": {
       "en": "{0} of {1} rounds",
       "tr": "{0} / {1} tur",
@@ -98,12 +120,26 @@
       "es-419": "Agregar widget",
       "fr": "Ajouter un widget"
     },
+    "Add new screenshots": {
+      "en": "Add new screenshots",
+      "tr": "Yeni ekran resimlerini ekle",
+      "es": "Añadir capturas de pantalla nuevas",
+      "es-419": "Agregar capturas de pantalla nuevas",
+      "fr": "Ajouter les nouvelles captures d’écran"
+    },
     "Add widgets from the gallery below.": {
       "en": "Add widgets from the gallery below.",
       "tr": "Aşağıdaki galeriden widget ekleyin.",
       "es": "Añade widgets desde la galería de abajo.",
       "es-419": "Agrega widgets desde la galería de abajo.",
       "fr": "Ajoutez des widgets depuis la galerie ci-dessous."
+    },
+    "Add your script in Settings > Widgets.": {
+      "en": "Add your script in Settings > Widgets.",
+      "tr": "Metninizi Ayarlar > Widget'lar bölümünden ekleyin.",
+      "es": "Añade tu texto en Ajustes > Widgets.",
+      "es-419": "Agrega tu texto en Configuración > Widgets.",
+      "fr": "Ajoutez votre texte dans Réglages > Widgets."
     },
     "Agents": {
       "en": "Agents",
@@ -174,6 +210,13 @@
       "es": "Arriba",
       "es-419": "Arriba",
       "fr": "En haut"
+    },
+    "Back to Start": {
+      "en": "Back to Start",
+      "tr": "Başa Dön",
+      "es": "Volver al principio",
+      "es-419": "Volver al principio",
+      "fr": "Revenir au début"
     },
     "Back to focus": {
       "en": "Back to focus",
@@ -280,12 +323,26 @@
       "es-419": "Uso de CPU y memoria",
       "fr": "Utilisation du processeur et de la mémoire"
     },
+    "Camera": {
+      "en": "Camera",
+      "tr": "Kamera",
+      "es": "Cámara",
+      "es-419": "Cámara",
+      "fr": "Caméra"
+    },
     "Camera in use": {
       "en": "Camera in use",
       "tr": "Kamera kullanılıyor",
       "es": "Cámara en uso",
       "es-419": "Cámara en uso",
       "fr": "Caméra en cours d’utilisation"
+    },
+    "Camera mirror": {
+      "en": "Camera mirror",
+      "tr": "Kamera aynası",
+      "es": "Espejo de cámara",
+      "es-419": "Espejo de cámara",
+      "fr": "Miroir caméra"
     },
     "Cancel": {
       "en": "Cancel",
@@ -300,6 +357,13 @@
       "es": "Nivel de carga, estado de carga y tiempo restante",
       "es-419": "Nivel de carga, estado de carga y tiempo restante",
       "fr": "Niveau de charge, recharge et autonomie restante"
+    },
+    "Choose Shortcuts": {
+      "en": "Choose Shortcuts",
+      "tr": "Kısayol Seç",
+      "es": "Elegir atajos",
+      "es-419": "Elegir atajos",
+      "fr": "Choisir des raccourcis"
     },
     "Citrus": {
       "en": "Citrus",
@@ -321,6 +385,48 @@
       "es": "Las preguntas de Claude muestran sus opciones en la muesca, y un plan se puede aprobar o devolver para cambios desde allí. Aprobar un plan no cambia el modo de permisos.",
       "es-419": "Las preguntas de Claude muestran sus opciones en la muesca, y un plan se puede aprobar o devolver para cambios desde allí. Aprobar un plan no cambia el modo de permisos.",
       "fr": "Les questions de Claude affichent leurs choix dans l’encoche, et un plan peut y être approuvé ou renvoyé pour modification. Approuver un plan ne change pas le mode d’autorisation."
+    },
+    "Clear History": {
+      "en": "Clear History",
+      "tr": "Geçmişi Temizle",
+      "es": "Borrar historial",
+      "es-419": "Borrar historial",
+      "fr": "Effacer l’historique"
+    },
+    "Clear Tray": {
+      "en": "Clear Tray",
+      "tr": "Rafı Temizle",
+      "es": "Vaciar bandeja",
+      "es-419": "Vaciar bandeja",
+      "fr": "Vider l’étagère"
+    },
+    "Click to Show the Camera": {
+      "en": "Click to Show the Camera",
+      "tr": "Kamerayı göstermek için tıklayın",
+      "es": "Haz clic para mostrar la cámara",
+      "es-419": "Haz clic para mostrar la cámara",
+      "fr": "Cliquez pour afficher la caméra"
+    },
+    "Click to turn the camera off": {
+      "en": "Click to turn the camera off",
+      "tr": "Kamerayı kapatmak için tıklayın",
+      "es": "Haz clic para apagar la cámara",
+      "es-419": "Haz clic para apagar la cámara",
+      "fr": "Cliquez pour désactiver la caméra"
+    },
+    "Clipboard": {
+      "en": "Clipboard",
+      "tr": "Pano",
+      "es": "Portapapeles",
+      "es-419": "Portapapeles",
+      "fr": "Presse-papiers"
+    },
+    "Clipboard History": {
+      "en": "Clipboard History",
+      "tr": "Pano Geçmişi",
+      "es": "Historial del portapapeles",
+      "es-419": "Historial del portapapeles",
+      "fr": "Historique du presse-papiers"
     },
     "Close delay": {
       "en": "Close delay",
@@ -370,6 +476,27 @@
       "es": "Compacto",
       "es-419": "Compacto",
       "fr": "Compact"
+    },
+    "Copied": {
+      "en": "Copied",
+      "tr": "Kopyalandı",
+      "es": "Copiado",
+      "es-419": "Copiado",
+      "fr": "Copié"
+    },
+    "Copy": {
+      "en": "Copy",
+      "tr": "Kopyala",
+      "es": "Copiar",
+      "es-419": "Copiar",
+      "fr": "Copier"
+    },
+    "Copy again": {
+      "en": "Copy again",
+      "tr": "Yeniden kopyala",
+      "es": "Copiar de nuevo",
+      "es-419": "Copiar de nuevo",
+      "fr": "Copier à nouveau"
     },
     "Corner radius": {
       "en": "Corner radius",
@@ -434,6 +561,13 @@
       "es-419": "Puntos",
       "fr": "Points"
     },
+    "Drop files here": {
+      "en": "Drop files here",
+      "tr": "Dosyaları buraya bırakın",
+      "es": "Suelta archivos aquí",
+      "es-419": "Suelta archivos aquí",
+      "fr": "Déposez des fichiers ici"
+    },
     "Duration": {
       "en": "Duration",
       "tr": "Süre",
@@ -468,6 +602,13 @@
       "es": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
       "es-419": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
       "fr": "De discrètes silhouettes de palmiers dans les coins inférieurs du panneau ouvert."
+    },
+    "File": {
+      "en": "File",
+      "tr": "Dosya",
+      "es": "Archivo",
+      "es-419": "Archivo",
+      "fr": "Fichier"
     },
     "Focus": {
       "en": "Focus",
@@ -560,6 +701,13 @@
       "es-419": "Cómo se abre y se cierra el panel.",
       "fr": "Comment le panneau s’ouvre et se ferme."
     },
+    "Image": {
+      "en": "Image",
+      "tr": "Görsel",
+      "es": "Imagen",
+      "es-419": "Imagen",
+      "fr": "Image"
+    },
     "Import…": {
       "en": "Import…",
       "tr": "İçe Aktar…",
@@ -616,6 +764,13 @@
       "es-419": "Mantener activo",
       "fr": "Garder éveillé"
     },
+    "Link": {
+      "en": "Link",
+      "tr": "Bağlantı",
+      "es": "Enlace",
+      "es-419": "Enlace",
+      "fr": "Lien"
+    },
     "Long Break": {
       "en": "Long Break",
       "tr": "Uzun Mola",
@@ -671,6 +826,13 @@
       "es": "Medianoche",
       "es-419": "Medianoche",
       "fr": "Minuit"
+    },
+    "Mirror": {
+      "en": "Mirror",
+      "tr": "Ayna",
+      "es": "Espejo",
+      "es-419": "Espejo",
+      "fr": "Miroir"
     },
     "Monospaced": {
       "en": "Monospaced",
@@ -812,6 +974,20 @@
       "es-419": "Al pasar el puntero",
       "fr": "Au survol"
     },
+    "Open": {
+      "en": "Open",
+      "tr": "Aç",
+      "es": "Abrir",
+      "es-419": "Abrir",
+      "fr": "Ouvrir"
+    },
+    "Open Privacy Settings": {
+      "en": "Open Privacy Settings",
+      "tr": "Gizlilik Ayarlarını Aç",
+      "es": "Abrir los ajustes de privacidad",
+      "es-419": "Abrir la configuración de privacidad",
+      "fr": "Ouvrir les réglages de confidentialité"
+    },
     "Open delay": {
       "en": "Open delay",
       "tr": "Açılma gecikmesi",
@@ -881,6 +1057,13 @@
       "es": "Elige un tema y el estilo de las pestañas, ajusta el tamaño del panel y crea tu propio aspecto.",
       "es-419": "Elige un tema y el estilo de las pestañas, ajusta el tamaño del panel y crea tu propio aspecto.",
       "fr": "Choisissez un thème et le style des onglets, réglez la taille du panneau et créez votre propre apparence."
+    },
+    "Pick up to %lld shortcuts to show in the panel.": {
+      "en": "Pick up to {0} shortcuts to show in the panel.",
+      "tr": "Panelde göstermek için en fazla {0} kısayol seçin.",
+      "es": "Elige hasta {0} atajos para mostrar en el panel.",
+      "es-419": "Elige hasta {0} atajos para mostrar en el panel.",
+      "fr": "Choisissez jusqu’à {0} raccourcis à afficher dans le panneau."
     },
     "Pin panel": {
       "en": "Pin panel",
@@ -965,6 +1148,13 @@
       "es": "Quitar pestaña",
       "es-419": "Quitar pestaña",
       "fr": "Retirer l’onglet"
+    },
+    "Remove from Tray": {
+      "en": "Remove from Tray",
+      "tr": "Raftan Kaldır",
+      "es": "Quitar de la bandeja",
+      "es-419": "Quitar de la bandeja",
+      "fr": "Retirer de l’étagère"
     },
     "Remove…": {
       "en": "Remove…",
@@ -1057,6 +1247,27 @@
       "es-419": "Al guardar, el archivo también se reescribe en un formato estándar (claves ordenadas y sangría de dos espacios). Su contenido solo cambia como se muestra abajo.",
       "fr": "L’enregistrement réécrit aussi le fichier dans un format standard (clés triées, indentation de deux espaces). Son contenu ne change que comme indiqué ci-dessous."
     },
+    "Screenshot": {
+      "en": "Screenshot",
+      "tr": "Ekran resmi",
+      "es": "Captura de pantalla",
+      "es-419": "Captura de pantalla",
+      "fr": "Capture d’écran"
+    },
+    "Script": {
+      "en": "Script",
+      "tr": "Metin",
+      "es": "Texto",
+      "es-419": "Texto",
+      "fr": "Texte"
+    },
+    "Scrolls your script under the camera while you talk": {
+      "en": "Scrolls your script under the camera while you talk",
+      "tr": "Siz konuşurken metninizi kameranın altında kaydırır",
+      "es": "Desplaza tu texto bajo la cámara mientras hablas",
+      "es-419": "Desplaza tu texto bajo la cámara mientras hablas",
+      "fr": "Fait défiler votre texte sous la caméra pendant que vous parlez"
+    },
     "Search Settings": {
       "en": "Search Settings",
       "tr": "Ayarlarda Ara",
@@ -1098,6 +1309,13 @@
       "es": "Descanso corto",
       "es-419": "Descanso corto",
       "fr": "Pause courte"
+    },
+    "Shortcuts": {
+      "en": "Shortcuts",
+      "tr": "Kısayollar",
+      "es": "Atajos",
+      "es-419": "Atajos",
+      "fr": "Raccourcis"
     },
     "Show a list when several sessions run": {
       "en": "Show a list when several sessions run",
@@ -1147,6 +1365,13 @@
       "es": "Negro liso",
       "es-419": "Negro sólido",
       "fr": "Noir uni"
+    },
+    "Speed": {
+      "en": "Speed",
+      "tr": "Hız",
+      "es": "Velocidad",
+      "es-419": "Velocidad",
+      "fr": "Vitesse"
     },
     "Start": {
       "en": "Start",
@@ -1225,12 +1450,26 @@
       "es-419": "Pestañas",
       "fr": "Onglets"
     },
+    "Teleprompter": {
+      "en": "Teleprompter",
+      "tr": "Teleprompter",
+      "es": "Teleprónter",
+      "es-419": "Teleprónter",
+      "fr": "Prompteur"
+    },
     "Text": {
       "en": "Text",
       "tr": "Metin",
       "es": "Texto",
       "es-419": "Texto",
       "fr": "Texte"
+    },
+    "Text Size": {
+      "en": "Text Size",
+      "tr": "Yazı Boyutu",
+      "es": "Tamaño del texto",
+      "es-419": "Tamaño del texto",
+      "fr": "Taille du texte"
     },
     "Text size": {
       "en": "Text size",
@@ -1308,6 +1547,13 @@
       "es": "Hoy: {0}",
       "es-419": "Hoy: {0}",
       "fr": "Aujourd’hui : {0}"
+    },
+    "Tray": {
+      "en": "Tray",
+      "tr": "Raf",
+      "es": "Bandeja",
+      "es-419": "Bandeja",
+      "fr": "Étagère"
     },
     "Try it: rest the pointer on the notch": {
       "en": "Try it: rest the pointer on the notch",
@@ -1400,6 +1646,20 @@
       "es-419": "Volumen, brillo, batería y el micrófono o la cámara, junto a la muesca.",
       "fr": "Volume, luminosité, batterie, micro ou caméra, à côté de l’encoche."
     },
+    "What you copied lately: text, links, images and files, kept in memory only": {
+      "en": "What you copied lately: text, links, images and files, kept in memory only",
+      "tr": "Son kopyaladıklarınız: metin, bağlantı, görsel ve dosyalar; yalnızca bellekte tutulur",
+      "es": "Lo último que has copiado: texto, enlaces, imágenes y archivos, solo en memoria",
+      "es-419": "Lo último que copiaste: texto, enlaces, imágenes y archivos, solo en memoria",
+      "fr": "Vos dernières copies : texte, liens, images et fichiers, conservés uniquement en mémoire"
+    },
+    "What you copy appears here.": {
+      "en": "What you copy appears here.",
+      "tr": "Kopyaladıklarınız burada görünür.",
+      "es": "Lo que copies aparecerá aquí.",
+      "es-419": "Lo que copies aparecerá aquí.",
+      "fr": "Ce que vous copiez apparaît ici."
+    },
     "Where the open panel's tabs are and how they look.": {
       "en": "Where the open panel's tabs are and how they look.",
       "tr": "Açık paneldeki sekmelerin yeri ve görünüşü.",
@@ -1448,6 +1708,13 @@
       "es": "Ancho junto a la muesca",
       "es-419": "Ancho junto a la muesca",
       "fr": "Largeur à côté de l’encoche"
+    },
+    "Your camera as a quick mirror": {
+      "en": "Your camera as a quick mirror",
+      "tr": "Kameranızla hızlı bir ayna",
+      "es": "Tu cámara como un espejo rápido",
+      "es-419": "Tu cámara como un espejo rápido",
+      "fr": "Votre caméra en guise de miroir"
     },
     "Your tabs and the widgets in them, and every widget there is.": {
       "en": "Your tabs and the widgets in them, and every widget there is.",
