@@ -74,6 +74,14 @@ internal sealed partial class AppearancePage
         var palms = SettingsUi.Card(L("Palm trees"), SettingsUi.Toggle(theme.Scenery == Scenery.Palms,
             on => Change(t => t with { Scenery = on ? Scenery.Palms : null })),
             L("Faint palm silhouettes in the bottom corners of the open panel."));
+        var indicatorCombo = SettingsUi.Combo(
+            [L("Theme colors"), L("White"), L("Blue"), L("Green"), L("Orange"), L("Pink"), L("Purple")], (int)theme.IndicatorColor,
+            index => Change(t => t with { IndicatorColor = (IndicatorColor)index }));
+        // While the list is open, the notch shows a sample level in the color under the pointer.
+        indicatorCombo.DropDownOpened += (_, _) => Model.SetPreview(Shell.PanelPreview.Peek);
+        indicatorCombo.DropDownClosed += (_, _) => Model.SetPreview(Shell.PanelPreview.Open);
+        var indicator = SettingsUi.Card(L("Volume and brightness"), indicatorCombo,
+            L("Color of the volume and brightness levels beside the notch."));
         var font = SettingsUi.Card(L("Font"), SettingsUi.Combo(
             [L("Default"), L("Rounded"), L("Monospaced"), L("Serif")], (int)theme.FontDesign,
             index => Change(t => t with { FontDesign = (ThemeFontDesign)index })));
@@ -82,7 +90,7 @@ internal sealed partial class AppearancePage
             ColorCard(L("Text"), theme.Foreground, (t, c) => t with { Foreground = c }, out _),
             ColorCard(L("Secondary text"), theme.Secondary, (t, c) => t with { Secondary = c }, out _),
             ColorCard(L("Accent"), theme.Accent, (t, c) => t with { Accent = c }, out _),
-            neon, edge, palms, font));
+            neon, edge, palms, indicator, font));
 
         // Shape.
         column.Children.Add(SettingsUi.Section(L("Shape")));

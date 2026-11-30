@@ -114,7 +114,10 @@ internal sealed class LowBatteryPeek : PeekContent
     public void Set(int newPercent)
     {
         percent = Math.Clamp(newPercent, 0, 100);
-        arcGeometry.TrimEnd = percent / 100f;
+        // The ellipse's path runs counterclockwise on screen; trimming its end keeps the arc
+        // running clockwise from the top, as on the Mac.
+        arcGeometry.TrimStart = 1 - percent / 100f;
+        arcGeometry.TrimEnd = 1;
         percentText.Text = (percent / 100.0).ToString("P0", culture);
     }
 

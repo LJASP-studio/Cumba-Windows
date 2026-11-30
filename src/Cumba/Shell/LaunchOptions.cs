@@ -3,7 +3,10 @@ namespace Cumba.Shell;
 /// <summary>
 /// Developer flags, for testing and screenshots: --lang tr, --data &lt;folder&gt;,
 /// --settings [page], --pin (opens and pins the panel); for start-up tests --slow-start
-/// &lt;seconds&gt; and --fail-start.
+/// &lt;seconds&gt; and --fail-start; for machines without them --fake-battery &lt;percent&gt;
+/// (on battery) and --fake-brightness (a change every few seconds); for screenshots
+/// --hold-levels (volume and brightness stay 8 seconds) and --fake-privacy (camera and
+/// microphone shown in use, without touching either).
 /// </summary>
 internal sealed record LaunchOptions
 {
@@ -14,6 +17,10 @@ internal sealed record LaunchOptions
     public bool Pins { get; init; }
     public double SlowStart { get; init; }
     public bool FailsStart { get; init; }
+    public int? FakeBattery { get; init; }
+    public bool FakeBrightness { get; init; }
+    public bool HoldsLevels { get; init; }
+    public bool FakePrivacy { get; init; }
 
     public static LaunchOptions Current { get; private set; } = new();
 
@@ -31,6 +38,10 @@ internal sealed record LaunchOptions
                 "--pin" => options with { Pins = true },
                 "--slow-start" => options with { SlowStart = double.TryParse(Next(), System.Globalization.CultureInfo.InvariantCulture, out var seconds) ? seconds : 5 },
                 "--fail-start" => options with { FailsStart = true },
+                "--fake-battery" => options with { FakeBattery = int.TryParse(Next(), out var percent) ? percent : 15 },
+                "--fake-brightness" => options with { FakeBrightness = true },
+                "--hold-levels" => options with { HoldsLevels = true },
+                "--fake-privacy" => options with { FakePrivacy = true },
                 _ => options,
             };
         }

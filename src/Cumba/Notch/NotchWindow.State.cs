@@ -30,6 +30,7 @@ internal sealed partial class NotchWindow
     {
         PanelPreview.Open => NotchState.Pinned,
         PanelPreview.Closed => NotchState.Closed,
+        PanelPreview.Peek => NotchState.Peek,
         _ => driver.State,
     };
 
@@ -54,6 +55,7 @@ internal sealed partial class NotchWindow
         if (what.HasFlag(ModelChange.Preview))
         {
             driver.RestsClosed = model.Preview == PanelPreview.Closed;
+            RefreshPeek();
             ShowState(animate: true);
         }
     }

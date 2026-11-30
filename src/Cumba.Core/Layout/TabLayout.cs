@@ -203,26 +203,54 @@ public sealed record TabLayout(IReadOnlyList<PanelTab> Tabs, IReadOnlyList<strin
         return this with { Tabs = tabs };
     }
 
-    /// <summary>Takes a widget out of whichever tab holds it.</summary>
+    /// <summary>Takes a widget out of every tab.</summary>
     public TabLayout RemoveWidget(string kind) =>
         this with { Tabs = [.. Tabs.Select(t => t.Widgets.Contains(kind) ? t with { Widgets = [.. t.Widgets.Where(k => k != kind)] } : t)] };
 
-    /// <summary>Puts a widget in a tab at an index, taking it out of the tab it was in; false when it doesn't fit.</summary>
-    public bool TryMoveWidget(string kind, string tabId, int index, out TabLayout result, int capacity = WidgetCatalog.UnitsPerTab)
+    /// <summary>Takes a widget out of one tab; it stays in the others, as on the Mac.</summary>
+    public TabLayout RemoveWidget(string kind, string tabId) => Change(tabId, t => t with { Widgets = [.. t.Widgets.Where(k => k != kind)] });
+
+    /// <summary>A kind fits in a tab when it's already there or the tab has room for its units.</summary>
+    public bool Fits(string kind, string tabId, int capacity = WidgetCatalog.UnitsPerTab) =>
+        Tab(tabId) is { } tab && (tab.Widgets.Contains(kind) || UsedUnits(tab) + WidgetCatalog.UnitsOf(kind) <= capacity);
+
+    /// <summary>Adds a kind at the end of a tab when it fits there; false when the tab is full.</summary>
+    public bool TryAddWidget(string kind, string tabId, out TabLayout result)
     {
         result = this;
-        var without = RemoveWidget(kind);
-        var target = without.IndexOf(tabId);
-        if (target < 0 || UsedUnits(without.Tabs[target]) + WidgetCatalog.UnitsOf(kind) > capacity)
+        if (!Fits(kind, tabId))
         {
             return false;
         }
-        var tabs = without.Tabs.ToList();
-        var widgets = tabs[target].Widgets.ToList();
-        widgets.Insert(Math.Clamp(index, 0, widgets.Count), kind);
-        tabs[target] = tabs[target] with { Widgets = widgets };
-        result = without with { Tabs = tabs };
+        result = Change(tabId, t => t.Widgets.Contains(kind) ? t : t with { Widgets = [.. t.Widgets, kind] });
         return true;
+    }
+
+    /// <summary>Moves a widget one place up (-1) or down (+1) within its tab.</summary>
+    public TabLayout MoveWidget(string kind, string tabId, int offset) => Change(tabId, t =>
+    {
+        var widgets = t.Widgets.ToList();
+        var from = widgets.IndexOf(kind);
+        var to = from + offset;
+        if (from < 0 || to < 0 || to >= widgets.Count)
+        {
+            return t;
+        }
+        widgets.RemoveAt(from);
+        widgets.Insert(to, kind);
+        return t with { Widgets = widgets };
+    });
+
+    private TabLayout Change(string tabId, Func<PanelTab, PanelTab> change)
+    {
+        var index = IndexOf(tabId);
+        if (index < 0)
+        {
+            return this;
+        }
+        var tabs = Tabs.ToList();
+        tabs[index] = change(tabs[index]);
+        return this with { Tabs = tabs };
     }
 
     public bool Contains(string kind) => Tabs.Any(t => t.Widgets.Contains(kind));

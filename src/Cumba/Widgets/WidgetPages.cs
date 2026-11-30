@@ -11,7 +11,8 @@ namespace Cumba.Widgets;
 /// <summary>
 /// The panel's pages, one per tab: the tab's widgets side by side, each as wide as its units
 /// (the Mac's WidgetRow), with a faint line between them; an empty tab offers to add widgets.
-/// Widgets live as long as they're in a tab, so a new layout moves them rather than rebuilding.
+/// A widget can be in several tabs (as on the Mac), each with its own view; a view lives as
+/// long as its tab holds it, so a new layout moves it rather than building it again.
 /// </summary>
 internal sealed class WidgetPages(WidgetContext context, Localizer strings)
 {
@@ -22,8 +23,8 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
     /// <summary>Builds one page per tab for the panel's width and look.</summary>
     public List<FrameworkElement> Build(IReadOnlyList<PanelTab> tabs, PanelLook look, double pageWidth)
     {
-        var kinds = tabs.SelectMany(t => t.Widgets).Where(k => WidgetCatalog.Find(k) is not null).ToHashSet();
-        foreach (var gone in widgets.Keys.Where(k => !kinds.Contains(k)).ToList())
+        var keys = tabs.SelectMany(t => t.Widgets.Select(k => Key(t, k))).ToHashSet();
+        foreach (var gone in widgets.Keys.Where(k => !keys.Contains(k)).ToList())
         {
             widgets[gone].Close();
             widgets.Remove(gone);
@@ -58,7 +59,7 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
         for (var i = 0; i < kinds.Count; i++)
         {
             page.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(WidgetCatalog.UnitsOf(kinds[i]), GridUnitType.Star) });
-            var widget = Widget(kinds[i]);
+            var widget = Widget(tab, kinds[i]);
             widget.Apply(look, detailed: kinds.Count == 1);
             Grid.SetColumn(widget, i);
             page.Children.Add(widget);
@@ -80,16 +81,18 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
         return page;
     }
 
-    private PanelWidget Widget(string kind)
+    private static string Key(PanelTab tab, string kind) => tab.Id + "/" + kind;
+
+    private PanelWidget Widget(PanelTab tab, string kind)
     {
-        if (!widgets.TryGetValue(kind, out var widget))
+        if (!widgets.TryGetValue(Key(tab, kind), out var widget))
         {
             widget = kind switch
             {
                 "media" => new MediaWidget(context, strings),
                 _ => throw new ArgumentException($"no widget {kind}"),
             };
-            widgets[kind] = widget;
+            widgets[Key(tab, kind)] = widget;
         }
         return widget;
     }

@@ -16,6 +16,8 @@ internal enum ModelChange
     Paused = 16,
     Look = 32,
     Preview = 64,
+    /// <summary>An indicator or media source switch.</summary>
+    Indicators = 128,
 }
 
 /// <summary>What the Appearance page asks the notch to show while you change it.</summary>
@@ -26,6 +28,8 @@ internal enum PanelPreview
     Open,
     /// <summary>The closed notch, while its size sliders are dragged.</summary>
     Closed,
+    /// <summary>The notch with a sample volume level beside it, for its width and color.</summary>
+    Peek,
 }
 
 /// <summary>

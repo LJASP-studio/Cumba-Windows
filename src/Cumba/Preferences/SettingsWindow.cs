@@ -12,7 +12,8 @@ namespace Cumba.Preferences;
 
 /// <summary>
 /// Cumba's Settings, a normal window that takes focus: Mica, a navigation pane with search on
-/// the left as in Windows Settings, and the pages General, Appearance and Behavior.
+/// the left as in Windows Settings, and the pages General, Appearance, Behavior, Indicators
+/// and Widgets.
 /// </summary>
 internal sealed class SettingsWindow : Window
 {
@@ -37,6 +38,8 @@ internal sealed class SettingsWindow : Window
             new GeneralPage(model, quit, Info("general")),
             new AppearancePage(model, Info("appearance"), () => WinRT.Interop.WindowNative.GetWindowHandle(this)),
             new BehaviorPage(model, Info("behavior")),
+            new IndicatorsPage(model, Info("indicators")),
+            new WidgetsPage(model, Info("widgets")),
         ];
         foreach (var page in pages)
         {
@@ -82,7 +85,7 @@ internal sealed class SettingsWindow : Window
         Closed += (_, _) => current?.OnHidden();
     }
 
-    /// <summary>Opens on a page (general, appearance or behavior), or where it was left.</summary>
+    /// <summary>Opens on a page (general, appearance, behavior, indicators or widgets), or where it was left.</summary>
     public void Show(string? pageKey)
     {
         var key = pageKey ?? model.Settings.SettingsPage ?? "general";
@@ -99,6 +102,10 @@ internal sealed class SettingsWindow : Window
         {
             "appearance" => new PageInfo(key, "", Color.FromArgb(255, 0x58, 0x56, 0xD6), strings["Appearance"],
                 strings["Pick a theme and the tabs' style, size the panel and make your own look."]),
+            "indicators" => new PageInfo(key, "\uE995", Color.FromArgb(255, 0xFF, 0x2D, 0x55), strings["Indicators"],
+                strings["Volume, brightness, battery and the microphone or camera, beside the notch."]),
+            "widgets" => new PageInfo(key, "\uF0E2", Color.FromArgb(255, 0x30, 0xB0, 0xC7), strings["Widgets"],
+                strings["Your tabs and the widgets in them, and every widget there is."]),
             "behavior" => new PageInfo(key, "", Color.FromArgb(255, 0xFF, 0x95, 0x00), strings["Behavior"],
                 strings["How the panel opens and closes."]),
             _ => new PageInfo(key, "", Color.FromArgb(255, 0x8E, 0x8E, 0x93), strings["General"],

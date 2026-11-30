@@ -11,15 +11,14 @@ using Microsoft.UI.Xaml.Media;
 namespace Cumba.Preferences;
 
 /// <summary>
-/// Themes and tab styles as cards, the theme file actions, the tabs, the panel's size and the
-/// theme editor (the Mac's Appearance page, with its Tabs section from the Widgets page).
+/// Themes and tab styles as cards, the theme file actions, the panel's size and the theme
+/// editor (the Mac's Appearance page).
 /// Every change shows live in the panel, which stays open while this page is visible.
 /// </summary>
 internal sealed partial class AppearancePage(AppModel model, PageInfo info, Func<IntPtr> owner) : SettingsPage(model, info)
 {
     private readonly List<ChoiceCard> themeCards = [];
     private Button? restoreButton;
-    private string? selectedTabId;
 
     protected override ModelChange Watches => ModelChange.Theme | ModelChange.Tabs | ModelChange.PanelSize;
 
@@ -257,99 +256,7 @@ internal sealed partial class AppearancePage(AppModel model, PageInfo info, Func
         footer.Margin = new Thickness(1, 4, 0, 4);
 
         column.Children.Add(SettingsUi.Section(L("Tabs")));
-        column.Children.Add(SettingsUi.Stack([SettingsUi.Box(styles), footer, .. TabEditor()]));
-    }
-
-    /// <summary>The Mac's tab editor: pick a tab, add or remove one, name it and give it a symbol.</summary>
-    private IEnumerable<UIElement> TabEditor()
-    {
-        var tabs = Model.Layout.Tabs;
-        var tab = tabs.FirstOrDefault(t => t.Id == selectedTabId) ?? tabs[0];
-        var index = Model.Layout.IndexOf(tab.Id);
-        var picker = SettingsUi.Combo(tabs.Select(t => t.Title), index, choice =>
-        {
-            if (tabs[choice].Id != tab.Id)
-            {
-                selectedTabId = tabs[choice].Id;
-                RebuildFocusing("tab-picker");
-            }
-        });
-        AutomationProperties.SetAutomationId(picker, "tab-picker");
-        yield return SettingsUi.Card(L("Tab"), picker);
-
-        var buttons = new Grid { ColumnSpacing = 8 };
-        buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        AddButton(buttons, 0, "add-tab", L("Add Tab"), () =>
-        {
-            var (layout, id) = Model.Layout.AddTab(L("New Tab"));
-            selectedTabId = id;
-            Edit(() => Model.SetLayout(layout));
-            RebuildFocusing("add-tab");
-        });
-        var remove = AddButton(buttons, 1, "remove-tab", L("Remove Tab"), () =>
-        {
-            selectedTabId = null;
-            Edit(() => Model.SetLayout(Model.Layout.RemoveTab(tab.Id)));
-            RebuildFocusing("tab-picker");
-        });
-        remove.IsEnabled = tabs.Count > 1;
-        yield return new Border { Style = SettingsUi.Style("CumbaCard"), Child = buttons, MinHeight = 0 };
-
-        var name = new TextBox { Text = tab.Title, Width = 260 };
-        AutomationProperties.SetAutomationId(name, "tab-name");
-        var renaming = false;
-        name.TextChanged += (_, _) =>
-        {
-            if (renaming)
-            {
-                return;
-            }
-            Edit(() => Model.SetLayout(Model.Layout.UpdateTab(tab.Id, title: name.Text)));
-            // The picker shows the new name too.
-            renaming = true;
-            picker.Items[index] = name.Text;
-            picker.SelectedIndex = index;
-            renaming = false;
-        };
-        yield return SettingsUi.Card(L("Name"), name);
-        yield return SettingsUi.Card(L("Symbol"), SymbolButton(tab));
-    }
-
-    private DropDownButton SymbolButton(PanelTab tab)
-    {
-        static FontIcon Icon(string symbol, double size) =>
-            new() { FontFamily = new FontFamily(SymbolMap.FontFamily), Glyph = SymbolMap.Glyph(symbol), FontSize = size };
-
-        var button = new DropDownButton { Content = Icon(tab.Symbol, 16) };
-        AutomationProperties.SetAutomationId(button, "tab-symbol");
-        var flyout = new Flyout();
-        var grid = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, MaximumRowsOrColumns = 6, ItemWidth = 44, ItemHeight = 44 };
-        var choices = new List<(string Symbol, Button Button)>();
-        foreach (var symbol in TabLayout.TabSymbols)
-        {
-            var choice = new Button { Content = Icon(symbol, 18), Width = 40, Height = 40, Padding = new Thickness(0) };
-            AutomationProperties.SetName(choice, symbol);
-            choice.Click += (_, _) =>
-            {
-                Edit(() => Model.SetLayout(Model.Layout.UpdateTab(tab.Id, symbol: symbol)));
-                button.Content = Icon(symbol, 16);
-                foreach (var (other, otherButton) in choices)
-                {
-                    Mark(otherButton, other == symbol);
-                }
-                flyout.Hide();
-            };
-            Mark(choice, symbol == tab.Symbol);
-            choices.Add((symbol, choice));
-            grid.Children.Add(choice);
-        }
-        flyout.Content = grid;
-        button.Flyout = flyout;
-        return button;
-
-        static void Mark(Button button, bool selected) =>
-            button.Style = selected ? (Style)Application.Current.Resources["AccentButtonStyle"] : null;
+        column.Children.Add(SettingsUi.Stack(SettingsUi.Box(styles), footer));
     }
 
     private void BuildSize(StackPanel column)
@@ -360,8 +267,9 @@ internal sealed partial class AppearancePage(AppModel model, PageInfo info, Func
         string Two(double value) => SettingsUi.Number(value, 2, culture);
         void Set(Func<PanelSize, PanelSize> change) =>
             Edit(() => Model.Update(s => s with { PanelSize = change(s.PanelSize) }, ModelChange.PanelSize));
-        // While the closed notch is sized, the notch shows it closed.
+        // While the closed notch is sized, the notch shows it closed; the width beside it, with a sample level.
         void Closed(bool held) => Model.SetPreview(held ? PanelPreview.Closed : PanelPreview.Open);
+        void Peek(bool held) => Model.SetPreview(held ? PanelPreview.Peek : PanelPreview.Open);
 
         column.Children.Add(SettingsUi.Section(L("Panel Size")));
         var footer = SettingsUi.Secondary(L("win-panel-size-help"));
@@ -377,6 +285,8 @@ internal sealed partial class AppearancePage(AppModel model, PageInfo info, Func
                 value => Set(p => p with { ClosedWidth = Math.Round(value) }), Closed)),
             SettingsUi.Card(L("Closed notch height"), SettingsUi.Slider(PanelSize.ClosedHeightRange.Min, PanelSize.ClosedHeightRange.Max, 1, size.ClosedHeight, Whole,
                 value => Set(p => p with { ClosedHeight = Math.Round(value) }), Closed)),
+            SettingsUi.Card(L("Width beside the notch"), SettingsUi.Slider(PanelSize.IndicatorWidthRange.Min, PanelSize.IndicatorWidthRange.Max, 1, size.IndicatorWidth, Whole,
+                value => Set(p => p with { IndicatorWidth = Math.Round(value) }), Peek)),
             footer));
     }
 }

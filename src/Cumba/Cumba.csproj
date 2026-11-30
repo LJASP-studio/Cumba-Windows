@@ -37,6 +37,8 @@
   <ItemGroup>
     <!-- Only the WinUI component, not the whole Windows App SDK metapackage (AI, ML, installers). -->
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <!-- WMI, for the built-in screen's brightness (the brightness indicator). -->
+    <PackageReference Include="System.Management" Version="10.0.15" />
   </ItemGroup>
 
   <!-- dotnet publish leaves the loose .xbf files (see DisableEmbeddedXbf) out of the publish

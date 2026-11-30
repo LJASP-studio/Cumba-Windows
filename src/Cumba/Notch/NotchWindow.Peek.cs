@@ -24,6 +24,7 @@ internal sealed partial class NotchWindow
     private readonly Border trailingSlot = new();
     private Visual? peekVisual;
     private PeekContent? peekShown;
+    private LevelPeek? sample;
     private bool peekVisible;
 
     private void SetUpPeek(Compositor compositor)
@@ -56,18 +57,42 @@ internal sealed partial class NotchWindow
 
     private void OnLiveChanged()
     {
-        var content = live.Current;
-        if (content != peekShown)
+        driver.Send(live.Current is null ? NotchEvent.LiveActivityEnded : NotchEvent.LiveActivityStarted);
+        RefreshPeek();
+        UpdatePeek(animate: true);
+    }
+
+    /// <summary>What shows beside the notch: a sample level while Settings previews it, else the live activity.</summary>
+    private PeekContent? PeekToShow
+    {
+        get
+        {
+            if (model.Preview != PanelPreview.Peek)
+            {
+                return live.Current;
+            }
+            if (sample is null)
+            {
+                sample = new LevelPeek();
+                sample.Set(Core.Indicators.LevelGlyph.SpeakerWave2, 0.6, model.Strings["Volume"]);
+            }
+            return sample;
+        }
+    }
+
+    private void RefreshPeek()
+    {
+        var content = PeekToShow;
+        // When the last activity ends its views stay to fade out as the notch closes.
+        if (content is not null && content != peekShown)
         {
             peekShown?.SetShown(false);
-            leadingSlot.Child = content?.Leading;
-            trailingSlot.Child = content?.Trailing;
+            leadingSlot.Child = content.Leading;
+            trailingSlot.Child = content.Trailing;
             peekShown = content;
             peekVisible = false;
             ApplyPeekStyle();
         }
-        driver.Send(content is null ? NotchEvent.LiveActivityEnded : NotchEvent.LiveActivityStarted);
-        UpdatePeek(animate: true);
     }
 
     /// <summary>The views fade in once the shape has grown out, and out at once when it changes state.</summary>
@@ -77,7 +102,7 @@ internal sealed partial class NotchWindow
         {
             return;
         }
-        var visible = shown == NotchState.Peek && peekShown is not null;
+        var visible = shown == NotchState.Peek && PeekToShow is not null;
         if (visible == peekVisible && animate)
         {
             return;

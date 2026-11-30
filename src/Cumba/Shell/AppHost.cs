@@ -3,6 +3,7 @@ using Cumba.Core.Localization;
 using Cumba.Core.Settings;
 using Cumba.Core.Themes;
 using Cumba.Core.Widgets;
+using Cumba.Indicators;
 using Cumba.Interop;
 using Cumba.Live;
 using Cumba.Media;
@@ -23,6 +24,7 @@ internal sealed class AppHost
     private readonly AppModel model;
     private readonly LiveActivities live;
     private readonly MediaService media;
+    private readonly SystemIndicators indicators;
     private readonly NotchWindow notch;
     private readonly TrayIcon tray = new();
     private readonly MenuHost menu = new();
@@ -51,6 +53,7 @@ internal sealed class AppHost
 
         live = new LiveActivities(queue);
         media = new MediaService(queue, model, live);
+        indicators = new SystemIndicators(queue, model, live);
         notch = new NotchWindow(model, live, media, ShowSettings);
         notch.MenuRequested += ShowMenu;
         tray.MenuRequested += (x, y) => ShowMenu(x, y, null);
@@ -66,6 +69,7 @@ internal sealed class AppHost
         notch.Show();
         ShowTray();
         media.Start();
+        indicators.Start();
         SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
         if (LaunchOptions.Current.OpensSettings)
         {

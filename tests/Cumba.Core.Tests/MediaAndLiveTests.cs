@@ -156,10 +156,15 @@ public static class MediaAndLiveTests
         Expect.Equal("square.grid.2x2", placed.Tabs[1].Symbol);
         Expect.Equal("More", placed.Tabs[1].Title);
         Expect.True(ReferenceEquals(placed, placed.Place("media", "More")));
-        Expect.False(full.TryMoveWidget("media", "home", 0, out _));
-        Expect.True(placed.TryMoveWidget("a", "more-1", 0, out var moved));
-        Expect.SequenceEqual(["a", "media"], moved.Tabs[1].Widgets);
-        Expect.SequenceEqual(["b", "c", "d", "e", "f"], moved.Tabs[0].Widgets);
+        Expect.False(full.TryAddWidget("media", "home", out _));
+        Expect.True(placed.TryAddWidget("a", "more-1", out var added));
+        // As on the Mac a widget can be in several tabs; removing it from one keeps the other.
+        Expect.SequenceEqual(["media", "a"], added.Tabs[1].Widgets);
+        Expect.SequenceEqual(["b", "c", "d", "e", "f"], added.RemoveWidget("a", "home").Tabs[0].Widgets);
+        Expect.SequenceEqual(["media", "a"], added.RemoveWidget("a", "home").Tabs[1].Widgets);
+        Expect.SequenceEqual(["a", "media"], added.MoveWidget("a", "more-1", -1).Tabs[1].Widgets);
+        Expect.True(ReferenceEquals(added, added.MoveWidget("a", "more-1", 1)) || added.MoveWidget("a", "more-1", 1).Tabs[1].Widgets.SequenceEqual(["media", "a"]));
+        Expect.True(full.Fits("a", "home"));
     }
 
     [Test]
