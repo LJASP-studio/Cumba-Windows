@@ -90,6 +90,27 @@ internal sealed class AppHost
         {
             Greet();
         }
+        else
+        {
+            _ = OpenAgentsIfOutdatedAsync();
+        }
+    }
+
+    /// <summary>
+    /// As on the Mac: hooks that point at another copy of Cumba (the folder was moved) open
+    /// Settings > Agents, where one click updates them.
+    /// </summary>
+    private async Task OpenAgentsIfOutdatedAsync()
+    {
+        foreach (var agent in new[] { Core.Agents.AgentKind.Claude, Core.Agents.AgentKind.Codex })
+        {
+            if (await Agents.HookFiles.StatusAsync(agent) == Core.Agents.HookStatus.Outdated)
+            {
+                Log.Write($"{agent} hooks out of date");
+                ShowSettings("agents");
+                return;
+            }
+        }
     }
 
     /// <summary>
