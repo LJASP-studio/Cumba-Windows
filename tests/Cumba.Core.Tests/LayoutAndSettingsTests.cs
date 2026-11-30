@@ -95,4 +95,20 @@ public static class LayoutAndSettingsTests
         Expect.Equal("home", new AppSettings { OpeningTab = "gone", LastTab = "gone" }.TabToOpen(tabs));
         Expect.Equal(null, new AppSettings().TabToOpen([]));
     }
+
+    [Test]
+    public static void IndicatorsDefaultLikeTheMacAndListsCompareByValue()
+    {
+        var d = AppSettings.Parse(null);
+        Expect.True(d.ShowsVolumeChanges && d.ShowsBrightnessChanges && d.ShowsLowBattery);
+        Expect.False(d.ShowsPrivacyIndicators);
+        Expect.False(d.HasSeenWelcome);
+        var s = d with { DisabledMediaSources = new[] { "otherApp", "browser" }, ShowsLowBattery = false, HasSeenWelcome = true };
+        var again = AppSettings.Parse(s.ToJson());
+        Expect.SequenceEqual(["browser", "otherApp"], again.DisabledMediaSources);
+        Expect.Equal(s with { DisabledMediaSources = new[] { "browser", "otherApp" } }, again);
+        var bad = AppSettings.Parse("""{"media.disabledSources":[1,"spotify",null,"spotify"],"showsLowBattery":"no"}""");
+        Expect.SequenceEqual(["spotify"], bad.DisabledMediaSources);
+        Expect.True(bad.ShowsLowBattery);
+    }
 }

@@ -15,6 +15,13 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        host = await AppHost.StartAsync(LaunchOptions.Current);
+        try
+        {
+            host = await AppHost.StartAsync(LaunchOptions.Current);
+        }
+        catch (Exception e)
+        {
+            StartFailure.Show(e);
+        }
     }
 }

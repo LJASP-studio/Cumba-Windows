@@ -28,12 +28,33 @@
       "es-419": "Realce",
       "fr": "Accentuation"
     },
+    "Add": {
+      "en": "Add",
+      "tr": "Ekle",
+      "es": "Añadir",
+      "es-419": "Agregar",
+      "fr": "Ajouter"
+    },
     "Add Tab": {
       "en": "Add Tab",
       "tr": "Sekme Ekle",
       "es": "Añadir pestaña",
       "es-419": "Agregar pestaña",
       "fr": "Ajouter un onglet"
+    },
+    "Add Widget": {
+      "en": "Add Widget",
+      "tr": "Widget Ekle",
+      "es": "Añadir widget",
+      "es-419": "Agregar widget",
+      "fr": "Ajouter un widget"
+    },
+    "Add widgets from the gallery below.": {
+      "en": "Add widgets from the gallery below.",
+      "tr": "Aşağıdaki galeriden widget ekleyin.",
+      "es": "Añade widgets desde la galería de abajo.",
+      "es-419": "Agrega widgets desde la galería de abajo.",
+      "fr": "Ajoutez des widgets depuis la galerie ci-dessous."
     },
     "Animation": {
       "en": "Animation",
@@ -49,6 +70,13 @@
       "es-419": "Aspecto",
       "fr": "Apparence"
     },
+    "At 20% or less on battery, a red ring and the percentage stay beside the notch.": {
+      "en": "At 20% or less on battery, a red ring and the percentage stay beside the notch.",
+      "tr": "Pille çalışırken şarj %20 veya altına düştüğünde notch'un yanında kırmızı bir halka ve pil yüzdesi görünür kalır.",
+      "es": "Con la batería al 20 % o menos, un anillo rojo y el porcentaje se quedan junto a la muesca.",
+      "es-419": "Con la batería al 20 % o menos, un anillo rojo y el porcentaje se quedan junto a la muesca.",
+      "fr": "Sur batterie, à 20 % ou moins, un anneau rouge et le pourcentage restent affichés à côté de l’encoche."
+    },
     "At the Top": {
       "en": "At the Top",
       "tr": "Üstte",
@@ -63,12 +91,26 @@
       "es-419": "Fondo",
       "fr": "Arrière-plan"
     },
+    "Battery and Privacy": {
+      "en": "Battery and Privacy",
+      "tr": "Pil ve Gizlilik",
+      "es": "Batería y privacidad",
+      "es-419": "Batería y privacidad",
+      "fr": "Batterie et confidentialité"
+    },
     "Behavior": {
       "en": "Behavior",
       "tr": "Davranış",
       "es": "Comportamiento",
       "es-419": "Comportamiento",
       "fr": "Comportement"
+    },
+    "Blue": {
+      "en": "Blue",
+      "tr": "Mavi",
+      "es": "Azul",
+      "es-419": "Azul",
+      "fr": "Bleu"
     },
     "Bottom color": {
       "en": "Bottom color",
@@ -84,6 +126,20 @@
       "es-419": "Rebote",
       "fr": "Rebond"
     },
+    "Brightness": {
+      "en": "Brightness",
+      "tr": "Parlaklık",
+      "es": "Brillo",
+      "es-419": "Brillo",
+      "fr": "Luminosité"
+    },
+    "Browsers": {
+      "en": "Browsers",
+      "tr": "Tarayıcılar",
+      "es": "Navegadores",
+      "es-419": "Navegadores",
+      "fr": "Navigateurs"
+    },
     "Built-in themes keep their name. Your changes are saved with them.": {
       "en": "Built-in themes keep their name. Your changes are saved with them.",
       "tr": "Hazır temaların adı değişmez; yaptığınız değişiklikler onlarla birlikte kaydedilir.",
@@ -97,6 +153,13 @@
       "es": "CPU {0} · Memoria {1}",
       "es-419": "CPU {0} · Memoria {1}",
       "fr": "CPU {0} · Mémoire {1}"
+    },
+    "Camera in use": {
+      "en": "Camera in use",
+      "tr": "Kamera kullanılıyor",
+      "es": "Cámara en uso",
+      "es-419": "Cámara en uso",
+      "fr": "Caméra en cours d’utilisation"
     },
     "Cancel": {
       "en": "Cancel",
@@ -139,6 +202,13 @@
       "es": "Ancho de la muesca cerrada",
       "es-419": "Ancho de la muesca cerrada",
       "fr": "Largeur de l’encoche fermée"
+    },
+    "Color of the volume and brightness levels beside the notch.": {
+      "en": "Color of the volume and brightness levels beside the notch.",
+      "tr": "Notch'un yanındaki ses ve parlaklık göstergelerinin rengi.",
+      "es": "Color de los niveles de volumen y brillo junto a la muesca.",
+      "es-419": "Color de los niveles de volumen y brillo junto a la muesca.",
+      "fr": "Couleur des niveaux de volume et de luminosité à côté de l’encoche."
     },
     "Colors": {
       "en": "Colors",
@@ -217,6 +287,13 @@
       "es-419": "Color del borde",
       "fr": "Couleur du contour"
     },
+    "Every widget is already in the panel.": {
+      "en": "Every widget is already in the panel.",
+      "tr": "Tüm widget'lar zaten panelde.",
+      "es": "Todos los widgets ya están en el panel.",
+      "es-419": "Todos los widgets ya están en el panel.",
+      "fr": "Tous les widgets sont déjà dans le panneau."
+    },
     "Export…": {
       "en": "Export…",
       "tr": "Dışa Aktar…",
@@ -266,6 +343,13 @@
       "es-419": "Degradado",
       "fr": "Dégradé"
     },
+    "Green": {
+      "en": "Green",
+      "tr": "Yeşil",
+      "es": "Verde",
+      "es-419": "Verde",
+      "fr": "Vert"
+    },
     "Height": {
       "en": "Height",
       "tr": "Yükseklik",
@@ -308,12 +392,26 @@
       "es-419": "En el panel",
       "fr": "Dans le panneau"
     },
+    "Indicators": {
+      "en": "Indicators",
+      "tr": "Göstergeler",
+      "es": "Indicadores",
+      "es-419": "Indicadores",
+      "fr": "Indicateurs"
+    },
     "It starts from %@.": {
       "en": "It starts from {0}.",
       "tr": "{0} temasını temel alır.",
       "es": "Se basa en {0}.",
       "es-419": "Se basa en {0}.",
       "fr": "Basé sur {0}."
+    },
+    "Low battery": {
+      "en": "Low battery",
+      "tr": "Pil zayıf",
+      "es": "Batería baja",
+      "es-419": "Batería baja",
+      "fr": "Batterie faible"
     },
     "Material": {
       "en": "Material",
@@ -322,12 +420,26 @@
       "es-419": "Material",
       "fr": "Matériau"
     },
+    "Media": {
+      "en": "Media",
+      "tr": "Medya",
+      "es": "Multimedia",
+      "es-419": "Multimedia",
+      "fr": "Multimédia"
+    },
     "Memory %@": {
       "en": "Memory {0}",
       "tr": "Bellek {0}",
       "es": "Memoria {0}",
       "es-419": "Memoria {0}",
       "fr": "Mémoire {0}"
+    },
+    "Microphone in use": {
+      "en": "Microphone in use",
+      "tr": "Mikrofon kullanılıyor",
+      "es": "Micrófono en uso",
+      "es-419": "Micrófono en uso",
+      "fr": "Micro en cours d’utilisation"
     },
     "Midnight": {
       "en": "Midnight",
@@ -406,6 +518,27 @@
       "es-419": "Nuevo tema…",
       "fr": "Nouveau thème…"
     },
+    "Next": {
+      "en": "Next",
+      "tr": "Sonraki",
+      "es": "Siguiente",
+      "es-419": "Siguiente",
+      "fr": "Suivant"
+    },
+    "No room in this tab": {
+      "en": "No room in this tab",
+      "tr": "Bu sekmede yer yok",
+      "es": "No hay espacio en esta pestaña",
+      "es-419": "No hay espacio en esta pestaña",
+      "fr": "Plus de place dans cet onglet"
+    },
+    "Nothing is playing.": {
+      "en": "Nothing is playing.",
+      "tr": "Hiçbir şey çalmıyor.",
+      "es": "No se está reproduciendo nada.",
+      "es-419": "No se está reproduciendo nada.",
+      "fr": "Aucune lecture en cours."
+    },
     "OK": {
       "en": "OK",
       "tr": "Tamam",
@@ -455,6 +588,20 @@
       "es-419": "Pestaña al abrir",
       "fr": "Onglet d’ouverture"
     },
+    "Orange": {
+      "en": "Orange",
+      "tr": "Turuncu",
+      "es": "Naranja",
+      "es-419": "Naranja",
+      "fr": "Orange"
+    },
+    "Other Apps": {
+      "en": "Other Apps",
+      "tr": "Diğer Uygulamalar",
+      "es": "Otras apps",
+      "es-419": "Otras apps",
+      "fr": "Autres apps"
+    },
     "Palm trees": {
       "en": "Palm trees",
       "tr": "Palmiyeler",
@@ -490,6 +637,48 @@
       "es-419": "Fijar el panel",
       "fr": "Épingler le panneau"
     },
+    "Pink": {
+      "en": "Pink",
+      "tr": "Pembe",
+      "es": "Rosa",
+      "es-419": "Rosa",
+      "fr": "Rose"
+    },
+    "Play": {
+      "en": "Play",
+      "tr": "Oynat",
+      "es": "Reproducir",
+      "es-419": "Reproducir",
+      "fr": "Lire"
+    },
+    "Playback position": {
+      "en": "Playback position",
+      "tr": "Oynatma konumu",
+      "es": "Posición de reproducción",
+      "es-419": "Posición de reproducción",
+      "fr": "Position de lecture"
+    },
+    "Playing": {
+      "en": "Playing",
+      "tr": "Çalıyor",
+      "es": "Reproduciendo",
+      "es-419": "Reproduciendo",
+      "fr": "Lecture en cours"
+    },
+    "Previous": {
+      "en": "Previous",
+      "tr": "Önceki",
+      "es": "Anterior",
+      "es-419": "Anterior",
+      "fr": "Précédent"
+    },
+    "Purple": {
+      "en": "Purple",
+      "tr": "Mor",
+      "es": "Morado",
+      "es-419": "Morado",
+      "fr": "Violet"
+    },
     "Quit": {
       "en": "Quit",
       "tr": "Çık",
@@ -503,6 +692,13 @@
       "es": "Salir de Cumba",
       "es-419": "Salir de Cumba",
       "fr": "Quitter Cumba"
+    },
+    "Remove": {
+      "en": "Remove",
+      "tr": "Kaldır",
+      "es": "Quitar",
+      "es-419": "Quitar",
+      "fr": "Retirer"
     },
     "Remove Tab": {
       "en": "Remove Tab",
@@ -581,12 +777,47 @@
       "es-419": "Forma",
       "fr": "Forme"
     },
+    "Show a low battery in the notch": {
+      "en": "Show a low battery in the notch",
+      "tr": "Düşük pili notch'ta göster",
+      "es": "Avisar de la batería baja en la muesca",
+      "es-419": "Avisar de la batería baja en la muesca",
+      "fr": "Signaler la batterie faible dans l’encoche"
+    },
+    "Show brightness changes in the notch": {
+      "en": "Show brightness changes in the notch",
+      "tr": "Parlaklık değişikliklerini notch'ta göster",
+      "es": "Mostrar los cambios de brillo en la muesca",
+      "es-419": "Mostrar los cambios de brillo en la muesca",
+      "fr": "Afficher les changements de luminosité dans l’encoche"
+    },
+    "Show volume changes in the notch": {
+      "en": "Show volume changes in the notch",
+      "tr": "Ses değişikliklerini notch'ta göster",
+      "es": "Mostrar los cambios de volumen en la muesca",
+      "es-419": "Mostrar los cambios de volumen en la muesca",
+      "fr": "Afficher les changements de volume dans l’encoche"
+    },
+    "Show when the microphone or camera is in use": {
+      "en": "Show when the microphone or camera is in use",
+      "tr": "Mikrofon veya kamera kullanılırken göster",
+      "es": "Avisar cuando se use el micrófono o la cámara",
+      "es-419": "Avisar cuando se use el micrófono o la cámara",
+      "fr": "Signaler l’utilisation du micro ou de la caméra"
+    },
     "Solid black": {
       "en": "Solid black",
       "tr": "Düz siyah",
       "es": "Negro liso",
       "es-419": "Negro sólido",
       "fr": "Noir uni"
+    },
+    "Switch Player": {
+      "en": "Switch Player",
+      "tr": "Oynatıcıyı Değiştir",
+      "es": "Cambiar de reproductor",
+      "es-419": "Cambiar de reproductor",
+      "fr": "Changer de lecteur"
     },
     "Symbol": {
       "en": "Symbol",
@@ -700,6 +931,13 @@
       "es-419": "Vidrio teñido",
       "fr": "Verre teinté"
     },
+    "Try it: rest the pointer on the notch": {
+      "en": "Try it: rest the pointer on the notch",
+      "tr": "Deneyin: imleci notch'un üzerinde tutun",
+      "es": "Pruébalo: deja el puntero sobre la muesca",
+      "es-419": "Pruébalo: deja el puntero sobre la muesca",
+      "fr": "Essayez : laissez le pointeur sur l’encoche"
+    },
     "Unpin panel": {
       "en": "Unpin panel",
       "tr": "Panelin sabitlenmesini kaldır",
@@ -728,12 +966,68 @@
       "es-419": "Noche violeta",
       "fr": "Nuit violette"
     },
+    "Volume": {
+      "en": "Volume",
+      "tr": "Ses",
+      "es": "Volumen",
+      "es-419": "Volumen",
+      "fr": "Volume"
+    },
+    "Volume and Brightness": {
+      "en": "Volume and Brightness",
+      "tr": "Ses ve Parlaklık",
+      "es": "Volumen y brillo",
+      "es-419": "Volumen y brillo",
+      "fr": "Volume et luminosité"
+    },
+    "Volume and brightness": {
+      "en": "Volume and brightness",
+      "tr": "Ses ve parlaklık",
+      "es": "Volumen y brillo",
+      "es-419": "Volumen y brillo",
+      "fr": "Volume et luminosité"
+    },
+    "Volume, brightness, battery and the microphone or camera, beside the notch.": {
+      "en": "Volume, brightness, battery and the microphone or camera, beside the notch.",
+      "tr": "Notch'un yanında ses, parlaklık, pil ve mikrofon ya da kamera.",
+      "es": "Volumen, brillo, batería y el micrófono o la cámara, junto a la muesca.",
+      "es-419": "Volumen, brillo, batería y el micrófono o la cámara, junto a la muesca.",
+      "fr": "Volume, luminosité, batterie, micro ou caméra, à côté de l’encoche."
+    },
     "Where the open panel's tabs are and how they look.": {
       "en": "Where the open panel's tabs are and how they look.",
       "tr": "Açık paneldeki sekmelerin yeri ve görünüşü.",
       "es": "Dónde están las pestañas del panel abierto y qué aspecto tienen.",
       "es-419": "Dónde están las pestañas del panel abierto y qué aspecto tienen.",
       "fr": "L’emplacement et l’apparence des onglets du panneau ouvert."
+    },
+    "White": {
+      "en": "White",
+      "tr": "Beyaz",
+      "es": "Blanco",
+      "es-419": "Blanco",
+      "fr": "Blanc"
+    },
+    "Widget Gallery": {
+      "en": "Widget Gallery",
+      "tr": "Widget Galerisi",
+      "es": "Galería de widgets",
+      "es-419": "Galería de widgets",
+      "fr": "Galerie de widgets"
+    },
+    "Widgets": {
+      "en": "Widgets",
+      "tr": "Widget'lar",
+      "es": "Widgets",
+      "es-419": "Widgets",
+      "fr": "Widgets"
+    },
+    "Widgets in This Tab": {
+      "en": "Widgets in This Tab",
+      "tr": "Bu Sekmedeki Widget'lar",
+      "es": "Widgets de esta pestaña",
+      "es-419": "Widgets de esta pestaña",
+      "fr": "Widgets de cet onglet"
     },
     "Width": {
       "en": "Width",
@@ -742,6 +1036,20 @@
       "es-419": "Ancho",
       "fr": "Largeur"
     },
+    "Width beside the notch": {
+      "en": "Width beside the notch",
+      "tr": "Notch'un yanındaki genişlik",
+      "es": "Ancho junto a la muesca",
+      "es-419": "Ancho junto a la muesca",
+      "fr": "Largeur à côté de l’encoche"
+    },
+    "Your tabs and the widgets in them, and every widget there is.": {
+      "en": "Your tabs and the widgets in them, and every widget there is.",
+      "tr": "Sekmeleriniz, içlerindeki widget'lar ve kullanılabilecek tüm widget'lar.",
+      "es": "Tus pestañas, los widgets que contienen y todos los widgets disponibles.",
+      "es-419": "Tus pestañas, los widgets que contienen y todos los widgets disponibles.",
+      "fr": "Vos onglets, les widgets qu’ils contiennent et tous les widgets disponibles."
+    },
     "win-general-summary": {
       "en": "See how Cumba is doing.",
       "tr": "Cumba'nın durumunu izleyin.",
@@ -749,12 +1057,26 @@
       "es-419": "Revisa el estado de Cumba.",
       "fr": "Voyez comment Cumba se porte."
     },
+    "win-media-help": {
+      "en": "Shows what any app plays, like the media controls in Quick Settings: Edge, Chrome, Firefox, Spotify and more.",
+      "tr": "Hızlı Ayarlar'daki medya denetimleri gibi, hangi uygulama ne çalıyorsa gösterir: Edge, Chrome, Firefox, Spotify ve daha fazlası.",
+      "es": "Muestra lo que suena en cualquier app, como los controles multimedia de la configuración rápida: Edge, Chrome, Firefox, Spotify y más.",
+      "es-419": "Muestra lo que suena en cualquier app, como los controles multimedia de la configuración rápida: Edge, Chrome, Firefox, Spotify y más.",
+      "fr": "Affiche ce que lit n’importe quelle app, comme les commandes multimédias des paramètres rapides : Edge, Chrome, Firefox, Spotify et plus encore."
+    },
+    "win-media-summary": {
+      "en": "What any app plays, with artwork and controls",
+      "tr": "Hangi uygulama ne çalıyorsa, kapak görseli ve oynatma denetimleriyle",
+      "es": "Lo que suena en cualquier app, con carátula y controles",
+      "es-419": "Lo que suena en cualquier app, con portada y controles",
+      "fr": "Ce que lit n’importe quelle app, avec pochette et commandes"
+    },
     "win-panel-size-help": {
-      "en": "The same for every theme. While you drag the closed notch values, the notch shows them.",
-      "tr": "Her tema için aynıdır. Kapalı notch değerlerini sürüklerken notch bunları gösterir.",
-      "es": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
-      "es-419": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
-      "fr": "Identique pour tous les thèmes. Pendant que vous faites glisser les curseurs de l’encoche fermée, l’encoche les affiche."
+      "en": "The same for every theme. Width beside the notch is the room for music and other indicators on both sides of the notch. While you drag it or the closed notch values, the notch shows them.",
+      "tr": "Her tema için aynıdır. Notch'un yanındaki genişlik, notch'un iki yanında müzik ve diğer göstergeler için ayrılan alandır. Bunu ya da kapalı notch değerlerini sürüklerken notch bunları gösterir.",
+      "es": "Igual para todos los temas. El ancho junto a la muesca es el espacio para la música y otros indicadores a ambos lados de la muesca. Mientras arrastras este control o los de la muesca cerrada, la muesca los muestra.",
+      "es-419": "Igual para todos los temas. El ancho junto a la muesca es el espacio para la música y otros indicadores a ambos lados de la muesca. Mientras arrastras este control o los de la muesca cerrada, la muesca los muestra.",
+      "fr": "Identique pour tous les thèmes. La largeur à côté de l’encoche est l’espace réservé à la musique et aux autres indicateurs de part et d’autre de l’encoche. Pendant que vous faites glisser ce curseur ou ceux de l’encoche fermée, l’encoche les affiche."
     },
     "win-settings-menu": {
       "en": "Settings…",
@@ -769,6 +1091,13 @@
       "es": "Configuración",
       "es-419": "Configuración",
       "fr": "Paramètres"
+    },
+    "win-start-failed": {
+      "en": "Cumba couldn't start. The log file may say why: {0}",
+      "tr": "Cumba açılamadı. Nedeni günlük dosyasında yazıyor olabilir: {0}",
+      "es": "Cumba no se pudo abrir. El archivo de registro puede indicar por qué: {0}",
+      "es-419": "Cumba no se pudo abrir. El archivo de registro puede indicar por qué: {0}",
+      "fr": "Impossible d’ouvrir Cumba. Le fichier journal peut en indiquer la raison : {0}"
     }
   }
 }

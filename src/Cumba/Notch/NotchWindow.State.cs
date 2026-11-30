@@ -22,6 +22,8 @@ internal sealed partial class NotchWindow
     private readonly DispatcherQueueTimer swipeEnd;
     private NotchState shown = NotchState.Closed;
     private bool pointerInside;
+    /// <summary>While Cumba's menu is open from the notch, the panel stays as it is.</summary>
+    private bool menuOpen;
 
     /// <summary>The state drawn: the driver's, unless the Appearance page previews one.</summary>
     private NotchState ShownState => model.Preview switch
@@ -270,12 +272,24 @@ internal sealed partial class NotchWindow
 
     private void SetPointerInside(bool inside)
     {
-        if (inside == pointerInside)
+        // A hidden notch (paused, full screen) can still get queued pointer events.
+        if (inside == pointerInside || (menuOpen && !inside) || (inside && isHidden))
         {
             return;
         }
         pointerInside = inside;
         driver.Send(inside ? NotchEvent.PointerEntered : NotchEvent.PointerExited);
+    }
+
+    /// <summary>Cumba's menu closed; the pointer may have left meanwhile.</summary>
+    public void OnMenuClosed()
+    {
+        if (!menuOpen)
+        {
+            return;
+        }
+        menuOpen = false;
+        RecheckPointer();
     }
 
     /// <summary>One check of the pointer after the shape or the region changed, not a poll.</summary>
@@ -300,9 +314,9 @@ internal sealed partial class NotchWindow
             SetPointerInside(true);
             if (Native.GetCursorPos(out var cursor))
             {
+                menuOpen = true;
                 MenuRequested?.Invoke(cursor.X, cursor.Y);
             }
-            RecheckPointer();
             return;
         }
         if (point.Properties.IsLeftButtonPressed && geometry.ShapeRect(ShownState).Contains(point.Position.X, point.Position.Y))

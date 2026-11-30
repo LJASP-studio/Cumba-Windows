@@ -48,6 +48,24 @@ public sealed record AppSettings
     /// <summary>The Settings page open when the window last closed.</summary>
     public string? SettingsPage { get; init; }
 
+    /// <summary>Set once the first-start greeting (open notch and a notice) has been shown.</summary>
+    public bool HasSeenWelcome { get; init; }
+
+    /// <summary>Shows the level beside the notch when the volume changes.</summary>
+    public bool ShowsVolumeChanges { get; init; } = true;
+
+    /// <summary>Shows the level beside the notch when the built-in display's brightness changes.</summary>
+    public bool ShowsBrightnessChanges { get; init; } = true;
+
+    /// <summary>Shows the battery beside the notch while it's low and the charger isn't plugged in.</summary>
+    public bool ShowsLowBattery { get; init; } = true;
+
+    /// <summary>Shows a dot while any app uses a microphone or a camera.</summary>
+    public bool ShowsPrivacyIndicators { get; init; }
+
+    /// <summary>Media sources turned off in Settings (raw names, e.g. "browser").</summary>
+    public ValueList<string> DisabledMediaSources { get; init; } = ValueList<string>.Empty;
+
     public AppSettings Normalized() => this with
     {
         OpenDelay = PanelSize.Clamp(OpenDelay, OpenDelayRange),
@@ -99,6 +117,12 @@ public sealed record AppSettings
             LastTab = String(root, "lastTab"),
             SelectedThemeId = String(root, "selectedThemeID") ?? d.SelectedThemeId,
             SettingsPage = String(root, "settingsPage"),
+            HasSeenWelcome = Bool(root, "hasSeenWelcome") ?? d.HasSeenWelcome,
+            ShowsVolumeChanges = Bool(root, "showsVolumeChanges") ?? d.ShowsVolumeChanges,
+            ShowsBrightnessChanges = Bool(root, "showsBrightnessChanges") ?? d.ShowsBrightnessChanges,
+            ShowsLowBattery = Bool(root, "showsLowBattery") ?? d.ShowsLowBattery,
+            ShowsPrivacyIndicators = Bool(root, "showsPrivacyIndicators") ?? d.ShowsPrivacyIndicators,
+            DisabledMediaSources = Strings(root, "media.disabledSources"),
             PanelSize = size is null ? ps : new PanelSize
             {
                 Width = Number(size, "width") ?? ps.Width,
@@ -116,9 +140,11 @@ public sealed record AppSettings
         var root = new JsonObject
         {
             ["closeDelay"] = CloseDelay,
+            ["hasSeenWelcome"] = HasSeenWelcome,
             ["hidesInFullScreen"] = HidesInFullScreen,
             ["isPaused"] = IsPaused,
             ["lastTab"] = LastTab,
+            ["media.disabledSources"] = new JsonArray(DisabledMediaSources.Select(k => (JsonNode?)JsonValue.Create(k)).ToArray()),
             ["openDelay"] = OpenDelay,
             ["openingTab"] = OpeningTab,
             ["opensOnHover"] = OpensOnHover,
@@ -133,6 +159,10 @@ public sealed record AppSettings
             },
             ["selectedThemeID"] = SelectedThemeId,
             ["settingsPage"] = SettingsPage,
+            ["showsBrightnessChanges"] = ShowsBrightnessChanges,
+            ["showsLowBattery"] = ShowsLowBattery,
+            ["showsPrivacyIndicators"] = ShowsPrivacyIndicators,
+            ["showsVolumeChanges"] = ShowsVolumeChanges,
             ["tabBarStyle"] = ThemeJson.RawValue(TabBarStyle),
         };
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -140,6 +170,11 @@ public sealed record AppSettings
 
     private static string? String(JsonObject obj, string key) =>
         obj[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    private static ValueList<string> Strings(JsonObject obj, string key) =>
+        obj[key] is JsonArray list
+            ? list.Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().Distinct().Order(StringComparer.Ordinal).ToList()
+            : ValueList<string>.Empty;
 
     private static bool? Bool(JsonObject obj, string key) =>
         obj[key] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;

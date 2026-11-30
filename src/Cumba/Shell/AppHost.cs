@@ -20,11 +20,15 @@ internal sealed class AppHost
     private readonly AppModel model;
     private readonly NotchWindow notch;
     private readonly TrayIcon tray = new();
+    private readonly MenuHost menu = new();
     private SettingsWindow? settings;
 
     private sealed record Files(
         Localizer Strings, AppSettings Settings, TabLayout Layout, IReadOnlyList<Theme> BuiltIns,
         IReadOnlyList<Theme> Saved, PalmShapes Palms);
+
+    /// <summary>The strings, once read; the start-up error message uses them when it can.</summary>
+    public static Localizer? Strings { get; private set; }
 
     private AppHost(DispatcherQueue queue, Files files)
     {
@@ -35,9 +39,9 @@ internal sealed class AppHost
         Log.Write($"language={files.Strings.Language} theme={catalog.Current.Id} tabs={files.Layout.Tabs.Count}");
 
         notch = new NotchWindow(model);
-        notch.MenuRequested += tray.ShowMenu;
-        tray.Text = MenuText;
-        tray.Command += Run;
+        notch.MenuRequested += ShowMenu;
+        tray.MenuRequested += ShowMenu;
+        menu.Closed += notch.OnMenuClosed;
         tray.SystemChanged += OnSystemChanged;
         model.Changed += what =>
         {
@@ -53,12 +57,37 @@ internal sealed class AppHost
         {
             ShowSettings(LaunchOptions.Current.SettingsPage);
         }
+        else if (!model.Settings.HasSeenWelcome)
+        {
+            Greet();
+        }
+    }
+
+    /// <summary>
+    /// The first start shows where Cumba is: the panel opens for a moment and Windows shows a
+    /// notice from the tray icon.
+    /// </summary>
+    private void Greet()
+    {
+        model.Update(s => s with { HasSeenWelcome = true }, ModelChange.None);
+        notch.Greet();
+        // Windows already names the app above the notice, so it has no title of its own.
+        tray.Notify("", model.Strings["Try it: rest the pointer on the notch"]);
+        Log.Write($"welcome shown");
     }
 
     public static async Task<AppHost> StartAsync(LaunchOptions options)
     {
         var queue = DispatcherQueue.GetForCurrentThread();
+        if (options.SlowStart > 0)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(options.SlowStart));
+        }
         var files = await Task.Run(() => Read(options));
+        if (options.FailsStart)
+        {
+            throw new InvalidOperationException("--fail-start");
+        }
         return new AppHost(queue, files);
     }
 
@@ -67,6 +96,7 @@ internal sealed class AppHost
         var language = options.Language
             ?? Localizer.ResolveLanguage(Windows.System.UserProfile.GlobalizationPreferences.Languages);
         var strings = Localizer.Load(File.ReadAllText(AppPaths.Asset("Strings.json")), language);
+        Strings = strings;
         var settings = AppSettings.Parse(ReadIfThere(AppPaths.Settings));
         // Widgets come in a later version; until then every tab is empty.
         var layout = TabLayout.Parse(ReadIfThere(AppPaths.Layout), [], strings["Home"]);
@@ -89,13 +119,24 @@ internal sealed class AppHost
         }
     }
 
-    private string MenuText(TrayCommand command) => command switch
+    /// <summary>Cumba's menu, from the tray icon or a right-click on the notch.</summary>
+    private void ShowMenu(int x, int y)
     {
-        TrayCommand.Settings => model.Strings["win-settings-menu"],
-        TrayCommand.Pause => model.Strings["Pause"],
-        TrayCommand.ResetPanel => model.Strings["Reset Panel"],
-        _ => model.Strings["Quit Cumba"],
-    };
+        var strings = model.Strings;
+        menu.Show(x, y,
+        [
+            new(strings["win-settings-menu"], () =>
+            {
+                menu.KeepFocusAfterClose();
+                Run(TrayCommand.Settings);
+            }),
+            MenuEntry.Separator,
+            new(strings["Pause"], () => Run(TrayCommand.Pause), model.Settings.IsPaused),
+            new(strings["Reset Panel"], () => Run(TrayCommand.ResetPanel)),
+            MenuEntry.Separator,
+            new(strings["Quit Cumba"], () => Run(TrayCommand.Quit)),
+        ]);
+    }
 
     private void ShowTray()
     {
@@ -151,6 +192,7 @@ internal sealed class AppHost
         Log.Write($"quit");
         model.Flush();
         tray.Dispose();
+        menu.Close();
         settings?.Close();
         notch.Close();
         Application.Current.Exit();

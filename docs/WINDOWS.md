@@ -26,7 +26,13 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 ## Tray icon
 
 - The icon sits in the notification area and follows the taskbar's light or dark look; paused, it is dimmed.
-- Its menu (Settings…, Pause, Reset Panel, Quit Cumba) is the system's own. It stays light in dark mode: a dark Win32 menu needs undocumented calls, which Cumba doesn't use.
+- Its menu (Settings…, Pause, Reset Panel, Quit Cumba), also on a right-click on the notch, is a WinUI menu, so it looks like Windows 11's menus and follows light and dark mode (a dark Win32 menu would need undocumented calls). It opens in a transparent one-pixel window under the pointer, because a menu needs a window in front. Its fill is solid, the one Windows uses with transparency effects off: in its own window the in-app acrylic would show the desktop unblurred.
+
+## Starting
+
+- **First start:** the panel opens for four seconds and Windows shows a notice from the tray icon: "Try it: rest the pointer on the notch".
+- **A second start** brings the running Cumba's Settings forward. If the first is still starting (the first start of an unpacked folder can be slow while Windows checks every file), Settings comes once it's up.
+- **If Cumba can't start,** a message box says so and gives the log's path, and the process ends, so the next start isn't blocked by a copy without a window.
 
 ## Text
 
@@ -34,5 +40,5 @@ Every string comes from the Mac app's approved translations. Four exist only on 
 
 ## Known issues
 
-- A pointer that jumps onto the closed notch in a single move (no events on the way) sometimes doesn't open it. A hand on a mouse or touchpad always sends several moves; seen only with a test harness.
+- A pointer placed on the closed notch by a program (`SetCursorPos`), without moving, doesn't open it until it moves: Windows sends no input for such a jump, to the notch or its child windows. A real mouse that lands on the notch in one move opens it (100 of 100 in the VM); the Faz 1 harness placed the cursor.
 - Searching inside an open combo box through UI Automation keeps WinUI's UI thread busy until the app quits. Opening and picking with the mouse or keyboard is fine.

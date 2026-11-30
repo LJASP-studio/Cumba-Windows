@@ -193,6 +193,24 @@ $result = switch ($Command) {
     $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26 }[$Target]
     [Win]::Key([byte] $vk); "key $Target"
   }
+  'jumps' {
+    # The pointer lands on the closed notch in one move and leaves in one move.
+    for ($i = 0; $i -lt [int] $Target; $i++) {
+      [Win]::Move(800, 900); Start-Sleep -Milliseconds 700
+      [Win]::Move(800, 8); Start-Sleep -Milliseconds 1000
+    }
+    [Win]::Move(800, 900)
+    "jumps $Target"
+  }
+  'warps' {
+    # Like jumps, but the cursor is placed (SetCursorPos), as remote and accessibility tools do.
+    for ($i = 0; $i -lt [int] $Target; $i++) {
+      [void][Win]::SetCursorPos(800, 900); Start-Sleep -Milliseconds 700
+      [void][Win]::SetCursorPos(800, 8); Start-Sleep -Milliseconds 1000
+    }
+    [void][Win]::SetCursorPos(800, 900)
+    "warps $Target"
+  }
   'cycles' {
     for ($i = 0; $i -lt [int] $Target; $i++) {
       [Win]::Glide(800, 6); Start-Sleep -Milliseconds 900

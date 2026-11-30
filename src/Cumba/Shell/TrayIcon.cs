@@ -13,7 +13,7 @@ internal enum TrayCommand
 
 /// <summary>
 /// Cumba's icon in the notification area, Windows' counterpart of the Mac's menu bar icon,
-/// with its menu: Settings…, Pause, Reset Panel, Quit Cumba. Its hidden top-level window
+/// which opens Cumba's menu (<see cref="MenuHost"/>). Its hidden top-level window
 /// also hears the system broadcasts the notch follows (settings, displays, power, session).
 /// </summary>
 internal sealed class TrayIcon : IDisposable
@@ -53,14 +53,11 @@ internal sealed class TrayIcon : IDisposable
 
     public IntPtr Handle => hwnd;
 
-    /// <summary>A click on a menu item.</summary>
-    public event Action<TrayCommand>? Command;
+    /// <summary>A click or Shift+F10 on the icon asks for the menu, at this screen point.</summary>
+    public event Action<int, int>? MenuRequested;
 
     /// <summary>Settings, the displays, the scale, power or the session changed.</summary>
     public event Action<uint>? SystemChanged;
-
-    /// <summary>Menu item text, in the app's language, and the tooltip.</summary>
-    public Func<TrayCommand, string> Text { get; set; } = c => c.ToString();
 
     public void Show(bool light, bool paused, string tip)
     {
@@ -81,32 +78,22 @@ internal sealed class TrayIcon : IDisposable
         }
     }
 
-    /// <summary>The menu, at a screen point; returns after the user picks or dismisses it.</summary>
-    public void ShowMenu(int x, int y)
+    /// <summary>
+    /// A one-time notice from the icon, shown by Windows as a notification (quiet hours and
+    /// Focus are respected).
+    /// </summary>
+    public void Notify(string title, string text)
     {
-        var menu = Native.CreatePopupMenu();
-        Native.AppendMenuW(menu, Native.MF_STRING, (UIntPtr)(uint)TrayCommand.Settings, Text(TrayCommand.Settings));
-        Native.AppendMenuW(menu, Native.MF_SEPARATOR, UIntPtr.Zero, null);
-        Native.AppendMenuW(menu, Native.MF_STRING | (isPaused ? Native.MF_CHECKED : 0), (UIntPtr)(uint)TrayCommand.Pause, Text(TrayCommand.Pause));
-        Native.AppendMenuW(menu, Native.MF_STRING, (UIntPtr)(uint)TrayCommand.ResetPanel, Text(TrayCommand.ResetPanel));
-        Native.AppendMenuW(menu, Native.MF_SEPARATOR, UIntPtr.Zero, null);
-        Native.AppendMenuW(menu, Native.MF_STRING, (UIntPtr)(uint)TrayCommand.Quit, Text(TrayCommand.Quit));
-        // The menu closes on a click elsewhere only if its owner is in front. Afterwards the
-        // app that was in front gets the keyboard back, unless Settings opens.
-        var previous = Native.GetForegroundWindow();
-        Native.SetForegroundWindow(hwnd);
-        var picked = Native.TrackPopupMenuEx(menu,
-            Native.TPM_RIGHTBUTTON | Native.TPM_RETURNCMD | Native.TPM_NONOTIFY, x, y, hwnd, IntPtr.Zero);
-        Native.PostMessageW(hwnd, Native.WM_NULL, IntPtr.Zero, IntPtr.Zero);
-        Native.DestroyMenu(menu);
-        if (picked != (int)TrayCommand.Settings && previous != IntPtr.Zero && previous != hwnd)
+        if (!added)
         {
-            Native.SetForegroundWindow(previous);
+            return;
         }
-        if (picked != 0)
-        {
-            Command?.Invoke((TrayCommand)picked);
-        }
+        var data = Data();
+        data.uFlags |= Native.NIF_INFO;
+        data.szInfoTitle = title;
+        data.szInfo = text;
+        data.dwInfoFlags = Native.NIIF_RESPECT_QUIET_TIME;
+        Native.Shell_NotifyIconW(Native.NIM_MODIFY, ref data);
     }
 
     private void LoadIcon()
@@ -149,7 +136,8 @@ internal sealed class TrayIcon : IDisposable
             var e = (uint)(lParam.ToInt64() & 0xFFFF);
             if (e is Native.WM_CONTEXTMENU or Native.NIN_SELECT or Native.NIN_KEYSELECT)
             {
-                ShowMenu(Native.LowWord(wParam), Native.HighWord(wParam));
+                // The click gives this process the right to bring a window to the front.
+                MenuRequested?.Invoke(Native.LowWord(wParam), Native.HighWord(wParam));
             }
             return IntPtr.Zero;
         }

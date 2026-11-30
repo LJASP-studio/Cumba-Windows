@@ -109,6 +109,30 @@ internal sealed partial class NotchWindow : Window
         }
     }
 
+    /// <summary>
+    /// The first start: the panel opens for a few seconds, then closes unless the pointer is
+    /// on it, so it's clear where Cumba lives.
+    /// </summary>
+    public void Greet()
+    {
+        if (isHidden || driver.State.IsOpen())
+        {
+            return;
+        }
+        driver.Send(NotchEvent.Clicked);
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromSeconds(4);
+        timer.IsRepeating = false;
+        timer.Tick += (_, _) =>
+        {
+            if (driver.State == NotchState.Expanded && !pointerInside)
+            {
+                driver.Send(NotchEvent.Reset);
+            }
+        };
+        timer.Start();
+    }
+
     /// <summary>"Reset Panel": back to closed, placed again, on top again.</summary>
     public void ResetPanel()
     {
@@ -180,6 +204,7 @@ internal sealed partial class NotchWindow : Window
         isHidden = hide;
         if (hide)
         {
+            pointerInside = false;
             driver.Send(NotchEvent.Reset);
             ShowState(animate: false);
             Native.ShowWindow(hwnd, Native.SW_HIDE);

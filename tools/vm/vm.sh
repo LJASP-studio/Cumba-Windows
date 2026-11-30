@@ -8,6 +8,8 @@ REPO="${0:A:h:h:h}"
 # is the only package source, so a build never downloads anything.
 GUEST='C:\cumba'
 NUGET='C:\faz0\nuget'
+# Packages added after Faz 0 (System.Management for brightness), each approved before download.
+FEED='C:\cumba\feed'
 # The Faz 0 harness (synthetic input inside the VM, full-screen window, theme and scale switches).
 PROBETOOL='C:\faz0\out\ProbeTool\ProbeTool.exe'
 

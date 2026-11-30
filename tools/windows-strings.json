@@ -1,5 +1,5 @@
 {
-  "_comment": "Strings only the Windows app has. Each one was approved in all five languages before it went in (2026-11-28).",
+  "_comment": "Strings only the Windows app has. Each one was approved in all five languages before it went in (2026-11-28, 2026-11-30).",
   "strings": {
     "win-settings-title": {
       "comment": "Title of the Settings window; Windows's own word for its Settings app",
@@ -26,12 +26,36 @@
       "fr": "Voyez comment Cumba se porte."
     },
     "win-panel-size-help": {
-      "comment": "Help under Panel Size; there is no camera on Windows",
-      "en": "The same for every theme. While you drag the closed notch values, the notch shows them.",
-      "tr": "Her tema için aynıdır. Kapalı notch değerlerini sürüklerken notch bunları gösterir.",
-      "es": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
-      "es-419": "Igual para todos los temas. Mientras arrastras los controles de la muesca cerrada, la muesca los muestra.",
-      "fr": "Identique pour tous les thèmes. Pendant que vous faites glisser les curseurs de l’encoche fermée, l’encoche les affiche."
+      "comment": "Help under Panel Size; there is no camera on Windows. Approved 2026-11-30 with the width beside the notch",
+      "en": "The same for every theme. Width beside the notch is the room for music and other indicators on both sides of the notch. While you drag it or the closed notch values, the notch shows them.",
+      "tr": "Her tema için aynıdır. Notch'un yanındaki genişlik, notch'un iki yanında müzik ve diğer göstergeler için ayrılan alandır. Bunu ya da kapalı notch değerlerini sürüklerken notch bunları gösterir.",
+      "es": "Igual para todos los temas. El ancho junto a la muesca es el espacio para la música y otros indicadores a ambos lados de la muesca. Mientras arrastras este control o los de la muesca cerrada, la muesca los muestra.",
+      "es-419": "Igual para todos los temas. El ancho junto a la muesca es el espacio para la música y otros indicadores a ambos lados de la muesca. Mientras arrastras este control o los de la muesca cerrada, la muesca los muestra.",
+      "fr": "Identique pour tous les thèmes. La largeur à côté de l’encoche est l’espace réservé à la musique et aux autres indicateurs de part et d’autre de l’encoche. Pendant que vous faites glisser ce curseur ou ceux de l’encoche fermée, l’encoche les affiche."
+    },
+    "win-media-summary": {
+      "comment": "Widget description (Media) in the gallery; the Mac names Spotify, Music and YouTube",
+      "en": "What any app plays, with artwork and controls",
+      "tr": "Hangi uygulama ne çalıyorsa, kapak görseli ve oynatma denetimleriyle",
+      "es": "Lo que suena en cualquier app, con carátula y controles",
+      "es-419": "Lo que suena en cualquier app, con portada y controles",
+      "fr": "Ce que lit n’importe quelle app, avec pochette et commandes"
+    },
+    "win-media-help": {
+      "comment": "Media settings: where the media comes from on Windows",
+      "en": "Shows what any app plays, like the media controls in Quick Settings: Edge, Chrome, Firefox, Spotify and more.",
+      "tr": "Hızlı Ayarlar'daki medya denetimleri gibi, hangi uygulama ne çalıyorsa gösterir: Edge, Chrome, Firefox, Spotify ve daha fazlası.",
+      "es": "Muestra lo que suena en cualquier app, como los controles multimedia de la configuración rápida: Edge, Chrome, Firefox, Spotify y más.",
+      "es-419": "Muestra lo que suena en cualquier app, como los controles multimedia de la configuración rápida: Edge, Chrome, Firefox, Spotify y más.",
+      "fr": "Affiche ce que lit n’importe quelle app, comme les commandes multimédias des paramètres rapides : Edge, Chrome, Firefox, Spotify et plus encore."
+    },
+    "win-start-failed": {
+      "comment": "Message box when Cumba can't start; %@ is the log file's path",
+      "en": "Cumba couldn't start. The log file may say why: %@",
+      "tr": "Cumba açılamadı. Nedeni günlük dosyasında yazıyor olabilir: %@",
+      "es": "Cumba no se pudo abrir. El archivo de registro puede indicar por qué: %@",
+      "es-419": "Cumba no se pudo abrir. El archivo de registro puede indicar por qué: %@",
+      "fr": "Impossible d’ouvrir Cumba. Le fichier journal peut en indiquer la raison : %@"
     }
   }
 }

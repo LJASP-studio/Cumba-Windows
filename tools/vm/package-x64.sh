@@ -13,7 +13,7 @@ pkg="$GUEST\\pkg"
 
 out=$(vmps "\$env:NUGET_PACKAGES='$NUGET'; \$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'; \$env:DOTNET_NOLOGO='1'
 Remove-Item $pkg -Recurse -Force -ErrorAction SilentlyContinue
-& 'C:\\Program Files\\dotnet\\dotnet.exe' publish $GUEST\\src\\src\\Cumba\\Cumba.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true --source '$NUGET' -o $pkg\\Cumba -v:q -nologo 2>&1 | Select-Object -Last 30
+& 'C:\\Program Files\\dotnet\\dotnet.exe' publish $GUEST\\src\\src\\Cumba\\Cumba.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true --source '$NUGET' --source '$FEED' -o $pkg\\Cumba -v:q -nologo 2>&1 | Select-Object -Last 30
 \"publish exit=\$LASTEXITCODE\"")
 print -r -- "$out"
 [[ "$out" == *"publish exit=0"* ]] || { echo "publish failed" >&2; exit 1; }

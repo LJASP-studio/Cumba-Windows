@@ -121,3 +121,55 @@ Opening Tab
 The tab it was left on
 Full Screen
 Hide in full screen apps
+
+# Media (Faz 2)
+Media
+Nothing is playing.
+Previous
+Play
+Next
+Switch Player
+Playback position
+Playing
+Browsers
+Other Apps
+
+# Indicators (Faz 2)
+Indicators
+Volume, brightness, battery and the microphone or camera, beside the notch.
+Volume and Brightness
+Show volume changes in the notch
+Show brightness changes in the notch
+Battery and Privacy
+Show a low battery in the notch
+At 20% or less on battery, a red ring and the percentage stay beside the notch.
+Show when the microphone or camera is in use
+Volume
+Brightness
+Low battery
+Camera in use
+Microphone in use
+Width beside the notch
+Volume and brightness
+Color of the volume and brightness levels beside the notch.
+White
+Blue
+Green
+Orange
+Pink
+Purple
+
+# Widgets page and gallery (Faz 2)
+Widgets
+Your tabs and the widgets in them, and every widget there is.
+Widget Gallery
+Add Widget
+Add widgets from the gallery below.
+Widgets in This Tab
+Add
+Remove
+No room in this tab
+Every widget is already in the panel.
+
+# First start (Faz 2)
+Try it: rest the pointer on the notch
