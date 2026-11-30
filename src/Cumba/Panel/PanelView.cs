@@ -25,6 +25,15 @@ internal sealed class PanelView : Grid
     private readonly WidgetPages pages;
     private readonly Grid band = new();
     private readonly Grid pager = new();
+    /// <summary>A pending agent request shown in place of the tab (the Mac's permission banner).</summary>
+    private readonly Border banner = new()
+    {
+        Margin = new Thickness(0, 8, 0, 0),
+        Padding = new Thickness(10),
+        CornerRadius = new CornerRadius(14),
+        Background = new SolidColorBrush(Windows.UI.Color.FromArgb(31, 0xFF, 0x9F, 0x0A)),
+        Visibility = Visibility.Collapsed,
+    };
     private readonly StackPanel strip = new() { Orientation = Orientation.Horizontal };
     private readonly InPanelTabBar topBar;
     private readonly InPanelTabBar bottomBar;
@@ -63,6 +72,8 @@ internal sealed class PanelView : Grid
         pager.SizeChanged += (_, e) => pager.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
         SetRow(pager, 1);
         ContentLayer.Children.Add(pager);
+        SetRow(banner, 1);
+        ContentLayer.Children.Add(banner);
 
         bottomBar = new InPanelTabBar(tabs) { HorizontalAlignment = HorizontalAlignment.Center, Height = NotchGeometry.BottomTabBarHeight };
         SetRow(bottomBar, 2);
@@ -113,6 +124,21 @@ internal sealed class PanelView : Grid
         }
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(false);
+    }
+
+    /// <summary>Whether a request covers the tab; swipes between tabs stop while it does.</summary>
+    public bool ShowsBanner => banner.Child is not null;
+
+    /// <summary>Shows an agent's request in place of the open tab, or the tab again for null.</summary>
+    public void ShowBanner(UIElement? card)
+    {
+        if (ReferenceEquals(banner.Child, card))
+        {
+            return;
+        }
+        banner.Child = card;
+        banner.Visibility = card is null ? Visibility.Collapsed : Visibility.Visible;
+        pager.Visibility = card is null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>The panel opened or closed.</summary>
