@@ -12,6 +12,7 @@
 #   hwnds                   Cumba's top-level windows: styles, rectangle, place in the z-order
 #   hit <x> <y> ...         the top-level window each screen point (physical pixels) hits
 #   rclick <x,y>            a right click at a screen point
+#   click <x,y>             moves the pointer there like a hand and left-clicks
 #   key <name>              presses a key: escape, enter, down, up
 #   cycles <n>              moves the pointer onto the notch and away n times
 param([string] $Command = 'windows', [string] $Target = '', [string] $Value = '')
@@ -47,6 +48,10 @@ public static class Win {
   public static void RightClick(int x, int y) {
     SetCursorPos(x, y); System.Threading.Thread.Sleep(80);
     mouse_event(0x0008, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(40); mouse_event(0x0010, 0, 0, 0, UIntPtr.Zero);
+  }
+  public static void LeftClick(int x, int y) {
+    Glide(x, y); System.Threading.Thread.Sleep(80);
+    mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(40); mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
   }
   [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
   // A real mouse move (SetCursorPos alone doesn't reach WinUI's pointer events).
@@ -183,6 +188,7 @@ $result = switch ($Command) {
     foreach ($pair in $points) { $xy = $pair -split ','; [Win]::Hit([int] $xy[0], [int] $xy[1]) }
   }
   'rclick' { $xy = $Target -split ','; [Win]::RightClick([int] $xy[0], [int] $xy[1]); "right click $Target" }
+  'click' { $xy = $Target -split ','; [Win]::LeftClick([int] $xy[0], [int] $xy[1]); "click $Target" }
   'key' {
     $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26 }[$Target]
     [Win]::Key([byte] $vk); "key $Target"

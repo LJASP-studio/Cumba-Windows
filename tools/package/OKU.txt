@@ -1,0 +1,38 @@
+Cumba (Windows) deneme sürümü, x64
+
+GEREKEN SİSTEM
+- Windows 11 22H2 ya da daha yeni.
+- x64 işlemci (Intel ya da AMD).
+- Başka bir şey kurmak gerekmez: .NET ve Windows App SDK bu klasörün içinde.
+
+NASIL AÇILIR
+1. Zip'e sağ tıkla, "Tümünü ayıkla"yı seç ve bir klasöre çıkar. Zip'in içinden çalıştırma.
+2. Çıkan Cumba klasöründe Cumba.exe'ye çift tıkla.
+3. "Windows bilgisayarınızı korudu" uyarısı çıkarsa önce "Ek bilgi"ye, sonra "Yine de çalıştır"a tıkla. Uygulama imzasız olduğu için bu uyarı çıkıyor.
+   "Yine de çalıştır" düğmesi hiç yoksa uygulamayı Akıllı Uygulama Denetimi engelliyordur. Bu ayarı değiştirme, haber ver.
+4. Ekranın üst ortasında çentik belirir. İmleci üzerine getirince panel açılır, uzaklaşınca kapanır.
+   Görev çubuğunun sağındaki bildirim alanında Cumba simgesi de olur. Görünmüyorsa yukarı oktaki gizli simgelere bak.
+
+NASIL KAPATILIR
+- Bildirim alanındaki Cumba simgesine sağ tıkla, "Cumba'dan Çık"ı seç (İngilizce Windows'ta "Quit Cumba").
+- Çentiğe sağ tıklayınca da aynı menü açılır.
+
+NASIL KALDIRILIR
+Cumba bir şey kurmaz ve Windows açılınca kendiliğinden başlamaz. Önce Cumba'dan çık, sonra iki klasörü sil:
+1. Zip'i çıkardığın Cumba klasörü.
+2. Ayarların ve günlüklerin klasörü: %LOCALAPPDATA%\Cumba
+   Tam yolu: C:\Users\<kullanıcı adın>\AppData\Local\Cumba
+   Ayar dosyası bu klasördeki settings.json. Yolu Dosya Gezgini'nin adres çubuğuna yapıştırıp Enter'a basarak açabilirsin.
+
+NEYE BAKILACAK
+- Animasyon: panel açılıp kapanırken takılma ya da titreme var mı?
+- İkinci ekran varsa: çentik hangi ekranda çıkıyor, ekranları değiştirince ya da birini çıkarınca ne oluyor?
+- Gerçek fareyle ya da dokunmatik yüzeyle çentiğin üzerine gelince panel her seferinde açılıyor mu?
+- Alt+Tab: çentik listede görünmemeli. Çentiğe tıkladıktan sonra klavye önceki uygulamada kalmalı. Ayarlar penceresi listede görünür.
+- Oyunda ya da tam ekran videoda çentik gizleniyor mu, çıkınca geri geliyor mu?
+- Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açılıp kapanırken bellek ve işlemci ne kadar?
+- Koyu modda sağ tık menüleri nasıl görünüyor? Açık renk kaldıkları biliniyor.
+
+BİR SORUN OLURSA
+- Ekran görüntüsü al (Windows + Shift + S).
+- %LOCALAPPDATA%\Cumba\Logs klasöründeki günlük dosyasını da gönder.

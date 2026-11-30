@@ -11,3 +11,6 @@ CLAUDE.local.md
 # Screenshots and measurements from the development VM.
 shots/
 results/
+
+# Trial packages built by tools/vm/package-x64.sh; they stay on this Mac.
+dist/
