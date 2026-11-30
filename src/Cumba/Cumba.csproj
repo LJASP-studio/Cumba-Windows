@@ -39,4 +39,15 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
   </ItemGroup>
 
+  <!-- dotnet publish leaves the loose .xbf files (see DisableEmbeddedXbf) out of the publish
+       folder, and the app then fails to load App.xaml. Publish them like the build copies them. -->
+  <Target Name="PublishLooseXbf" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_CumbaXbf Include="$(OutDir)**\*.xbf" />
+      <ResolvedFileToPublish Include="@(_CumbaXbf)"
+                             RelativePath="%(_CumbaXbf.RecursiveDir)%(_CumbaXbf.Filename)%(_CumbaXbf.Extension)"
+                             CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
 </Project>
