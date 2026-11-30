@@ -14,6 +14,20 @@
       "es-419": "Copia de {0}",
       "fr": "Copie de {0}"
     },
+    "%@ isn't valid JSON. Fix it first; nothing was changed.": {
+      "en": "{0} isn't valid JSON. Fix it first; nothing was changed.",
+      "tr": "{0} geçerli bir JSON değil. Önce düzeltin; hiçbir şey değiştirilmedi.",
+      "es": "{0} no es un JSON válido. Corrígelo primero; no se ha cambiado nada.",
+      "es-419": "{0} no es un JSON válido. Corrígelo primero; no se cambió nada.",
+      "fr": "{0} n’est pas un JSON valide. Corrigez-le d’abord ; rien n’a été modifié."
+    },
+    "A backup of the current file is made before saving.": {
+      "en": "A backup of the current file is made before saving.",
+      "tr": "Kaydetmeden önce mevcut dosyanın yedeği alınır.",
+      "es": "Antes de guardar, se hace una copia de seguridad del archivo actual.",
+      "es-419": "Antes de guardar, se hace un respaldo del archivo actual.",
+      "fr": "Le fichier actuel est sauvegardé avant l’enregistrement."
+    },
     "About": {
       "en": "About",
       "tr": "Hakkında",
@@ -56,12 +70,54 @@
       "es-419": "Agrega widgets desde la galería de abajo.",
       "fr": "Ajoutez des widgets depuis la galerie ci-dessous."
     },
+    "Agents": {
+      "en": "Agents",
+      "tr": "Ajanlar",
+      "es": "Agentes",
+      "es-419": "Agentes",
+      "fr": "Agents"
+    },
+    "All except shell commands": {
+      "en": "All except shell commands",
+      "tr": "Kabuk komutları dışında hepsi",
+      "es": "Todas salvo los comandos de shell",
+      "es-419": "Todas salvo los comandos de shell",
+      "fr": "Toutes sauf les commandes shell"
+    },
+    "All requests": {
+      "en": "All requests",
+      "tr": "Tüm istekler",
+      "es": "Todas las solicitudes",
+      "es-419": "Todas las solicitudes",
+      "fr": "Toutes les demandes"
+    },
+    "Allow from the notch": {
+      "en": "Allow from the notch",
+      "tr": "Notch'tan izin ver",
+      "es": "Permitir desde la muesca",
+      "es-419": "Permitir desde la muesca",
+      "fr": "Autoriser depuis l’encoche"
+    },
+    "Allow in the notch is the same as Allow in Claude Code: the tool runs right away. Requests with hidden characters never get an Allow button.": {
+      "en": "Allow in the notch is the same as Allow in Claude Code: the tool runs right away. Requests with hidden characters never get an Allow button.",
+      "tr": "Notch'taki İzin Ver, Claude Code'daki İzin Ver ile aynıdır: araç hemen çalışır. Gizli karakter içeren isteklerde İzin Ver düğmesi hiç gösterilmez.",
+      "es": "«Permitir» en la muesca equivale a «Permitir» en Claude Code: la herramienta se ejecuta al momento. Las solicitudes con caracteres ocultos nunca muestran el botón «Permitir».",
+      "es-419": "“Permitir” en la muesca equivale a “Permitir” en Claude Code: la herramienta se ejecuta de inmediato. Las solicitudes con caracteres ocultos nunca muestran el botón “Permitir”.",
+      "fr": "Choisir « Autoriser » dans l’encoche revient à choisir « Autoriser » dans Claude Code : l’outil s’exécute immédiatement. Les demandes contenant des caractères invisibles n’affichent jamais le bouton « Autoriser »."
+    },
     "Animation": {
       "en": "Animation",
       "tr": "Animasyon",
       "es": "Animación",
       "es-419": "Animación",
       "fr": "Animation"
+    },
+    "Answer questions and plans in the notch": {
+      "en": "Answer questions and plans in the notch",
+      "tr": "Soruları ve planları notch'ta yanıtla",
+      "es": "Responder preguntas y planes en la muesca",
+      "es-419": "Responder preguntas y planes en la muesca",
+      "fr": "Répondre aux questions et aux plans dans l’encoche"
     },
     "Appearance": {
       "en": "Appearance",
@@ -182,6 +238,13 @@
       "es-419": "Clásico",
       "fr": "Classique"
     },
+    "Claude's questions show their choices in the notch, and a plan can be approved or sent back for changes there. Approving a plan doesn't change the permission mode.": {
+      "en": "Claude's questions show their choices in the notch, and a plan can be approved or sent back for changes there. Approving a plan doesn't change the permission mode.",
+      "tr": "Claude'un soruları seçenekleriyle notch'ta görünür; plan da orada onaylanabilir ya da değişiklik için geri gönderilebilir. Planı onaylamak izin modunu değiştirmez.",
+      "es": "Las preguntas de Claude muestran sus opciones en la muesca, y un plan se puede aprobar o devolver para cambios desde allí. Aprobar un plan no cambia el modo de permisos.",
+      "es-419": "Las preguntas de Claude muestran sus opciones en la muesca, y un plan se puede aprobar o devolver para cambios desde allí. Aprobar un plan no cambia el modo de permisos.",
+      "fr": "Les questions de Claude affichent leurs choix dans l’encoche, et un plan peut y être approuvé ou renvoyé pour modification. Approuver un plan ne change pas le mode d’autorisation."
+    },
     "Close delay": {
       "en": "Close delay",
       "tr": "Kapanma gecikmesi",
@@ -202,6 +265,13 @@
       "es": "Ancho de la muesca cerrada",
       "es-419": "Ancho de la muesca cerrada",
       "fr": "Largeur de l’encoche fermée"
+    },
+    "Codex runs new hooks only after you trust them: after installing, run /hooks in Codex once and trust Cumba's hooks.": {
+      "en": "Codex runs new hooks only after you trust them: after installing, run /hooks in Codex once and trust Cumba's hooks.",
+      "tr": "Codex yeni hook'ları ancak onlara güvendiğinizde çalıştırır: kurduktan sonra Codex'te bir kez /hooks komutunu çalıştırıp Cumba'nın hook'larına güvenin.",
+      "es": "Codex solo ejecuta hooks nuevos cuando confías en ellos: tras instalarlos, ejecuta /hooks una vez en Codex y confía en los hooks de Cumba.",
+      "es-419": "Codex solo ejecuta hooks nuevos si confías en ellos: después de instalarlos, ejecuta /hooks una vez en Codex y confía en los hooks de Cumba.",
+      "fr": "Codex n’exécute les nouveaux hooks que si vous les avez approuvés : après l’installation, lancez une fois /hooks dans Codex et approuvez les hooks de Cumba."
     },
     "Color of the volume and brightness levels beside the notch.": {
       "en": "Color of the volume and brightness levels beside the notch.",
@@ -230,6 +300,13 @@
       "es": "Radio de las esquinas",
       "es-419": "Radio de las esquinas",
       "fr": "Arrondi des coins"
+    },
+    "Couldn't write settings.json: %@": {
+      "en": "Couldn't write settings.json: {0}",
+      "tr": "settings.json yazılamadı: {0}",
+      "es": "No se ha podido escribir settings.json: {0}",
+      "es-419": "No se pudo escribir settings.json: {0}",
+      "fr": "Impossible d’écrire settings.json : {0}"
     },
     "Create": {
       "en": "Create",
@@ -308,6 +385,13 @@
       "es-419": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
       "fr": "De discrètes silhouettes de palmiers dans les coins inférieurs du panneau ouvert."
     },
+    "Follow Claude Code and Codex in the notch and answer their requests.": {
+      "en": "Follow Claude Code and Codex in the notch and answer their requests.",
+      "tr": "Claude Code ve Codex'i notch'ta izleyin, isteklerini yanıtlayın.",
+      "es": "Sigue a Claude Code y Codex desde la muesca y responde a sus solicitudes.",
+      "es-419": "Sigue a Claude Code y Codex desde la muesca y responde a sus solicitudes.",
+      "fr": "Suivez Claude Code et Codex dans l’encoche et répondez à leurs demandes."
+    },
     "Font": {
       "en": "Font",
       "tr": "Font",
@@ -385,6 +469,13 @@
       "es-419": "Importar…",
       "fr": "Importer…"
     },
+    "In the Notch": {
+      "en": "In the Notch",
+      "tr": "Notch'ta",
+      "es": "En la muesca",
+      "es-419": "En la muesca",
+      "fr": "Dans l’encoche"
+    },
     "In the Panel": {
       "en": "In the Panel",
       "tr": "Panelde",
@@ -398,6 +489,20 @@
       "es": "Indicadores",
       "es-419": "Indicadores",
       "fr": "Indicateurs"
+    },
+    "Installed": {
+      "en": "Installed",
+      "tr": "Kurulu",
+      "es": "Instalado",
+      "es-419": "Instalado",
+      "fr": "Installé"
+    },
+    "Install…": {
+      "en": "Install…",
+      "tr": "Kur…",
+      "es": "Instalar…",
+      "es-419": "Instalar…",
+      "fr": "Installer…"
     },
     "It starts from %@.": {
       "en": "It starts from {0}.",
@@ -504,6 +609,13 @@
       "es-419": "Borde de neón",
       "fr": "Contour néon"
     },
+    "Never (only Deny and In Terminal)": {
+      "en": "Never (only Deny and In Terminal)",
+      "tr": "Hiçbiri (yalnızca Reddet ve Terminalde)",
+      "es": "Nunca (solo Denegar y En el terminal)",
+      "es-419": "Nunca (solo Denegar y En la terminal)",
+      "fr": "Jamais (seulement « Refuser » et « Dans le terminal »)"
+    },
     "New Tab": {
       "en": "New Tab",
       "tr": "Yeni Sekme",
@@ -538,6 +650,13 @@
       "es": "No hay espacio en esta pestaña",
       "es-419": "No hay espacio en esta pestaña",
       "fr": "Plus de place dans cet onglet"
+    },
+    "Not installed": {
+      "en": "Not installed",
+      "tr": "Kurulu değil",
+      "es": "No instalado",
+      "es-419": "No instalado",
+      "fr": "Non installé"
     },
     "Nothing is playing.": {
       "en": "Nothing is playing.",
@@ -714,6 +833,13 @@
       "es-419": "Quitar pestaña",
       "fr": "Retirer l’onglet"
     },
+    "Remove…": {
+      "en": "Remove…",
+      "tr": "Kaldır…",
+      "es": "Quitar…",
+      "es-419": "Quitar…",
+      "fr": "Supprimer…"
+    },
     "Reset Panel": {
       "en": "Reset Panel",
       "tr": "Paneli Sıfırla",
@@ -735,6 +861,13 @@
       "es-419": "Restaurar valores por omisión",
       "fr": "Rétablir les valeurs par défaut"
     },
+    "Review changes to ~/.claude/settings.json": {
+      "en": "Review changes to ~/.claude/settings.json",
+      "tr": "~/.claude/settings.json dosyasındaki değişiklikleri gözden geçirin",
+      "es": "Revisa los cambios en ~/.claude/settings.json",
+      "es-419": "Revisa los cambios en ~/.claude/settings.json",
+      "fr": "Vérifiez les modifications de ~/.claude/settings.json"
+    },
     "Rounded": {
       "en": "Rounded",
       "tr": "Yuvarlak",
@@ -748,6 +881,34 @@
       "es": "Sakura",
       "es-419": "Sakura",
       "fr": "Sakura"
+    },
+    "Save": {
+      "en": "Save",
+      "tr": "Kaydet",
+      "es": "Guardar",
+      "es-419": "Guardar",
+      "fr": "Enregistrer"
+    },
+    "Saved.": {
+      "en": "Saved.",
+      "tr": "Kaydedildi.",
+      "es": "Guardado.",
+      "es-419": "Guardado.",
+      "fr": "Enregistré."
+    },
+    "Saved. The previous file was backed up to %@.": {
+      "en": "Saved. The previous file was backed up to {0}.",
+      "tr": "Kaydedildi. Önceki dosya {0} olarak yedeklendi.",
+      "es": "Guardado. Se ha hecho una copia de seguridad del archivo anterior en {0}.",
+      "es-419": "Guardado. Se hizo un respaldo del archivo anterior en {0}.",
+      "fr": "Enregistré. L’ancien fichier a été sauvegardé sous {0}."
+    },
+    "Saving also rewrites the file in a standard format (keys sorted, two-space indents). Its contents change only as shown below.": {
+      "en": "Saving also rewrites the file in a standard format (keys sorted, two-space indents). Its contents change only as shown below.",
+      "tr": "Kaydederken dosya standart bir biçimde de yeniden yazılır (anahtarlar sıralanır, girinti iki boşluk olur). İçerik yalnızca aşağıda gösterildiği gibi değişir.",
+      "es": "Al guardar, el archivo también se reescribe en un formato estándar (claves ordenadas y sangría de dos espacios). Su contenido solo cambia como se muestra abajo.",
+      "es-419": "Al guardar, el archivo también se reescribe en un formato estándar (claves ordenadas y sangría de dos espacios). Su contenido solo cambia como se muestra abajo.",
+      "fr": "L’enregistrement réécrit aussi le fichier dans un format standard (clés triées, indentation de deux espaces). Son contenu ne change que comme indiqué ci-dessous."
     },
     "Search Settings": {
       "en": "Search Settings",
@@ -784,6 +945,13 @@
       "es-419": "Forma",
       "fr": "Forme"
     },
+    "Show a list when several sessions run": {
+      "en": "Show a list when several sessions run",
+      "tr": "Birden çok oturumda liste göster",
+      "es": "Mostrar una lista cuando haya varias sesiones",
+      "es-419": "Mostrar una lista cuando haya varias sesiones",
+      "fr": "Afficher une liste quand plusieurs sessions sont en cours"
+    },
     "Show a low battery in the notch": {
       "en": "Show a low battery in the notch",
       "tr": "Düşük pili notch'ta göster",
@@ -818,6 +986,13 @@
       "es": "Negro liso",
       "es-419": "Negro sólido",
       "fr": "Noir uni"
+    },
+    "Status": {
+      "en": "Status",
+      "tr": "Durum",
+      "es": "Estado",
+      "es-419": "Estado",
+      "fr": "État"
     },
     "Switch Player": {
       "en": "Switch Player",
@@ -959,6 +1134,13 @@
       "es-419": "Tema sin título",
       "fr": "Thème sans titre"
     },
+    "Update…": {
+      "en": "Update…",
+      "tr": "Güncelle…",
+      "es": "Actualizar…",
+      "es-419": "Actualizar…",
+      "fr": "Mettre à jour…"
+    },
     "Version": {
       "en": "Version",
       "tr": "Sürüm",
@@ -1056,6 +1238,13 @@
       "es": "Tus pestañas, los widgets que contienen y todos los widgets disponibles.",
       "es-419": "Tus pestañas, los widgets que contienen y todos los widgets disponibles.",
       "fr": "Vos onglets, les widgets qu’ils contiennent et tous les widgets disponibles."
+    },
+    "settings.json changed while you were reviewing it. Nothing was written; please review again.": {
+      "en": "settings.json changed while you were reviewing it. Nothing was written; please review again.",
+      "tr": "settings.json siz incelerken değişti. Hiçbir şey yazılmadı; lütfen yeniden inceleyin.",
+      "es": "settings.json ha cambiado mientras lo revisabas. No se ha escrito nada; revísalo de nuevo.",
+      "es-419": "settings.json cambió mientras lo revisabas. No se escribió nada; revísalo de nuevo.",
+      "fr": "settings.json a changé pendant que vous le vérifiiez. Rien n’a été écrit ; vérifiez-le de nouveau."
     },
     "win-general-summary": {
       "en": "See how Cumba is doing.",

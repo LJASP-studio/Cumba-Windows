@@ -26,6 +26,7 @@ internal sealed class AppHost
     private readonly LiveActivities live;
     private readonly MediaService media;
     private readonly SystemIndicators indicators;
+    private readonly Agents.AgentHub hub;
     private readonly NotchWindow notch;
     private readonly TrayIcon tray = new();
     private readonly MenuHost menu = new();
@@ -57,6 +58,12 @@ internal sealed class AppHost
         indicators = new SystemIndicators(queue, model, live);
         services.Add(live);
         services.Add(media);
+        // Until the agents service lands, events are only counted (names, never bodies).
+        hub = new Agents.AgentHub(queue, (agent, body, origin, cancel) =>
+        {
+            Log.Write($"hook {agent} from {origin.AppName ?? "?"} ({body.Length} chars)");
+            return Task.FromResult("");
+        });
         notch = new NotchWindow(model, live, services, media, ShowSettings);
         notch.MenuRequested += ShowMenu;
         tray.MenuRequested += (x, y) => ShowMenu(x, y, null);
@@ -73,6 +80,7 @@ internal sealed class AppHost
         ShowTray();
         media.Start();
         indicators.Start();
+        hub.Start();
         SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
         if (LaunchOptions.Current.OpensSettings)
         {
@@ -214,6 +222,7 @@ internal sealed class AppHost
     private void Quit()
     {
         Log.Write($"quit");
+        hub.Stop();
         model.Flush();
         tray.Dispose();
         menu.Close();

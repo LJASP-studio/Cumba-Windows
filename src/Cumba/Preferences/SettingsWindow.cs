@@ -40,6 +40,7 @@ internal sealed class SettingsWindow : Window
             new BehaviorPage(model, Info("behavior")),
             new IndicatorsPage(model, Info("indicators")),
             new WidgetsPage(model, Info("widgets")),
+            new AgentsPage(model, Info("agents")),
         ];
         foreach (var page in pages)
         {
@@ -106,6 +107,8 @@ internal sealed class SettingsWindow : Window
                 strings["Volume, brightness, battery and the microphone or camera, beside the notch."]),
             "widgets" => new PageInfo(key, "\uF0E2", Color.FromArgb(255, 0x30, 0xB0, 0xC7), strings["Widgets"],
                 strings["Your tabs and the widgets in them, and every widget there is."]),
+            "agents" => new PageInfo(key, "\uE99A", Color.FromArgb(255, 0xAF, 0x52, 0xDE), strings["Agents"],
+                strings["Follow Claude Code and Codex in the notch and answer their requests."]),
             "behavior" => new PageInfo(key, "", Color.FromArgb(255, 0xFF, 0x95, 0x00), strings["Behavior"],
                 strings["How the panel opens and closes."]),
             _ => new PageInfo(key, "", Color.FromArgb(255, 0x8E, 0x8E, 0x93), strings["General"],

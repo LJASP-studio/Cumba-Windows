@@ -76,32 +76,29 @@ internal static class HookFiles
         return new HookPlan(agent, path, before, after, TextDiff.Lines(shown, after));
     });
 
-    /// <summary>Writes a plan if the file is still as it was when the plan was made.</summary>
-    public static Task<bool> ApplyAsync(HookPlan plan) => Task.Run(() =>
+    /// <summary>
+    /// Writes a plan if the file is still as it was when the plan was made. Returns the backup's
+    /// file name (or "" when there was no file to back up), or null when the file changed since.
+    /// </summary>
+    public static Task<string?> ApplyAsync(HookPlan plan) => Task.Run(() =>
     {
-        try
+        var now = File.Exists(plan.Path) ? File.ReadAllText(plan.Path) : "";
+        if (now != plan.Before)
         {
-            var now = File.Exists(plan.Path) ? File.ReadAllText(plan.Path) : "";
-            if (now != plan.Before)
-            {
-                return false;
-            }
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(plan.Path)!);
-            if (File.Exists(plan.Path))
-            {
-                File.Copy(plan.Path, $"{plan.Path}.bak-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: false);
-            }
-            var temp = plan.Path + ".cumba-tmp";
-            File.WriteAllText(temp, plan.After, new UTF8Encoding(false));
-            File.Move(temp, plan.Path, overwrite: true);
-            Log.Write($"{plan.Agent.Key()} hooks written");
-            return true;
+            return null;
         }
-        catch (Exception e)
+        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(plan.Path)!);
+        var backup = "";
+        if (File.Exists(plan.Path))
         {
-            Log.Write($"{plan.Agent.Key()} hooks not written: {e.GetType().Name}");
-            return false;
+            backup = $"{plan.Path}.bak-{DateTime.Now:yyyyMMdd-HHmmss}";
+            File.Copy(plan.Path, backup, overwrite: false);
         }
+        var temp = plan.Path + ".cumba-tmp";
+        File.WriteAllText(temp, plan.After, new UTF8Encoding(false));
+        File.Move(temp, plan.Path, overwrite: true);
+        Log.Write($"{plan.Agent.Key()} hooks written");
+        return System.IO.Path.GetFileName(backup);
     });
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

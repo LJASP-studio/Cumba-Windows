@@ -1,0 +1,1 @@
+{"session_id":"test-1","hook_event_name":"PermissionRequest","cwd":"C:\\Users\\muaz\\projects\\demo","transcript_path":"C:\\Users\\muaz\\.claude\\projects\\C--Users-muaz-projects-demo\\test-1.jsonl","tool_name":"Bash","tool_input":{"command":"npm test","description":"Run the test suite"}}

@@ -64,6 +64,9 @@ def entry_for(key, record, language, source_language):
     if localization.get("substitutions"):
         raise SystemExit(f"{key!r}: strings with substitutions are not supported yet")
     value = unit_value(localization)
+    if value is not None and language == "fr":
+        # French uses the typographic apostrophe; a few Mac strings still have the straight one.
+        value = value.replace("'", "\u2019")
     return to_dotnet(value) if value is not None else None
 
 

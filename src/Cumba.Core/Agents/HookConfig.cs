@@ -51,7 +51,15 @@ public static partial class HookConfig
     }
 
     /// <summary>The file's new text; an emptied file stays a valid, empty JSON object.</summary>
-    public static string Render(JsonObject settings) => settings.Count == 0 ? "{}\n" : settings.ToJsonString(Pretty) + "\n";
+    public static string Render(JsonObject settings) => settings.Count == 0 ? "{}\n" : Sorted(settings)!.ToJsonString(Pretty) + "\n";
+
+    /// <summary>A copy with every object's keys in order, as the Mac writes these files.</summary>
+    private static JsonNode? Sorted(JsonNode? node) => node switch
+    {
+        JsonObject obj => new JsonObject(obj.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, Sorted(p.Value)))),
+        JsonArray list => new JsonArray(list.Select(Sorted).ToArray()),
+        _ => node?.DeepClone(),
+    };
 
     /// <summary>The Codex command line: the path as given when it has no spaces (callers pass the 8.3 short path otherwise).</summary>
     public static string CodexCommand(string exePath) =>

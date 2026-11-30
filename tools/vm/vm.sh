@@ -57,3 +57,11 @@ testplayer() {
   vmps "& $GUEST\\src\\tools\\vm\\test-player.ps1 reset; & $GUEST\\src\\tools\\vm\\audio.ps1 mute" >/dev/null
   vmuser 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' "--user-data-dir=C:\\cumba\\edge-test --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required --window-position=80,300 --window-size=760,420 file:///C:/cumba/src/tools/vm/media/silent.html${1:+?$1}" >/dev/null
 }
+
+# Send a sample hook event (tools/vm/hooks/<sample>.json) through Cumba.exe --hook in the
+# user's session and print what the hook printed: hook <claude|codex> <sample>
+hook() {
+  vmps "Remove-Item $GUEST\\hook.txt -ErrorAction SilentlyContinue" >/dev/null
+  vmuser conhost.exe "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File $GUEST\\src\\tools\\vm\\hook-test.ps1 $1 $2" ${3:---wait} >/dev/null
+  vmps "Get-Content -Encoding UTF8 $GUEST\\hook.txt -ErrorAction SilentlyContinue"
+}

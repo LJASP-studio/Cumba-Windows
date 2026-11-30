@@ -174,3 +174,30 @@ Every widget is already in the panel.
 
 # First start (Faz 2)
 Try it: rest the pointer on the notch
+Agents
+Follow Claude Code and Codex in the notch and answer their requests.
+In the Notch
+Allow from the notch
+All requests
+All except shell commands
+Never (only Deny and In Terminal)
+Allow in the notch is the same as Allow in Claude Code: the tool runs right away. Requests with hidden characters never get an Allow button.
+Show a list when several sessions run
+Answer questions and plans in the notch
+Claude's questions show their choices in the notch, and a plan can be approved or sent back for changes there. Approving a plan doesn't change the permission mode.
+Update…
+Install…
+Remove…
+Status
+Installed
+Not installed
+Codex runs new hooks only after you trust them: after installing, run /hooks in Codex once and trust Cumba's hooks.
+%@ isn't valid JSON. Fix it first; nothing was changed.
+Review changes to ~/.claude/settings.json
+Save
+settings.json changed while you were reviewing it. Nothing was written; please review again.
+Saved.
+Saved. The previous file was backed up to %@.
+Couldn't write settings.json: %@
+A backup of the current file is made before saving.
+Saving also rewrites the file in a standard format (keys sorted, two-space indents). Its contents change only as shown below.

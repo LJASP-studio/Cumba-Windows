@@ -1,0 +1,1 @@
+{"session_id":"test-1","hook_event_name":"PermissionRequest","cwd":"C:\\Users\\muaz\\projects\\demo","tool_name":"AskUserQuestion","tool_input":{"questions":[{"question":"Which test runner should I use?","header":"Tests","multiSelect":false,"options":[{"label":"Vitest","description":"Fast, works with Vite"},{"label":"Jest","description":"The one the project used before"}]}]}}
