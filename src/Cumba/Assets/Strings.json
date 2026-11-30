@@ -2530,12 +2530,173 @@
       "es-419": "settings.json cambió mientras lo revisabas. No se escribió nada; revísalo de nuevo.",
       "fr": "settings.json a changé pendant que vous le vérifiiez. Rien n’a été écrit ; vérifiez-le de nouveau."
     },
+    "win-agents-claude-about": {
+      "en": "Hooks send events from Claude Code in the terminal, IDE extensions and the Claude desktop app to Cumba through a private pipe that only your user account can open. Permission requests then appear in the notch. When Cumba isn't running, Claude Code carries on as usual. Session data stays in memory.",
+      "tr": "Hook'lar terminaldeki, IDE uzantılarındaki ve Claude masaüstü uygulamasındaki Claude Code olaylarını yalnızca sizin kullanıcı hesabınızın açabildiği özel bir kanal üzerinden Cumba'ya gönderir. İzin istekleri böylece notch'ta görünür. Cumba çalışmıyorsa Claude Code her zamanki gibi devam eder. Oturum verileri yalnızca bellekte tutulur.",
+      "es": "Los hooks envían a Cumba los eventos de Claude Code en el terminal, en las extensiones de IDE y en la app de escritorio de Claude a través de una canalización privada que solo puede abrir tu cuenta de usuario. Así, las solicitudes de permiso aparecen en la muesca. Si Cumba no está abierto, Claude Code sigue funcionando como siempre. Los datos de las sesiones solo se guardan en memoria.",
+      "es-419": "Los hooks envían a Cumba los eventos de Claude Code en la terminal, en las extensiones de IDE y en la app de escritorio de Claude a través de una canalización privada que solo puede abrir tu cuenta de usuario. Así, las solicitudes de permiso aparecen en la muesca. Si Cumba no está abierto, Claude Code sigue funcionando como siempre. Los datos de las sesiones solo se guardan en memoria.",
+      "fr": "Les hooks transmettent à Cumba les événements de Claude Code dans le terminal, les extensions d’IDE et l’app de bureau Claude, via un canal privé que seul votre compte utilisateur peut ouvrir. Les demandes d’autorisation apparaissent alors dans l’encoche. Si Cumba n’est pas ouvert, Claude Code fonctionne comme d’habitude. Les données de session restent en mémoire."
+    },
+    "win-agents-codex-about": {
+      "en": "Hooks send events from the Codex CLI to Cumba through the same private pipe. Its steps and permission requests then appear in the notch. When Cumba isn't running, Codex carries on as usual. Session data stays in memory.",
+      "tr": "Hook'lar Codex CLI olaylarını aynı özel kanal üzerinden Cumba'ya gönderir. Böylece adımları ve izin istekleri notch'ta görünür. Cumba çalışmıyorsa Codex her zamanki gibi devam eder. Oturum verileri yalnızca bellekte tutulur.",
+      "es": "Los hooks envían a Cumba los eventos de la CLI de Codex a través de la misma canalización privada. Así, sus pasos y sus solicitudes de permiso aparecen en la muesca. Si Cumba no está abierto, Codex sigue funcionando como siempre. Los datos de las sesiones solo se guardan en memoria.",
+      "es-419": "Los hooks envían a Cumba los eventos de la CLI de Codex a través de la misma canalización privada. Así, sus pasos y sus solicitudes de permiso aparecen en la muesca. Si Cumba no está abierto, Codex sigue funcionando como siempre. Los datos de las sesiones solo se guardan en memoria.",
+      "fr": "Les hooks transmettent à Cumba les événements de la CLI Codex via le même canal privé. Ses étapes et ses demandes d’autorisation apparaissent alors dans l’encoche. Si Cumba n’est pas ouvert, Codex fonctionne comme d’habitude. Les données de session restent en mémoire."
+    },
+    "win-agents-outdated": {
+      "en": "Out of date (Cumba moved or the format changed)",
+      "tr": "Güncel değil (Cumba taşındı veya biçim değişti)",
+      "es": "Desactualizado (Cumba se ha movido o ha cambiado el formato)",
+      "es-419": "Desactualizado (Cumba se movió o cambió el formato)",
+      "fr": "Obsolète (Cumba a été déplacé ou le format a changé)"
+    },
+    "win-agents-review-codex": {
+      "en": "Review changes to ~/.codex/hooks.json",
+      "tr": "~/.codex/hooks.json dosyasındaki değişiklikleri gözden geçirin",
+      "es": "Revisa los cambios en ~/.codex/hooks.json",
+      "es-419": "Revisa los cambios en ~/.codex/hooks.json",
+      "fr": "Vérifiez les modifications de ~/.codex/hooks.json"
+    },
+    "win-battery-none": {
+      "en": "No battery",
+      "tr": "Pil yok",
+      "es": "Este equipo no tiene batería",
+      "es-419": "Este equipo no tiene batería",
+      "fr": "Pas de batterie"
+    },
+    "win-calendar-connect": {
+      "en": "Add Calendar",
+      "tr": "Takvim Ekle",
+      "es": "Añadir calendario",
+      "es-419": "Agregar calendario",
+      "fr": "Ajouter un calendrier"
+    },
+    "win-calendar-ics-connected": {
+      "en": "Calendar address saved",
+      "tr": "Takvim adresi kayıtlı",
+      "es": "Dirección del calendario guardada",
+      "es-419": "Dirección del calendario guardada",
+      "fr": "Adresse du calendrier enregistrée"
+    },
+    "win-calendar-ics-field": {
+      "en": "Secret address",
+      "tr": "Gizli adres",
+      "es": "Dirección secreta",
+      "es-419": "Dirección secreta",
+      "fr": "Adresse secrète"
+    },
+    "win-calendar-ics-help": {
+      "en": "Paste your calendar's secret ICS address. In Outlook.com, publish the calendar and copy its ICS link. In Google Calendar, copy the secret address in iCal format from the calendar's settings.",
+      "tr": "Takviminizin gizli ICS adresini yapıştırın. Outlook.com'da takvimi yayımlayıp ICS bağlantısını kopyalayın. Google Takvim'de takvimin ayarlarından iCal biçimindeki gizli adresi kopyalayın.",
+      "es": "Pega la dirección ICS secreta de tu calendario. En Outlook.com, publica el calendario y copia su enlace ICS. En Google Calendar, copia la dirección secreta en formato iCal desde los ajustes del calendario.",
+      "es-419": "Pega la dirección ICS secreta de tu calendario. En Outlook.com, publica el calendario y copia su vínculo ICS. En Google Calendar, copia la dirección secreta en formato iCal desde la configuración del calendario.",
+      "fr": "Collez l’adresse ICS secrète de votre calendrier. Dans Outlook.com, publiez le calendrier et copiez son lien ICS. Dans Google Agenda, copiez l’adresse secrète au format iCal dans les paramètres de l’agenda."
+    },
+    "win-calendar-ics-invalid": {
+      "en": "This isn't a calendar address. Paste the link that starts with https:// or webcal://.",
+      "tr": "Bu bir takvim adresi değil. https:// ya da webcal:// ile başlayan bağlantıyı yapıştırın.",
+      "es": "No es una dirección de calendario. Pega el enlace que empieza por https:// o webcal://.",
+      "es-419": "No es una dirección de calendario. Pega el vínculo que empieza con https:// o webcal://.",
+      "fr": "Ce n’est pas une adresse de calendrier. Collez le lien qui commence par https:// ou webcal://."
+    },
+    "win-calendar-ics-not-saved": {
+      "en": "Windows couldn't save the address. Try again.",
+      "tr": "Windows adresi kaydedemedi. Yeniden deneyin.",
+      "es": "Windows no ha podido guardar la dirección. Inténtalo de nuevo.",
+      "es-419": "Windows no pudo guardar la dirección. Vuelve a intentarlo.",
+      "fr": "Windows n’a pas pu enregistrer l’adresse. Réessayez."
+    },
+    "win-calendar-ics-privacy": {
+      "en": "Cumba reads this address when it starts and at most every 15 minutes while the calendar is on screen. The address is kept in Windows Credential Manager, not in Cumba's settings file.",
+      "tr": "Cumba bu adresi açılışta ve takvim ekrandayken en fazla 15 dakikada bir okur. Adres Cumba'nın ayar dosyasında değil, Windows Kimlik Bilgileri Yöneticisi'nde saklanır.",
+      "es": "Cumba lee esta dirección al abrirse y, como mucho, cada 15 minutos mientras el calendario está en pantalla. La dirección se guarda en el Administrador de credenciales de Windows, no en el archivo de ajustes de Cumba.",
+      "es-419": "Cumba lee esta dirección al abrirse y, como máximo, cada 15 minutos mientras el calendario está en pantalla. La dirección se guarda en el Administrador de credenciales de Windows, no en el archivo de configuración de Cumba.",
+      "fr": "Cumba lit cette adresse à son ouverture, puis au plus toutes les 15 minutes tant que le calendrier est à l’écran. L’adresse est conservée dans le Gestionnaire d’identification de Windows, pas dans le fichier de réglages de Cumba."
+    },
+    "win-calendar-unavailable": {
+      "en": "Calendar is unavailable.",
+      "tr": "Takvim alınamadı.",
+      "es": "El calendario no está disponible.",
+      "es-419": "El calendario no está disponible.",
+      "fr": "Calendrier indisponible."
+    },
+    "win-clipboard-help": {
+      "en": "While this widget is in the panel, Cumba notices when the clipboard changes and keeps your last {{0}} copies (text, links, images and files) in memory. Passwords and other items apps mark as private are skipped, and nothing is saved to disk.",
+      "tr": "Bu widget paneldeyken Cumba panonun değiştiğini fark eder ve son {{0}} kopyanızı (metin, bağlantı, görsel ve dosya) bellekte tutar. Parolalar ve uygulamaların özel olarak işaretlediği öğeler alınmaz, diske hiçbir şey kaydedilmez.",
+      "es": "Mientras este widget está en el panel, Cumba detecta cuándo cambia el portapapeles y guarda en memoria tus últimas {{0}} copias (texto, enlaces, imágenes y archivos). Se omiten las contraseñas y otros elementos que las apps marcan como privados, y no se guarda nada en el disco.",
+      "es-419": "Mientras este widget está en el panel, Cumba detecta cuándo cambia el portapapeles y guarda en memoria tus últimas {{0}} copias (texto, enlaces, imágenes y archivos). Se omiten las contraseñas y otros elementos que las apps marcan como privados, y no se guarda nada en el disco.",
+      "fr": "Tant que ce widget est dans le panneau, Cumba remarque quand le presse-papiers change et garde en mémoire vos {{0}} dernières copies (texte, liens, images et fichiers). Les mots de passe et les autres éléments que les apps marquent comme privés sont ignorés, et rien n’est enregistré sur le disque."
+    },
+    "win-clipboard-screenshots-help": {
+      "en": "Screenshots saved to {{0}} are added as they appear; only their location is kept.",
+      "tr": "{{0}} klasörüne kaydedilen ekran resimleri oluştukça eklenir; yalnızca konumları saklanır.",
+      "es": "Las capturas de pantalla guardadas en {{0}} se añaden en cuanto aparecen; solo se guarda su ubicación.",
+      "es-419": "Las capturas de pantalla guardadas en {{0}} se agregan en cuanto aparecen; solo se guarda su ubicación.",
+      "fr": "Les captures d’écran enregistrées dans {{0}} sont ajoutées dès qu’elles apparaissent ; seul leur emplacement est conservé."
+    },
+    "win-clipboard-screenshots-unavailable": {
+      "en": "Cumba can't read that folder.",
+      "tr": "Cumba bu klasörü okuyamıyor.",
+      "es": "Cumba no puede leer esa carpeta.",
+      "es-419": "Cumba no puede leer esa carpeta.",
+      "fr": "Cumba ne peut pas lire ce dossier."
+    },
     "win-general-summary": {
       "en": "See how Cumba is doing.",
       "tr": "Cumba'nın durumunu izleyin.",
       "es": "Consulta el estado de Cumba.",
       "es-419": "Revisa el estado de Cumba.",
       "fr": "Voyez comment Cumba se porte."
+    },
+    "win-keepawake-summary": {
+      "en": "Stops the PC and its display from sleeping for a while",
+      "tr": "Bilgisayarın ve ekranın bir süre uyku moduna geçmesini engeller",
+      "es": "Evita durante un rato que el equipo entre en suspensión y que la pantalla se apague",
+      "es-419": "Evita durante un rato que el equipo entre en suspensión y que la pantalla se apague",
+      "fr": "Empêche le PC et son écran de se mettre en veille pendant un moment"
+    },
+    "win-lyrics-instrumental": {
+      "en": "Instrumental",
+      "tr": "Enstrümantal",
+      "es": "Instrumental",
+      "es-419": "Instrumental",
+      "fr": "Instrumental"
+    },
+    "win-lyrics-none": {
+      "en": "No lyrics for this song.",
+      "tr": "Bu şarkının sözleri bulunamadı.",
+      "es": "No hay letra para esta canción.",
+      "es-419": "No hay letra para esta canción.",
+      "fr": "Pas de paroles pour ce titre."
+    },
+    "win-lyrics-privacy": {
+      "en": "Lyrics come from LRCLIB. While this widget is on screen, the song's title, artist, album and length are sent to look them up.",
+      "tr": "Şarkı sözleri LRCLIB'den gelir. Bu widget ekrandayken, sözleri bulmak için şarkının adı, sanatçısı, albümü ve süresi gönderilir.",
+      "es": "Las letras proceden de LRCLIB. Mientras este widget está en pantalla, se envían el título, el artista, el álbum y la duración de la canción para buscarlas.",
+      "es-419": "Las letras vienen de LRCLIB. Mientras este widget está en pantalla, se envían el título, el artista, el álbum y la duración de la canción para buscarlas.",
+      "fr": "Les paroles proviennent de LRCLIB. Tant que ce widget est à l’écran, le titre, l’artiste, l’album et la durée du morceau sont envoyés pour les trouver."
+    },
+    "win-lyrics-summary": {
+      "en": "Synced lyrics for the song that's playing",
+      "tr": "Çalan şarkının eşzamanlı sözleri",
+      "es": "Letras sincronizadas de la canción que suena",
+      "es-419": "Letras sincronizadas de la canción que suena",
+      "fr": "Les paroles synchronisées du titre en cours"
+    },
+    "win-lyrics-title": {
+      "en": "Lyrics",
+      "tr": "Şarkı Sözleri",
+      "es": "Letras",
+      "es-419": "Letras",
+      "fr": "Paroles"
+    },
+    "win-lyrics-unavailable": {
+      "en": "Lyrics are unavailable.",
+      "tr": "Şarkı sözleri alınamadı.",
+      "es": "Las letras no están disponibles.",
+      "es-419": "Las letras no están disponibles.",
+      "fr": "Paroles indisponibles."
     },
     "win-media-help": {
       "en": "Shows what any app plays, like the media controls in Quick Settings: Edge, Chrome, Firefox, Spotify and more.",
@@ -2550,6 +2711,20 @@
       "es": "Lo que suena en cualquier app, con carátula y controles",
       "es-419": "Lo que suena en cualquier app, con portada y controles",
       "fr": "Ce que lit n’importe quelle app, avec pochette et commandes"
+    },
+    "win-mirror-denied": {
+      "en": "Camera access was denied. You can allow it in Windows Settings.",
+      "tr": "Kamera erişimi reddedildi. Windows Ayarları'ndan izin verebilirsiniz.",
+      "es": "Se ha denegado el acceso a la cámara. Puedes permitirlo en Configuración de Windows.",
+      "es-419": "Se denegó el acceso a la cámara. Puedes permitirlo en Configuración de Windows.",
+      "fr": "L’accès à la caméra a été refusé. Vous pouvez l’autoriser dans les Paramètres Windows."
+    },
+    "win-mirror-no-camera": {
+      "en": "No camera found.",
+      "tr": "Kamera bulunamadı.",
+      "es": "No se ha encontrado ninguna cámara.",
+      "es-419": "No se encontró ninguna cámara.",
+      "fr": "Aucune caméra trouvée."
     },
     "win-panel-size-help": {
       "en": "The same for every theme. Width beside the notch is the room for music and other indicators on both sides of the notch. While you drag it or the closed notch values, the notch shows them.",
@@ -2572,12 +2747,82 @@
       "es-419": "Configuración",
       "fr": "Paramètres"
     },
+    "win-shortcuts-add-file": {
+      "en": "Add App or File…",
+      "tr": "Uygulama veya Dosya Ekle…",
+      "es": "Añadir app o archivo…",
+      "es-419": "Agregar app o archivo…",
+      "fr": "Ajouter une app ou un fichier…"
+    },
+    "win-shortcuts-add-folder": {
+      "en": "Add Folder…",
+      "tr": "Klasör Ekle…",
+      "es": "Añadir carpeta…",
+      "es-419": "Agregar carpeta…",
+      "fr": "Ajouter un dossier…"
+    },
+    "win-shortcuts-summary": {
+      "en": "Open your favorite apps, files, folders and websites",
+      "tr": "Sık kullandığınız uygulamaları, dosyaları, klasörleri ve siteleri açın",
+      "es": "Abre tus apps, archivos, carpetas y sitios web favoritos",
+      "es-419": "Abre tus apps, archivos, carpetas y sitios web favoritos",
+      "fr": "Ouvrez vos apps, fichiers, dossiers et sites web préférés"
+    },
+    "win-shortcuts-web-address": {
+      "en": "Web address",
+      "tr": "Web adresi",
+      "es": "Dirección web",
+      "es-419": "Dirección web",
+      "fr": "Adresse web"
+    },
+    "win-show-in-explorer": {
+      "en": "Show in File Explorer",
+      "tr": "Dosya Gezgini'nde Göster",
+      "es": "Mostrar en el Explorador de archivos",
+      "es-419": "Mostrar en el Explorador de archivos",
+      "fr": "Afficher dans l’Explorateur de fichiers"
+    },
     "win-start-failed": {
       "en": "Cumba couldn't start. The log file may say why: {0}",
       "tr": "Cumba açılamadı. Nedeni günlük dosyasında yazıyor olabilir: {0}",
       "es": "Cumba no se pudo abrir. El archivo de registro puede indicar por qué: {0}",
       "es-419": "Cumba no se pudo abrir. El archivo de registro puede indicar por qué: {0}",
       "fr": "Impossible d’ouvrir Cumba. Le fichier journal peut en indiquer la raison : {0}"
+    },
+    "win-teleprompter-hide-capture": {
+      "en": "Hide the panel from screen sharing while the script is shown",
+      "tr": "Metin görünürken paneli ekran paylaşımından gizle",
+      "es": "Ocultar el panel al compartir pantalla mientras se ve el texto",
+      "es-419": "Ocultar el panel al compartir pantalla mientras se ve el texto",
+      "fr": "Exclure le panneau du partage d’écran pendant l’affichage du texte"
+    },
+    "win-tray-share": {
+      "en": "Share",
+      "tr": "Paylaş",
+      "es": "Compartir",
+      "es-419": "Compartir",
+      "fr": "Partager"
+    },
+    "win-tray-share-all": {
+      "en": "Share All",
+      "tr": "Tümünü Paylaş",
+      "es": "Compartir todo",
+      "es-419": "Compartir todo",
+      "fr": "Tout partager"
+    },
+    "win-tray-summary": {
+      "en": "Keep dropped files at hand or share them",
+      "tr": "Bırakılan dosyaları elinizin altında tutun veya paylaşın",
+      "es": "Ten a mano los archivos que sueltes o compártelos",
+      "es-419": "Ten a mano los archivos que sueltes o compártelos",
+      "fr": "Gardez les fichiers déposés à portée de main ou partagez-les"
+    },
+    "win-weather-privacy": {
+      "en": "Weather data comes from Open-Meteo. Your location is rounded to about 10 km before it's sent. For a chosen city, only its coordinates are sent.",
+      "tr": "Hava durumu verileri Open-Meteo'dan gelir. Konumunuz gönderilmeden önce yaklaşık 10 km'ye yuvarlanır. Seçtiğiniz bir şehir için yalnızca onun koordinatları gönderilir.",
+      "es": "Los datos del tiempo proceden de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. Si eliges una ciudad, solo se envían sus coordenadas.",
+      "es-419": "Los datos del clima vienen de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. Si eliges una ciudad, solo se envían sus coordenadas.",
+      "fr": "Les données météo proviennent d’Open-Meteo. Votre position est arrondie à environ 10 km avant d’être envoyée. Pour une ville choisie, seules ses coordonnées sont envoyées."
     }
   }
 }
