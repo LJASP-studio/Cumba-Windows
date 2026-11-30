@@ -19,6 +19,8 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
     private const double Spacing = 10;
 
     private readonly Dictionary<string, PanelWidget> widgets = [];
+    /// <summary>The pages built last time; emptied before widgets go into new ones.</summary>
+    private readonly List<Panel> built = [];
 
     /// <summary>Builds one page per tab for the panel's width and look.</summary>
     public List<FrameworkElement> Build(IReadOnlyList<PanelTab> tabs, PanelLook look, double pageWidth)
@@ -29,14 +31,15 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
             widgets[gone].Close();
             widgets.Remove(gone);
         }
-        foreach (var widget in widgets.Values)
+        // FrameworkElement.Parent doesn't always say where a widget is, so the old pages let go of them.
+        foreach (var page in built)
         {
-            if (widget.Parent is Panel parent)
-            {
-                parent.Children.Remove(widget);
-            }
+            page.Children.Clear();
         }
-        return tabs.Select(tab => Page(tab, look, pageWidth)).ToList();
+        built.Clear();
+        var pages = tabs.Select(tab => Page(tab, look, pageWidth)).ToList();
+        built.AddRange(pages.OfType<Panel>());
+        return pages;
     }
 
     /// <summary>The panel opened or closed; widgets with clocks run them only while it's open.</summary>

@@ -21,6 +21,7 @@ internal sealed class MediaPeek : PeekContent
     private readonly List<Border> bars = [];
     private PeekStyle? style;
     private bool shown;
+    private CompositionPropertySet? driver;
 
     public MediaPeek(string playingLabel)
     {
@@ -65,37 +66,48 @@ internal sealed class MediaPeek : PeekContent
 
     /// <summary>
     /// The Mac's "variable color" effect: the bars light up one after another, over and over.
-    /// One keyframe animation per bar on the compositor; stopped while off screen or when
-    /// Windows' animation effects are off.
+    /// One stepped counter on the compositor drives every bar through an expression, so the
+    /// picture changes a few times a second instead of on every screen refresh; stopped while
+    /// off screen or when Windows' animation effects are off.
     /// </summary>
     private void Animate()
     {
         var moves = shown && style is { ReducesMotion: false };
+        var compositor = ElementCompositionPreview.GetElementVisual(wave).Compositor;
+        if (driver is null)
+        {
+            driver = compositor.CreatePropertySet();
+            driver.InsertScalar("Step", -10);
+        }
+        driver.StopAnimation("Step");
+        driver.InsertScalar("Step", -10);
         for (var i = 0; i < bars.Count; i++)
         {
             var visual = ElementCompositionPreview.GetElementVisual(bars[i]);
             visual.StopAnimation("Opacity");
             visual.Opacity = 1;
-            if (!moves)
+            if (moves)
             {
-                continue;
+                // Lit for two steps after its turn comes, dim otherwise.
+                var lit = compositor.CreateExpressionAnimation($"(d.Step > {i} && d.Step <= {i + 2}) ? 1 : 0.35");
+                lit.SetReferenceParameter("d", driver);
+                visual.StartAnimation("Opacity", lit);
             }
-            var compositor = visual.Compositor;
-            var pulse = compositor.CreateScalarKeyFrameAnimation();
-            var step = 1f / (bars.Count + 3);
-            var at = step * i;
-            pulse.InsertKeyFrame(0, 0.35f);
-            if (at > 0)
-            {
-                pulse.InsertKeyFrame(at, 0.35f);
-            }
-            pulse.InsertKeyFrame(at + step, 1f);
-            pulse.InsertKeyFrame(Math.Min(1, at + 3 * step), 0.35f);
-            pulse.InsertKeyFrame(1, 0.35f);
-            pulse.Duration = TimeSpan.FromSeconds(1.2);
-            pulse.IterationBehavior = AnimationIterationBehavior.Forever;
-            visual.StartAnimation("Opacity", pulse);
         }
+        if (!moves)
+        {
+            return;
+        }
+        var slots = bars.Count + 3;
+        var count = compositor.CreateScalarKeyFrameAnimation();
+        var hold = compositor.CreateStepEasingFunction(1);
+        for (var slot = 0; slot <= slots; slot++)
+        {
+            count.InsertKeyFrame((float)slot / slots, slot, hold);
+        }
+        count.Duration = TimeSpan.FromSeconds(1.5);
+        count.IterationBehavior = AnimationIterationBehavior.Forever;
+        driver.StartAnimation("Step", count);
     }
 }
 

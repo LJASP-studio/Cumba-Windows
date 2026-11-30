@@ -10,7 +10,12 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
-        UnhandledException += (_, e) => Log.Write($"unhandled {e.Exception}");
+        // The log is written in the background; a crash waits for it, so the reason stays.
+        UnhandledException += (_, e) =>
+        {
+            Log.Write($"unhandled {e.Exception}");
+            Log.Finish();
+        };
     }
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)

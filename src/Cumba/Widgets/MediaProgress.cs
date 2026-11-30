@@ -11,8 +11,8 @@ namespace Cumba.Widgets;
 
 /// <summary>
 /// The thin progress bar under a track, with its two times; a click moves the position when
-/// the player allows it. The fill moves on the compositor from the last known position, so
-/// nothing redraws per frame; the two times change once a second while the panel is open.
+/// the player allows it. The fill steps forward once a second on the compositor from the
+/// last known position, and the times change with it, only while the panel is open.
 /// </summary>
 internal sealed class MediaProgress : StackPanel
 {
@@ -101,7 +101,9 @@ internal sealed class MediaProgress : StackPanel
             var compositor = clip.Compositor;
             var move = compositor.CreateScalarKeyFrameAnimation();
             move.InsertKeyFrame(0, clip.RightInset);
-            move.InsertKeyFrame(1, 0, compositor.CreateLinearEasingFunction());
+            // One step a second, as the Mac redraws it: a few frames instead of one per refresh.
+            var steps = (int)Math.Clamp(Math.Ceiling(remaining.TotalSeconds), 1, int.MaxValue);
+            move.InsertKeyFrame(1, 0, compositor.CreateStepEasingFunction(steps));
             move.Duration = remaining;
             clip.StartAnimation("RightInset", move);
         }

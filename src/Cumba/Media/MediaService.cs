@@ -45,7 +45,7 @@ internal sealed class MediaService
         artwork.Loaded += () => Publish();
         peek = new MediaPeek(model.Strings["Playing"]);
         disabled = model.Settings.DisabledMediaSources;
-        sessions.Changed += snapshot => queue.TryEnqueue(() => OnSnapshot(snapshot));
+        sessions.Changed += snapshot => queue.Post("media update", () => OnSnapshot(snapshot));
         model.Changed += OnModelChanged;
     }
 

@@ -52,10 +52,10 @@ internal sealed class SystemIndicators
         }
         batteryPeek = new LowBatteryPeek(culture, strings["Low battery"]);
         privacyPeek = new PrivacyPeek(strings["Camera in use"], strings["Microphone in use"]);
-        volume.Changed += (level, muted) => queue.TryEnqueue(() => VolumeChanged(level, muted));
-        brightness.Changed += level => queue.TryEnqueue(() => BrightnessChanged(level));
-        battery.Changed += status => queue.TryEnqueue(() => BatteryChanged(status));
-        privacy.Changed += state => queue.TryEnqueue(() => PrivacyChanged(state));
+        volume.Changed += (level, muted) => queue.Post("volume", () => VolumeChanged(level, muted));
+        brightness.Changed += level => queue.Post("brightness", () => BrightnessChanged(level));
+        battery.Changed += status => queue.Post("battery", () => BatteryChanged(status));
+        privacy.Changed += state => queue.Post("privacy", () => PrivacyChanged(state));
     }
 
     public void Start()

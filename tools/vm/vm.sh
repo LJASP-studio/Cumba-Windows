@@ -50,3 +50,10 @@ probe() {
   vmuser "$PROBETOOL" "$*" --wait >/dev/null
   vmps 'Get-Content C:\faz0\results\probetool.txt -ErrorAction SilentlyContinue'
 }
+
+# Start the silent test player (tools/vm/media/silent.html) in Edge with a fresh profile.
+# The speaker stays muted; the page plays only zero samples.
+testplayer() {
+  vmps "& $GUEST\\src\\tools\\vm\\test-player.ps1 reset; & $GUEST\\src\\tools\\vm\\audio.ps1 mute" >/dev/null
+  vmuser 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' "--user-data-dir=C:\\cumba\\edge-test --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required --window-position=80,300 --window-size=760,420 file:///C:/cumba/src/tools/vm/media/silent.html${1:+?$1}" >/dev/null
+}

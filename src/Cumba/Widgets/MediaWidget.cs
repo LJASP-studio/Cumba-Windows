@@ -32,6 +32,9 @@ internal sealed class MediaWidget : PanelWidget
     private FontIcon? playPauseIcon;
     private PanelButton? next;
     private bool showsTrack;
+    /// <summary>The panels the shared artwork and progress views are in now.</summary>
+    private Panel? artworkHost;
+    private Panel? progressHost;
 
     public MediaWidget(WidgetContext context, Localizer strings)
     {
@@ -79,15 +82,27 @@ internal sealed class MediaWidget : PanelWidget
         Update();
     }
 
-    /// <summary>The artwork and progress views are kept across renders; take them out of the old tree.</summary>
+    /// <summary>
+    /// The artwork and progress views are kept across renders; take them out of the panels
+    /// they were put in (FrameworkElement.Parent doesn't always say which).
+    /// </summary>
     private void DetachShared()
     {
-        foreach (var element in new FrameworkElement[] { artwork, progress })
+        artworkHost?.Children.Remove(artwork);
+        progressHost?.Children.Remove(progress);
+        artworkHost = progressHost = null;
+    }
+
+    private void Put(Panel host, FrameworkElement element)
+    {
+        host.Children.Add(element);
+        if (element == artwork)
         {
-            if (element.Parent is Panel parent)
-            {
-                parent.Children.Remove(element);
-            }
+            artworkHost = host;
+        }
+        else if (element == progress)
+        {
+            progressHost = host;
         }
     }
 
@@ -118,7 +133,7 @@ internal sealed class MediaWidget : PanelWidget
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        top.Children.Add(artwork);
+        Put(top, artwork);
         Grid.SetColumn(texts, 1);
         top.Children.Add(texts);
         var source = SourceButton();
@@ -126,7 +141,7 @@ internal sealed class MediaWidget : PanelWidget
         top.Children.Add(source);
         var stack = new StackPanel { Spacing = 6 };
         stack.Children.Add(top);
-        stack.Children.Add(progress);
+        Put(stack, progress);
         stack.Children.Add(Controls());
         return stack;
     }
@@ -159,14 +174,14 @@ internal sealed class MediaWidget : PanelWidget
         right.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         right.Children.Add(head);
         Grid.SetRow(progress, 2);
-        right.Children.Add(progress);
+        Put(right, progress);
         var controls = Controls();
         Grid.SetRow(controls, 3);
         right.Children.Add(controls);
         var row = new Grid { ColumnSpacing = 16 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.Children.Add(artwork);
+        Put(row, artwork);
         Grid.SetColumn(right, 1);
         row.Children.Add(right);
         return row;

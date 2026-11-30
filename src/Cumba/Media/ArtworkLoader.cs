@@ -80,7 +80,15 @@ internal sealed class ArtworkLoader(DispatcherQueue queue)
             }
             loading.Remove(id);
             Store(id, new Art(image, glow));
-            Loaded?.Invoke();
+            try
+            {
+                Loaded?.Invoke();
+            }
+            catch (Exception e)
+            {
+                // On the dispatcher an exception would end the app without a word.
+                Log.Write($"artwork update failed: {e}");
+            }
         });
     }
 
