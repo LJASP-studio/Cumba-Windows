@@ -19,9 +19,40 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 ## Settings
 
 - The window looks like Windows 11 Settings: pages on the left, cards on the right, a search box.
-- Pages for now: General, Appearance, Behavior. The tab editor (pick a tab, add, remove, name, symbol) sits under Tabs on the Appearance page until the Widgets page arrives.
-- Not yet on Windows: the width beside the notch and the volume and brightness color (they belong to the indicators), and the widget style.
+- Pages: General, Appearance, Behavior, Indicators, Widgets, Agents.
 - Import and Export use the classic Open and Save dialogs. The newer pickers fail in an app running elevated, which is how every app runs while UAC is off.
+
+## Media
+
+- Players come from Windows' own media controls (the ones the volume flyout shows): Spotify, browsers and any app that reports what it plays. Settings > Widgets > Media turns Spotify, browsers and other apps on or off.
+- Artwork, title and position come from Windows; nothing is fetched from the internet for media.
+
+## Indicators
+
+- Volume, brightness, a low battery and the microphone or camera in use show beside the notch, as on the Mac.
+- Windows' own volume and brightness flyout still shows: there's no documented way to hide it.
+- Brightness follows the built-in display only (WMI); external monitors don't report it.
+
+## Agents
+
+- Claude Code and Codex run `Cumba.exe --hook claude` (or `codex`) for each event. In that mode Cumba opens no window: it reads the event, passes it to the running Cumba over a named pipe that only your user account can open, prints the answer and exits. When Cumba isn't running it exits at once, so the agent carries on as if there were no hook. There is no port and no token.
+- Claude Code's hook runs Cumba.exe directly, without a shell, so it works with or without Git Bash. Codex's command line names the program without spaces (the short 8.3 path when needed), so it works in cmd and PowerShell alike.
+- Settings > Agents shows every change to `%USERPROFILE%\.claude\settings.json` or `.codex\hooks.json` before saving, keeps a backup next to the file and removes only Cumba's entries. If the Cumba folder moves, the hooks point at the old copy; Settings > Agents opens on the next start and one click updates them.
+- Not on Windows yet: the context and limits bar (the Mac's status line bridge) and jumping to the exact terminal tab. Open brings the terminal or editor window forward.
+
+## Widgets
+
+- **Not on Windows:** Notes and To-dos. On the Mac they use Apple Notes and Reminders; their Windows counterparts can only be reached by signing in to a Microsoft account, and Cumba asks for no account.
+- **Calendar** reads your calendar's secret ICS address (Outlook.com and Google Calendar both offer one) instead of the Mac's Calendar app: Windows' own calendar is open only to Store-packaged apps. It shows today's and tomorrow's events and a reminder beside the notch before a meeting, with Join for video call links (Teams, Zoom, Meet and others). The address is kept in Windows Credential Manager (as "Cumba Calendar"), not in `settings.json`.
+- **Weather** uses Windows' location service, rounded to about 10 km, or a city you choose. The forecast comes from Open-Meteo as on the Mac; city search also uses Open-Meteo instead of Apple Maps.
+- **Lyrics** is a Windows-only widget: synced lyrics from LRCLIB for the song the Media widget shows.
+- **Tray** shares files through Windows' Share window instead of AirDrop. Only the files' locations are kept; nothing is copied.
+- **Shortcuts** opens apps, files, folders and websites. Windows has no Shortcuts app.
+- **Clipboard History** hears every clipboard change from Windows instead of checking once a second, and skips what apps mark as private (password managers do). New screenshots come from the Screenshots folder.
+- **Keep Awake** asks Windows to keep the PC and the display awake (`SetThreadExecutionState`); no power setting changes, and quitting Cumba ends it.
+- **Teleprompter** hides the panel from screen sharing while the script is shown; Windows does this per window.
+- **Mirror** uses Windows' camera access (Settings > Privacy & security > Camera).
+- Clocks, the camera, CPU and memory readings, and the weather and lyrics lookups run only while their tab is shown in the open panel.
 
 ## Tray icon
 
@@ -36,7 +67,7 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 
 ## Text
 
-Every string comes from the Mac app's approved translations. Four exist only on Windows, each approved in all five languages first (`tools/windows-strings.json`): the Settings window title, the menu item that opens it, the General page summary and the Panel Size note.
+Every string comes from the Mac app's approved translations. The few that exist only on Windows (where the Mac's text names something Mac-only) were each approved in all five languages first; they're in `tools/windows-strings.json`. French strings use the typographic apostrophe even where the Mac's still has the straight one.
 
 ## Known issues
 

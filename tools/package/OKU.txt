@@ -1,4 +1,11 @@
-Cumba (Windows) deneme sürümü, x64
+Cumba (Windows) 0.3.0 deneme sürümü, x64
+
+BU SÜRÜMDE NE VAR
+- Medya: Spotify, tarayıcılar ve öteki oynatıcılar; kapak, kontroller, çalarken notch'un yanında.
+- Göstergeler: ses, parlaklık, düşük pil, kullanımdaki mikrofon ya da kamera.
+- Ajanlar: Claude Code ve Codex oturumları notch'ta. İzin isteklerine, sorulara ve planlara oradan cevap verirsin.
+- Widget'lar: Zamanlayıcı, Pomodoro, Takvim, Hava Durumu, Şarkı Sözleri, Pano Geçmişi, Raf, Kısayollar, Ayna, Teleprompter, Pil, Uyanık Tut, Sistem.
+- Dokuz tema, beş dil (Windows hangi dildeyse o; Türkçe, İngilizce, İspanyolca, Fransızca).
 
 GEREKEN SİSTEM
 - Windows 11 22H2 ya da daha yeni.
@@ -7,32 +14,84 @@ GEREKEN SİSTEM
 
 NASIL AÇILIR
 1. Zip'e sağ tıkla, "Tümünü ayıkla"yı seç ve bir klasöre çıkar. Zip'in içinden çalıştırma.
+   Eski bir deneme sürümü varsa önce ondan çık, bunu yeni bir klasöre çıkar. Ayarların kalır.
 2. Çıkan Cumba klasöründe Cumba.exe'ye çift tıkla.
 3. "Windows bilgisayarınızı korudu" uyarısı çıkarsa önce "Ek bilgi"ye, sonra "Yine de çalıştır"a tıkla. Uygulama imzasız olduğu için bu uyarı çıkıyor.
    "Yine de çalıştır" düğmesi hiç yoksa uygulamayı Akıllı Uygulama Denetimi engelliyordur. Bu ayarı değiştirme, haber ver.
 4. Ekranın üst ortasında çentik belirir. İmleci üzerine getirince panel açılır, uzaklaşınca kapanır.
    Görev çubuğunun sağındaki bildirim alanında Cumba simgesi de olur. Görünmüyorsa yukarı oktaki gizli simgelere bak.
 
+WIDGET EKLEME
+1. Bildirim alanındaki Cumba simgesine sağ tıkla, "Ayarlar…"ı seç.
+2. Widget'lar sayfasında üstten bir sekme seç (gerekirse "Sekme Ekle").
+3. Aşağıdaki Widget Galerisi'nden istediğini "Ekle" ile sekmeye koy. Bir sekmeye altı birimlik yer var.
+   Takvim, Hava Durumu, Pano Geçmişi gibi widget'ların ayarları, widget bir sekmeye girince aynı sayfanın altında çıkar.
+
+CLAUDE CODE VE CODEX'İ BAĞLAMA
+1. Ayarlar > Ajanlar. Claude Code ya da Codex'in yanında "Kur…"a tıkla.
+2. Açılan pencere dosyada neyin değişeceğini gösterir. Bakıp onayla. Cumba eski dosyanın yedeğini yanına bırakır.
+3. Claude Code: açık oturumları kapatıp yeniden aç. Codex: bir kez /hooks yaz ve Cumba'nın hook'larına güven.
+4. Dene: Claude Code'dan bir dosya düzenlemesini iste. İzin isteği notch'ta görünür; "İzin Ver" ya da "Reddet".
+   Kabuk komutlarına varsayılan olarak notch'tan izin verilmez ("Reddet" ve "Terminalde" görünür). Ayarlar > Ajanlar'dan değiştirebilirsin.
+Cumba kapalıyken Claude Code ve Codex her zamanki gibi çalışır.
+
+TAKVİMİ BAĞLAMA (hesap ya da giriş yok, gizli takvim adresiyle)
+1. Takvim widget'ını bir sekmeye ekle.
+2. Gizli adresi al:
+   - Outlook.com: Ayarlar > Takvim > Paylaşılan takvimler > Takvim yayımla. Takvimi seç, yayımla, ICS bağlantısını kopyala.
+   - Google Takvim: takvimin "Ayarlar ve paylaşım" sayfasında "iCal biçimindeki gizli adres"i kopyala.
+3. Ayarlar > Widget'lar > Takvim bölümünde "Gizli adres" alanına yapıştır, "Kaydet".
+Adres Windows'un Kimlik Bilgileri Yöneticisi'nde durur, ayar dosyasına yazılmaz.
+
+HAVA DURUMU
+Ayarlar > Widget'lar > Hava Durumu: "Şu anki konumumu kullan" açıksa Windows konum izni ister. İstemezsen kapatıp bir şehir seç.
+Konum hiç bulunmuyorsa Windows Ayarları > Gizlilik ve güvenlik > Konum'a bak.
+
+İNTERNETE ÇIKANLAR
+Yalnız bu üç widget, yalnız bir sekmedeyken ve panelde görünürken:
+- Hava Durumu: yaklaşık 10 km'ye yuvarlanmış konum, Open-Meteo'ya; en fazla 15 dakikada bir.
+- Takvim: verdiğin adres; açılışta ve en fazla 15 dakikada bir.
+- Şarkı Sözleri: çalan şarkının adı, sanatçısı, albümü ve süresi, LRCLIB'e; şarkı başına bir kez.
+Başka hiçbir şey dışarı gitmez. Telemetri yok.
+
 NASIL KAPATILIR
 - Bildirim alanındaki Cumba simgesine sağ tıkla, "Cumba'dan Çık"ı seç (İngilizce Windows'ta "Quit Cumba").
 - Çentiğe sağ tıklayınca da aynı menü açılır.
 
 NASIL KALDIRILIR
-Cumba bir şey kurmaz ve Windows açılınca kendiliğinden başlamaz. Önce Cumba'dan çık, sonra iki klasörü sil:
-1. Zip'i çıkardığın Cumba klasörü.
-2. Ayarların ve günlüklerin klasörü: %LOCALAPPDATA%\Cumba
-   Tam yolu: C:\Users\<kullanıcı adın>\AppData\Local\Cumba
-   Ayar dosyası bu klasördeki settings.json. Yolu Dosya Gezgini'nin adres çubuğuna yapıştırıp Enter'a basarak açabilirsin.
+Cumba bir şey kurmaz ve Windows açılınca kendiliğinden başlamaz. Sırayla:
+1. Hook'ları kurduysan: Ayarlar > Ajanlar > Claude Code ve Codex için "Kaldır…". Yoksa ikisi de her adımda artık olmayan Cumba'yı çalıştırmaya çalışır.
+2. Takvim adresi verdiysen: Ayarlar > Widget'lar > Takvim > "Kaldır". Unuttuysan Denetim Masası > Kimlik Bilgileri Yöneticisi > Web Kimlik Bilgileri'nde "Cumba Calendar"ı sil.
+3. Cumba'dan çık, sonra iki klasörü sil:
+   - Zip'i çıkardığın Cumba klasörü.
+   - Ayarların ve günlüklerin klasörü: %LOCALAPPDATA%\Cumba
+     Tam yolu: C:\Users\<kullanıcı adın>\AppData\Local\Cumba
+     Yolu Dosya Gezgini'nin adres çubuğuna yapıştırıp Enter'a basarak açabilirsin.
 
 NEYE BAKILACAK
+Genel
 - Animasyon: panel açılıp kapanırken takılma ya da titreme var mı?
 - İkinci ekran varsa: çentik hangi ekranda çıkıyor, ekranları değiştirince ya da birini çıkarınca ne oluyor?
 - Gerçek fareyle ya da dokunmatik yüzeyle çentiğin üzerine gelince panel her seferinde açılıyor mu?
-- Alt+Tab: çentik listede görünmemeli. Çentiğe tıkladıktan sonra klavye önceki uygulamada kalmalı. Ayarlar penceresi listede görünür.
+- Alt+Tab: çentik listede görünmemeli. Çentiğe tıkladıktan sonra klavye önceki uygulamada kalmalı.
 - Oyunda ya da tam ekran videoda çentik gizleniyor mu, çıkınca geri geliyor mu?
-- Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açılıp kapanırken bellek ve işlemci ne kadar?
-- Koyu modda sağ tık menüleri nasıl görünüyor? Açık renk kaldıkları biliniyor.
+- Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açıkken bellek ve işlemci ne kadar?
+- Sanal makinede panel iki kez yarım çizildi (yazılar görünmedi), sonra bir daha olmadı. Görürsen ekran resmini gönder.
+Ajanlar
+- Windows Terminal'de ve VS Code'da Claude Code: izin isteği, soru ve plan notch'ta çıkıyor mu, cevap Claude Code'a gidiyor mu?
+- "Terminalde" terminal penceresini öne getiriyor mu?
+- Codex'te /hooks ile güvendikten sonra adımlar notch'ta görünüyor mu?
+Widget'lar
+- Hava Durumu: Windows konum izni penceresi çıkıyor mu, yer doğru mu? Bölge ABD ise derece °F olmalı.
+- Takvim: gerçek Outlook ya da Google adresiyle saatler doğru mu (saat dilimi), tekrarlanan toplantılar görünüyor mu? Toplantıdan önce notch'un yanında hatırlatma çıkıyor mu, "Katıl" Teams, Zoom ya da Meet'i açıyor mu? Bilgisayar uyuyup uyanınca da?
+- Şarkı Sözleri: Spotify'da ya da tarayıcıda çalan şarkının sözleri akıyor mu; ileri sarınca ve duraklatınca yetişiyor mu?
+- Pano Geçmişi: kopyaladıkların görünüyor mu? Parola yöneticisinden kopyalanan parola görünmemeli. "Yeni ekran resimlerini ekle" açıkken Windows + PrtScn ile alınan ekran resmi geliyor mu?
+- Raf: Dosya Gezgini'nden açık panele dosya bırak, dışarı sürükle, "Paylaş"ı dene. Kapalı notch'a sürükleyince panelin açılmadığı biliniyor.
+- Ayna: kamera görüntüsü geliyor mu, panel kapanınca kamera ışığı sönüyor mu?
+- Uyanık Tut: açıkken ekran kapanmamalı; süre bitince ya da kapatınca normale dönmeli.
+- Pil: dizüstünde yüzde ve şarj durumu doğru mu?
+- Teleprompter: Teams ya da Zoom'da ekran paylaşırken panel karşı tarafta görünmemeli.
 
 BİR SORUN OLURSA
-- Ekran görüntüsü al (Windows + Shift + S).
+- Ekran resmi al (Windows + Shift + S).
 - %LOCALAPPDATA%\Cumba\Logs klasöründeki günlük dosyasını da gönder.
