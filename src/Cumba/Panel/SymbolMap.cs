@@ -22,6 +22,10 @@ internal static class SymbolMap
         ["cloud.sun"] = ("", ""),
         ["square.grid.2x2"] = ("", ""),
         ["square.grid.3x3"] = ("", ""),
+        ["battery.75percent"] = ("\uEBA8", "\uEBA8"),
+        ["target"] = ("\uF272", "\uF272"),
+        ["cup.and.saucer"] = ("\uEC32", "\uEC32"),
+        ["cpu"] = ("\uEEA1", "\uEEA1"),
         ["pin"] = ("", ""),
     };
 

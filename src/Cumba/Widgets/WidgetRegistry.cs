@@ -30,6 +30,11 @@ internal static class WidgetRegistry
     public static IReadOnlyList<WidgetInfo> All { get; } =
     [
         MediaWidget.Info,
+        TimerWidget.Info,
+        BatteryWidget.Info,
+        SystemStatsWidget.Info,
+        KeepAwakeWidget.Info,
+        PomodoroWidget.Info,
     ];
 
     public static WidgetInfo? Find(string kind) => All.FirstOrDefault(i => i.Kind == kind);

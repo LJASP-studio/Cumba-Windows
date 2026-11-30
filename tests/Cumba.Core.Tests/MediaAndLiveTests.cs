@@ -140,11 +140,12 @@ public static class MediaAndLiveTests
     public static void NewDefaultKindsArePlacedOnceAndRemovedOnesStayRemoved()
     {
         var layout = TabLayout.Default("Home").AdoptNewKinds(WidgetCatalog.All, "More");
-        Expect.SequenceEqual(["media"], layout.Tabs[0].Widgets);
-        Expect.SequenceEqual(["media"], layout.SeenKinds);
+        // Media and Timer are added by default, as on the Mac; the rest wait in the gallery.
+        Expect.SequenceEqual(["media", "timer"], layout.Tabs[0].Widgets);
+        Expect.True(layout.SeenKinds.Contains("media") && layout.SeenKinds.Contains("timer"));
         var removed = layout.RemoveWidget("media").AdoptNewKinds(WidgetCatalog.All, "More");
-        Expect.Equal(0, removed.Tabs[0].Widgets.Count);
-        Expect.True(TabLayout.UsedUnits(layout.Tabs[0]) == 2);
+        Expect.SequenceEqual(["timer"], removed.Tabs[0].Widgets);
+        Expect.True(TabLayout.UsedUnits(layout.Tabs[0]) == 4);
     }
 
     [Test]

@@ -12,7 +12,15 @@ public static class WidgetCatalog
 
     public static readonly WidgetKind Media = new("media", 2, AddedByDefault: true);
 
-    public static IReadOnlyList<WidgetKind> All { get; } = [Media];
+    public static IReadOnlyList<WidgetKind> All { get; } =
+    [
+        Media,
+        new("timer", 2, AddedByDefault: true),
+        new("battery", 1, AddedByDefault: false),
+        new("system-stats", 2, AddedByDefault: false),
+        new("keep-awake", 1, AddedByDefault: false),
+        new("pomodoro", 2, AddedByDefault: false),
+    ];
 
     public static IReadOnlyCollection<string> Ids { get; } = All.Select(k => k.Id).ToList();
 

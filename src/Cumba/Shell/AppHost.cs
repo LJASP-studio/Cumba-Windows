@@ -27,6 +27,7 @@ internal sealed class AppHost
     private readonly MediaService media;
     private readonly SystemIndicators indicators;
     private readonly Agents.AgentHub hub;
+    private readonly Widgets.KeepAwakeService keepAwake;
     private readonly NotchWindow notch;
     private readonly TrayIcon tray = new();
     private readonly MenuHost menu = new();
@@ -58,6 +59,15 @@ internal sealed class AppHost
         indicators = new SystemIndicators(queue, model, live);
         services.Add(live);
         services.Add(media);
+        var timing = new Widgets.TimerOptions(
+            LaunchOptions.Current.ShortTimers ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1),
+            PlaysSounds: !LaunchOptions.Current.Silent);
+        var battery = services.Add(new Widgets.BatteryService(queue, model, live, new BatteryMonitor(),
+            LaunchOptions.Current.FakeChargerAfter is { } after ? TimeSpan.FromSeconds(after) : null));
+        var timer = services.Add(new Widgets.TimerService(queue, model, live, timing));
+        var pomodoro = services.Add(new Widgets.PomodoroService(queue, model, live, timing));
+        keepAwake = services.Add(new Widgets.KeepAwakeService(queue, model, live, timing));
+        services.Add(new Widgets.SystemStatsService(queue));
         // Until the agents service lands, events are only counted (names, never bodies).
         hub = new Agents.AgentHub(queue, (agent, body, origin, cancel) =>
         {
@@ -80,6 +90,10 @@ internal sealed class AppHost
         ShowTray();
         media.Start();
         indicators.Start();
+        battery.Start();
+        timer.Start();
+        pomodoro.Start();
+        keepAwake.Start();
         hub.Start();
         SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
         if (LaunchOptions.Current.OpensSettings)
@@ -244,6 +258,7 @@ internal sealed class AppHost
     {
         Log.Write($"quit");
         hub.Stop();
+        keepAwake.TurnOff();
         model.Flush();
         tray.Dispose();
         menu.Close();

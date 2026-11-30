@@ -21,12 +21,47 @@
       "es-419": "{0} no es un JSON válido. Corrígelo primero; no se cambió nada.",
       "fr": "{0} n’est pas un JSON valide. Corrigez-le d’abord ; rien n’a été modifié."
     },
+    "%@ left": {
+      "en": "{0} left",
+      "tr": "{0} kaldı",
+      "es": "Quedan {0}",
+      "es-419": "Quedan {0}",
+      "fr": "Il reste {0}"
+    },
+    "%@ to full": {
+      "en": "{0} to full",
+      "tr": "Dolmasına {0}",
+      "es": "Carga completa en {0}",
+      "es-419": "Carga completa en {0}",
+      "fr": "Pleine charge dans {0}"
+    },
+    "%lld of %lld rounds": {
+      "en": "{0} of {1} rounds",
+      "tr": "{0} / {1} tur",
+      "es": "{0} de {1} rondas",
+      "es-419": "{0} de {1} rondas",
+      "fr": "Sessions : {0} sur {1}"
+    },
+    "%lldm": {
+      "en": "{0}m",
+      "tr": "{0} dk",
+      "es": "{0} min",
+      "es-419": "{0} min",
+      "fr": "{0} min"
+    },
     "A backup of the current file is made before saving.": {
       "en": "A backup of the current file is made before saving.",
       "tr": "Kaydetmeden önce mevcut dosyanın yedeği alınır.",
       "es": "Antes de guardar, se hace una copia de seguridad del archivo actual.",
       "es-419": "Antes de guardar, se hace un respaldo del archivo actual.",
       "fr": "Le fichier actuel est sauvegardé avant l’enregistrement."
+    },
+    "A countdown that keeps running when the panel closes": {
+      "en": "A countdown that keeps running when the panel closes",
+      "tr": "Panel kapansa da çalışmaya devam eden bir geri sayım",
+      "es": "Una cuenta atrás que sigue en marcha aunque cierres el panel",
+      "es-419": "Una cuenta regresiva que sigue en marcha aunque cierres el panel",
+      "fr": "Un compte à rebours qui continue même quand le panneau se ferme"
     },
     "About": {
       "en": "About",
@@ -140,12 +175,26 @@
       "es-419": "Arriba",
       "fr": "En haut"
     },
+    "Back to focus": {
+      "en": "Back to focus",
+      "tr": "Odak zamanı",
+      "es": "A concentrarse",
+      "es-419": "A concentrarse",
+      "fr": "Au travail"
+    },
     "Background": {
       "en": "Background",
       "tr": "Arka plan",
       "es": "Fondo",
       "es-419": "Fondo",
       "fr": "Arrière-plan"
+    },
+    "Battery": {
+      "en": "Battery",
+      "tr": "Pil",
+      "es": "Batería",
+      "es-419": "Batería",
+      "fr": "Batterie"
     },
     "Battery and Privacy": {
       "en": "Battery and Privacy",
@@ -182,6 +231,13 @@
       "es-419": "Rebote",
       "fr": "Rebond"
     },
+    "Break time": {
+      "en": "Break time",
+      "tr": "Mola zamanı",
+      "es": "A descansar",
+      "es-419": "A descansar",
+      "fr": "Pause"
+    },
     "Brightness": {
       "en": "Brightness",
       "tr": "Parlaklık",
@@ -203,12 +259,26 @@
       "es-419": "Los temas integrados conservan su nombre. Tus cambios se guardan con ellos.",
       "fr": "Les thèmes intégrés gardent leur nom. Vos modifications sont enregistrées avec eux."
     },
+    "CPU": {
+      "en": "CPU",
+      "tr": "CPU",
+      "es": "CPU",
+      "es-419": "CPU",
+      "fr": "CPU"
+    },
     "CPU %@ · Memory %@": {
       "en": "CPU {0} · Memory {1}",
       "tr": "CPU {0} · Bellek {1}",
       "es": "CPU {0} · Memoria {1}",
       "es-419": "CPU {0} · Memoria {1}",
       "fr": "CPU {0} · Mémoire {1}"
+    },
+    "CPU and memory use": {
+      "en": "CPU and memory use",
+      "tr": "CPU ve bellek kullanımı",
+      "es": "Uso de CPU y memoria",
+      "es-419": "Uso de CPU y memoria",
+      "fr": "Utilisation du processeur et de la mémoire"
     },
     "Camera in use": {
       "en": "Camera in use",
@@ -223,6 +293,13 @@
       "es": "Cancelar",
       "es-419": "Cancelar",
       "fr": "Annuler"
+    },
+    "Charge level, charging and time left": {
+      "en": "Charge level, charging and time left",
+      "tr": "Şarj düzeyi, şarj durumu ve kalan süre",
+      "es": "Nivel de carga, estado de carga y tiempo restante",
+      "es-419": "Nivel de carga, estado de carga y tiempo restante",
+      "fr": "Niveau de charge, recharge et autonomie restante"
     },
     "Citrus": {
       "en": "Citrus",
@@ -343,6 +420,13 @@
       "es-419": "Eliminar",
       "fr": "Supprimer"
     },
+    "Done": {
+      "en": "Done",
+      "tr": "Bitti",
+      "es": "Terminado",
+      "es-419": "Listo",
+      "fr": "Terminé"
+    },
     "Dots": {
       "en": "Dots",
       "tr": "Noktalar",
@@ -384,6 +468,20 @@
       "es": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
       "es-419": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
       "fr": "De discrètes silhouettes de palmiers dans les coins inférieurs du panneau ouvert."
+    },
+    "Focus": {
+      "en": "Focus",
+      "tr": "Odak",
+      "es": "Concentración",
+      "es-419": "Concentración",
+      "fr": "Concentration"
+    },
+    "Focus rounds with short and long breaks, counted per day": {
+      "en": "Focus rounds with short and long breaks, counted per day",
+      "tr": "Kısa ve uzun molalı odak turları, günlük olarak sayılır",
+      "es": "Rondas de concentración con descansos cortos y largos, y recuento diario",
+      "es-419": "Rondas de concentración con descansos cortos y largos, y recuento diario",
+      "fr": "Des sessions de concentration avec pauses courtes et longues, comptées par jour"
     },
     "Follow Claude Code and Codex in the notch and answer their requests.": {
       "en": "Follow Claude Code and Codex in the notch and answer their requests.",
@@ -511,6 +609,20 @@
       "es-419": "Se basa en {0}.",
       "fr": "Basé sur {0}."
     },
+    "Keep Awake": {
+      "en": "Keep Awake",
+      "tr": "Uyanık Tut",
+      "es": "Mantener activo",
+      "es-419": "Mantener activo",
+      "fr": "Garder éveillé"
+    },
+    "Long Break": {
+      "en": "Long Break",
+      "tr": "Uzun Mola",
+      "es": "Descanso largo",
+      "es-419": "Descanso largo",
+      "fr": "Pause longue"
+    },
     "Low battery": {
       "en": "Low battery",
       "tr": "Pil zayıf",
@@ -531,6 +643,13 @@
       "es": "Multimedia",
       "es-419": "Multimedia",
       "fr": "Multimédia"
+    },
+    "Memory": {
+      "en": "Memory",
+      "tr": "Bellek",
+      "es": "Memoria",
+      "es-419": "Memoria",
+      "fr": "Mémoire"
     },
     "Memory %@": {
       "en": "Memory {0}",
@@ -672,6 +791,13 @@
       "es-419": "Aceptar",
       "fr": "OK"
     },
+    "On": {
+      "en": "On",
+      "tr": "Açık",
+      "es": "Activado",
+      "es-419": "Activado",
+      "fr": "Activé"
+    },
     "On click": {
       "en": "On click",
       "tr": "Tıklayınca",
@@ -791,6 +917,13 @@
       "es-419": "Reproduciendo",
       "fr": "Lecture en cours"
     },
+    "Pomodoro": {
+      "en": "Pomodoro",
+      "tr": "Pomodoro",
+      "es": "Pomodoro",
+      "es-419": "Pomodoro",
+      "fr": "Pomodoro"
+    },
     "Previous": {
       "en": "Previous",
       "tr": "Önceki",
@@ -840,6 +973,13 @@
       "es-419": "Quitar…",
       "fr": "Supprimer…"
     },
+    "Reset": {
+      "en": "Reset",
+      "tr": "Sıfırla",
+      "es": "Restablecer",
+      "es-419": "Restablecer",
+      "fr": "Réinitialiser"
+    },
     "Reset Panel": {
       "en": "Reset Panel",
       "tr": "Paneli Sıfırla",
@@ -860,6 +1000,13 @@
       "es": "Restaurar valores por omisión",
       "es-419": "Restaurar valores por omisión",
       "fr": "Rétablir les valeurs par défaut"
+    },
+    "Resume": {
+      "en": "Resume",
+      "tr": "Sürdür",
+      "es": "Reanudar",
+      "es-419": "Reanudar",
+      "fr": "Reprendre"
     },
     "Review changes to ~/.claude/settings.json": {
       "en": "Review changes to ~/.claude/settings.json",
@@ -945,6 +1092,13 @@
       "es-419": "Forma",
       "fr": "Forme"
     },
+    "Short Break": {
+      "en": "Short Break",
+      "tr": "Kısa Mola",
+      "es": "Descanso corto",
+      "es-419": "Descanso corto",
+      "fr": "Pause courte"
+    },
     "Show a list when several sessions run": {
       "en": "Show a list when several sessions run",
       "tr": "Birden çok oturumda liste göster",
@@ -980,12 +1134,33 @@
       "es-419": "Avisar cuando se use el micrófono o la cámara",
       "fr": "Signaler l’utilisation du micro ou de la caméra"
     },
+    "Skip": {
+      "en": "Skip",
+      "tr": "Atla",
+      "es": "Saltar",
+      "es-419": "Saltar",
+      "fr": "Passer"
+    },
     "Solid black": {
       "en": "Solid black",
       "tr": "Düz siyah",
       "es": "Negro liso",
       "es-419": "Negro sólido",
       "fr": "Noir uni"
+    },
+    "Start": {
+      "en": "Start",
+      "tr": "Başlat",
+      "es": "Empezar",
+      "es-419": "Empezar",
+      "fr": "Démarrer"
+    },
+    "Start the next round automatically": {
+      "en": "Start the next round automatically",
+      "tr": "Sonraki turu otomatik başlat",
+      "es": "Empezar la siguiente ronda automáticamente",
+      "es-419": "Empezar la siguiente ronda automáticamente",
+      "fr": "Lancer automatiquement la session suivante"
     },
     "Status": {
       "en": "Status",
@@ -1021,6 +1196,13 @@
       "es": "Synthwave",
       "es-419": "Synthwave",
       "fr": "Synthwave"
+    },
+    "System": {
+      "en": "System",
+      "tr": "Sistem",
+      "es": "Sistema",
+      "es-419": "Sistema",
+      "fr": "Système"
     },
     "Tab": {
       "en": "Tab",
@@ -1099,6 +1281,13 @@
       "es-419": "Esta pestaña está vacía.",
       "fr": "Cet onglet est vide."
     },
+    "Timer": {
+      "en": "Timer",
+      "tr": "Zamanlayıcı",
+      "es": "Temporizador",
+      "es-419": "Temporizador",
+      "fr": "Minuteur"
+    },
     "Tint": {
       "en": "Tint",
       "tr": "Renk tonu",
@@ -1113,6 +1302,13 @@
       "es-419": "Vidrio teñido",
       "fr": "Verre teinté"
     },
+    "Today: %lld": {
+      "en": "Today: {0}",
+      "tr": "Bugün: {0}",
+      "es": "Hoy: {0}",
+      "es-419": "Hoy: {0}",
+      "fr": "Aujourd’hui : {0}"
+    },
     "Try it: rest the pointer on the notch": {
       "en": "Try it: rest the pointer on the notch",
       "tr": "Deneyin: imleci notch'un üzerinde tutun",
@@ -1120,12 +1316,33 @@
       "es-419": "Pruébalo: deja el puntero sobre la muesca",
       "fr": "Essayez : laissez le pointeur sur l’encoche"
     },
+    "Turn Off": {
+      "en": "Turn Off",
+      "tr": "Kapat",
+      "es": "Desactivar",
+      "es-419": "Desactivar",
+      "fr": "Désactiver"
+    },
+    "Turn On": {
+      "en": "Turn On",
+      "tr": "Aç",
+      "es": "Activar",
+      "es-419": "Activar",
+      "fr": "Activer"
+    },
     "Unpin panel": {
       "en": "Unpin panel",
       "tr": "Panelin sabitlenmesini kaldır",
       "es": "Dejar de fijar el panel",
       "es-419": "Dejar de fijar el panel",
       "fr": "Désépingler le panneau"
+    },
+    "Until Turned Off": {
+      "en": "Until Turned Off",
+      "tr": "Kapatılana Kadar",
+      "es": "Hasta que lo desactives",
+      "es-419": "Hasta que lo desactives",
+      "fr": "Jusqu’à désactivation"
     },
     "Untitled Theme": {
       "en": "Untitled Theme",

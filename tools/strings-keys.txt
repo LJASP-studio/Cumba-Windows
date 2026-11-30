@@ -201,3 +201,34 @@ Saved. The previous file was backed up to %@.
 Couldn't write settings.json: %@
 A backup of the current file is made before saving.
 Saving also rewrites the file in a standard format (keys sorted, two-space indents). Its contents change only as shown below.
+Battery
+Charge level, charging and time left
+%@ to full
+%@ left
+Timer
+A countdown that keeps running when the panel closes
+Done
+Resume
+Reset
+Start
+%lldm
+Pomodoro
+Focus rounds with short and long breaks, counted per day
+Focus
+Short Break
+Long Break
+Break time
+Back to focus
+%lld of %lld rounds
+Today: %lld
+Skip
+Start the next round automatically
+Keep Awake
+On
+Turn Off
+Turn On
+Until Turned Off
+System
+CPU and memory use
+CPU
+Memory

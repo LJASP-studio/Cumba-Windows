@@ -21,6 +21,12 @@ internal sealed record LaunchOptions
     public bool FakeBrightness { get; init; }
     public bool HoldsLevels { get; init; }
     public bool FakePrivacy { get; init; }
+    /// <summary>A "minute" of the timers, Pomodoro and Keep Awake lasts a second (VM tests).</summary>
+    public bool ShortTimers { get; init; }
+    /// <summary>No sound when a timer or round ends (VM tests).</summary>
+    public bool Silent { get; init; }
+    /// <summary>With --fake-battery: seconds until a pretend charger is plugged in.</summary>
+    public double? FakeChargerAfter { get; init; }
 
     public static LaunchOptions Current { get; private set; } = new();
 
@@ -42,6 +48,9 @@ internal sealed record LaunchOptions
                 "--fake-brightness" => options with { FakeBrightness = true },
                 "--hold-levels" => options with { HoldsLevels = true },
                 "--fake-privacy" => options with { FakePrivacy = true },
+                "--short-timers" => options with { ShortTimers = true },
+                "--silent" => options with { Silent = true },
+                "--fake-charger" => options with { FakeChargerAfter = double.TryParse(Next(), System.Globalization.CultureInfo.InvariantCulture, out var after) ? after : 5 },
                 _ => options,
             };
         }
