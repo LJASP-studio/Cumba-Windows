@@ -8,7 +8,7 @@
     <Deterministic>true</Deterministic>
     <!-- Only the English satellite assemblies of the framework; Cumba's own strings are in Strings.json. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Company>LJASP</Company>
     <Product>Cumba</Product>
     <Copyright>Copyright (c) 2026 Muaz Furkan Kılıç</Copyright>
