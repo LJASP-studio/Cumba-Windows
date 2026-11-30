@@ -16,6 +16,7 @@ NASIL AÇILIR
 1. Zip'e sağ tıkla, "Tümünü ayıkla"yı seç ve bir klasöre çıkar. Zip'in içinden çalıştırma.
    Eski bir deneme sürümü varsa önce ondan çık, bunu yeni bir klasöre çıkar. Ayarların kalır.
 2. Çıkan Cumba klasöründe Cumba.exe'ye çift tıkla.
+   İlk açılış, Windows klasördeki dosyaları taradığı için yarım dakikayı bulabilir. Beklerken yeniden tıklarsan Cumba açılınca Ayarlar penceresi gelir.
 3. "Windows bilgisayarınızı korudu" uyarısı çıkarsa önce "Ek bilgi"ye, sonra "Yine de çalıştır"a tıkla. Uygulama imzasız olduğu için bu uyarı çıkıyor.
    "Yine de çalıştır" düğmesi hiç yoksa uygulamayı Akıllı Uygulama Denetimi engelliyordur. Bu ayarı değiştirme, haber ver.
 4. Ekranın üst ortasında çentik belirir. İmleci üzerine getirince panel açılır, uzaklaşınca kapanır.
@@ -75,8 +76,14 @@ Genel
 - Gerçek fareyle ya da dokunmatik yüzeyle çentiğin üzerine gelince panel her seferinde açılıyor mu?
 - Alt+Tab: çentik listede görünmemeli. Çentiğe tıkladıktan sonra klavye önceki uygulamada kalmalı.
 - Oyunda ya da tam ekran videoda çentik gizleniyor mu, çıkınca geri geliyor mu?
-- Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açıkken bellek ve işlemci ne kadar?
-- Sanal makinede panel iki kez yarım çizildi (yazılar görünmedi), sonra bir daha olmadı. Görürsen ekran resmini gönder.
+- Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açıkken bellek ve işlemci ne kadar? Sanal makinede boştayken işlemci neredeyse sıfır, bellek 30 MB civarıydı.
+- Sanal makinede panelin yazıları birkaç kez eksik ya da başka yerin yazısıyla çizildi. Büyük olasılıkla sanal makinenin ekran sürücüsünden. Gerçek bilgisayarda görürsen ekran resmini gönder.
+Medya ve göstergeler
+- Spotify'da ve Edge'de çalan şarkı: ad, kapak, ilerleme ve kontroller doğru mu? Panel kapalıyken notch'un yanında görünüyor mu?
+- Ses tuşlarıyla ya da görev çubuğundan sesi değiştirince notch'un yanında ses göstergesi çıkıyor mu?
+- Dizüstünde parlaklık tuşlarıyla parlaklık göstergesi çıkıyor mu?
+- Pil azalınca notch'un yanında kırmızı halka ve yüzde çıkıyor mu?
+- Bir uygulama mikrofonu ya da kamerayı kullanırken notch'un yanında nokta görünüyor mu?
 Ajanlar
 - Windows Terminal'de ve VS Code'da Claude Code: izin isteği, soru ve plan notch'ta çıkıyor mu, cevap Claude Code'a gidiyor mu?
 - "Terminalde" terminal penceresini öne getiriyor mu?
