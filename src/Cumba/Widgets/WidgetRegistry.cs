@@ -35,6 +35,7 @@ internal static class WidgetRegistry
     public static IReadOnlyList<WidgetInfo> All { get; } =
     [
         MediaWidget.Info,
+        Agents.AgentsWidget.Info,
         TimerWidget.Info,
         BatteryWidget.Info,
         TrayWidget.Info,

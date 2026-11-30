@@ -268,3 +268,69 @@ Text Size
 Shortcuts
 Choose Shortcuts
 Pick up to %lld shortcuts to show in the panel.
+AI Agents
+What Claude Code and Codex are doing, and their permission requests
+No sessions yet. Claude Code and Codex show up here once their hooks are installed.
+Set Up…
+Progress
+Usage
+%lld sessions
++%lld
+Show the next session
+Working
+Thinking…
+Waiting for permission
+Waiting for you
+Error: %@
+Stopped
+Session ended
+Running %@
+Editing %@
+Reading %@
+Searching the code
+Searching the web
+Running a subagent
+Planning
+Using %@
+%@: %@
+%@ of the context window used
+Context use shows after the first answer.
+Limits: %@
+Limit
+Week
+%lld d
+%lld h
+%lld min
+Last reply
+Question
+More…
+%@ is asking a question
+%@ has a plan for you to review
+%@ is waiting for you
+%@ needs your permission
+%@ is done
+%@ stopped with an error
+Claude Code
+The plan is ready for your review.
+Wants to run a command
+Wants to edit %@
+Wants to write %@
+Wants to read %@
+Wants to open %@
+Wants to search the web
+Wants to use %@
+Allow
+Approve
+Deny
+Keep Planning
+In Terminal
+Answer in Claude Code instead
+Send
+Back
+%lld of %lld
+%lld more requests waiting
+Allowing this from the notch is turned off in Settings.
+Scroll to the end to allow it.
+Scroll to the end to approve it.
+This request has hidden characters or is too long to show safely. Answer it in the terminal.
+This question has hidden characters or is too long to show safely. Answer it in the terminal.

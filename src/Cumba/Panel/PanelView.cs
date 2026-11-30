@@ -42,12 +42,20 @@ internal sealed class PanelView : Grid
     private readonly Visual stripVisual;
     private double pageWidth = 1;
     private bool isOpen;
+    private readonly Agents.AgentService? agents;
+    private PanelLook? look;
+    private Agents.AgentRequestCard? bannerCard;
 
     public PanelView(AppModel model, TabState tabs, WidgetContext widgets)
     {
         this.model = model;
         this.tabs = tabs;
         pages = new WidgetPages(widgets, model.Strings);
+        agents = widgets.Services.Find<Agents.AgentService>();
+        if (agents is not null)
+        {
+            agents.Changed += UpdateBanner;
+        }
         IsTabStop = false;
         SceneryLayer = new Grid { IsHitTestVisible = false };
         ContentLayer = new Grid();
@@ -86,6 +94,7 @@ internal sealed class PanelView : Grid
         {
             ShowPage(animated);
             UpdateOnScreen();
+            UpdateBanner();
         };
     }
 
@@ -130,6 +139,9 @@ internal sealed class PanelView : Grid
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(false);
         UpdateOnScreen();
+        look = newLook;
+        bannerCard = null;
+        UpdateBanner();
     }
 
     /// <summary>Whether a request covers the tab; swipes between tabs stop while it does.</summary>
@@ -152,6 +164,36 @@ internal sealed class PanelView : Grid
     {
         isOpen = open;
         UpdateOnScreen();
+        if (open)
+        {
+            bannerCard?.Rearm();
+        }
+    }
+
+    /// <summary>
+    /// As on the Mac, the oldest pending agent request covers the tab unless the tab already
+    /// shows the agents widget, which has the same card.
+    /// </summary>
+    private void UpdateBanner()
+    {
+        var request = agents?.Pending.FirstOrDefault();
+        if (agents is null || request is null || look is null || tabs.Current?.Widgets.Contains(Agents.AgentsWidget.Info.Kind) == true)
+        {
+            bannerCard = null;
+            ShowBanner(null);
+            return;
+        }
+        var waiting = agents.Pending.Count - 1;
+        if (bannerCard?.Request.Id != request.Id)
+        {
+            var service = agents;
+            bannerCard = new Agents.AgentRequestCard(request, waiting, look, model.Strings, decision => service.Answer(request, decision), compact: false);
+        }
+        else
+        {
+            bannerCard.SetWaiting(waiting);
+        }
+        ShowBanner(bannerCard);
     }
 
     private void UpdateOnScreen() =>

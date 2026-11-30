@@ -25,6 +25,8 @@ internal sealed record LaunchOptions
     public bool ShortTimers { get; init; }
     /// <summary>No sound when a timer or round ends (VM tests).</summary>
     public bool Silent { get; init; }
+    /// <summary>Sample agent sessions and requests, without Claude Code or Codex (VM tests).</summary>
+    public bool FakeAgents { get; init; }
     /// <summary>With --fake-battery: seconds until a pretend charger is plugged in.</summary>
     public double? FakeChargerAfter { get; init; }
 
@@ -50,6 +52,7 @@ internal sealed record LaunchOptions
                 "--fake-privacy" => options with { FakePrivacy = true },
                 "--short-timers" => options with { ShortTimers = true },
                 "--silent" => options with { Silent = true },
+                "--fake-agents" => options with { FakeAgents = true },
                 "--fake-charger" => options with { FakeChargerAfter = double.TryParse(Next(), System.Globalization.CultureInfo.InvariantCulture, out var after) ? after : 5 },
                 _ => options,
             };

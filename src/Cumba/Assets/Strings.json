@@ -14,6 +14,34 @@
       "es-419": "Copia de {0}",
       "fr": "Copie de {0}"
     },
+    "%@ has a plan for you to review": {
+      "en": "{0} has a plan for you to review",
+      "tr": "{0} planını onayınıza sunuyor",
+      "es": "{0} te propone un plan",
+      "es-419": "{0} te propone un plan",
+      "fr": "{0} a un plan à vous soumettre"
+    },
+    "%@ is asking a question": {
+      "en": "{0} is asking a question",
+      "tr": "{0} bir soru soruyor",
+      "es": "{0} te hace una pregunta",
+      "es-419": "{0} te hace una pregunta",
+      "fr": "{0} vous pose une question"
+    },
+    "%@ is done": {
+      "en": "{0} is done",
+      "tr": "{0} bitirdi",
+      "es": "{0} ha terminado",
+      "es-419": "{0} terminó",
+      "fr": "{0} a terminé"
+    },
+    "%@ is waiting for you": {
+      "en": "{0} is waiting for you",
+      "tr": "{0} sizi bekliyor",
+      "es": "{0} te está esperando",
+      "es-419": "{0} te está esperando",
+      "fr": "{0} vous attend"
+    },
     "%@ isn't valid JSON. Fix it first; nothing was changed.": {
       "en": "{0} isn't valid JSON. Fix it first; nothing was changed.",
       "tr": "{0} geçerli bir JSON değil. Önce düzeltin; hiçbir şey değiştirilmedi.",
@@ -28,12 +56,40 @@
       "es-419": "Quedan {0}",
       "fr": "Il reste {0}"
     },
+    "%@ needs your permission": {
+      "en": "{0} needs your permission",
+      "tr": "{0} izin istiyor",
+      "es": "{0} necesita tu permiso",
+      "es-419": "{0} necesita tu permiso",
+      "fr": "{0} demande votre autorisation"
+    },
+    "%@ of the context window used": {
+      "en": "{0} of the context window used",
+      "tr": "Bağlam penceresi {0} dolu",
+      "es": "Ventana de contexto ocupada al {0}",
+      "es-419": "Ventana de contexto ocupada al {0}",
+      "fr": "Fenêtre de contexte remplie à {0}"
+    },
+    "%@ stopped with an error": {
+      "en": "{0} stopped with an error",
+      "tr": "{0} bir hatayla durdu",
+      "es": "{0} se ha detenido por un error",
+      "es-419": "{0} se detuvo por un error",
+      "fr": "{0} s’est arrêté sur une erreur"
+    },
     "%@ to full": {
       "en": "{0} to full",
       "tr": "Dolmasına {0}",
       "es": "Carga completa en {0}",
       "es-419": "Carga completa en {0}",
       "fr": "Pleine charge dans {0}"
+    },
+    "%@: %@": {
+      "en": "{0}: {1}",
+      "tr": "{0}: {1}",
+      "es": "{0}: {1}",
+      "es-419": "{0}: {1}",
+      "fr": "{0} : {1}"
     },
     "%lld Files": {
       "en": {
@@ -57,6 +113,56 @@
         "other": "{0} fichiers"
       }
     },
+    "%lld d": {
+      "en": "{0} d",
+      "tr": "{0} gün",
+      "es": "{0} d",
+      "es-419": "{0} d",
+      "fr": "{0} j"
+    },
+    "%lld h": {
+      "en": "{0} h",
+      "tr": "{0} sa",
+      "es": "{0} h",
+      "es-419": "{0} h",
+      "fr": "{0} h"
+    },
+    "%lld min": {
+      "en": "{0} min",
+      "tr": "{0} dk",
+      "es": "{0} min",
+      "es-419": "{0} min",
+      "fr": "{0} min"
+    },
+    "%lld more requests waiting": {
+      "en": {
+        "one": "{0} more request waiting",
+        "other": "{0} more requests waiting"
+      },
+      "tr": "{0} istek daha bekliyor",
+      "es": {
+        "one": "{0} solicitud más en espera",
+        "many": "{0} de solicitudes más en espera",
+        "other": "{0} solicitudes más en espera"
+      },
+      "es-419": {
+        "one": "{0} solicitud más en espera",
+        "many": "{0} de solicitudes más en espera",
+        "other": "{0} solicitudes más en espera"
+      },
+      "fr": {
+        "one": "{0} autre demande en attente",
+        "many": "{0} autres demandes en attente",
+        "other": "{0} autres demandes en attente"
+      }
+    },
+    "%lld of %lld": {
+      "en": "{0} of {1}",
+      "tr": "{0}/{1}",
+      "es": "{0} de {1}",
+      "es-419": "{0} de {1}",
+      "fr": "{0} sur {1}"
+    },
     "%lld of %lld rounds": {
       "en": "{0} of {1} rounds",
       "tr": "{0} / {1} tur",
@@ -64,12 +170,44 @@
       "es-419": "{0} de {1} rondas",
       "fr": "Sessions : {0} sur {1}"
     },
+    "%lld sessions": {
+      "en": {
+        "one": "{0} session",
+        "other": "{0} sessions"
+      },
+      "tr": {
+        "one": "{0} oturum",
+        "other": "{0} oturum"
+      },
+      "es": {
+        "one": "{0} sesión",
+        "many": "{0} de sesiones",
+        "other": "{0} sesiones"
+      },
+      "es-419": {
+        "one": "{0} sesión",
+        "many": "{0} de sesiones",
+        "other": "{0} sesiones"
+      },
+      "fr": {
+        "one": "{0} session",
+        "many": "{0} de sessions",
+        "other": "{0} sessions"
+      }
+    },
     "%lldm": {
       "en": "{0}m",
       "tr": "{0} dk",
       "es": "{0} min",
       "es-419": "{0} min",
       "fr": "{0} min"
+    },
+    "+%lld": {
+      "en": "+{0}",
+      "tr": "+{0}",
+      "es": "+{0}",
+      "es-419": "+{0}",
+      "fr": "+{0}"
     },
     "A backup of the current file is made before saving.": {
       "en": "A backup of the current file is made before saving.",
@@ -84,6 +222,13 @@
       "es": "Una cuenta atrás que sigue en marcha aunque cierres el panel",
       "es-419": "Una cuenta regresiva que sigue en marcha aunque cierres el panel",
       "fr": "Un compte à rebours qui continue même quand le panneau se ferme"
+    },
+    "AI Agents": {
+      "en": "AI Agents",
+      "tr": "Yapay Zeka Ajanları",
+      "es": "Agentes de IA",
+      "es-419": "Agentes de IA",
+      "fr": "Agents IA"
     },
     "About": {
       "en": "About",
@@ -162,6 +307,13 @@
       "es-419": "Todas las solicitudes",
       "fr": "Toutes les demandes"
     },
+    "Allow": {
+      "en": "Allow",
+      "tr": "İzin Ver",
+      "es": "Permitir",
+      "es-419": "Permitir",
+      "fr": "Autoriser"
+    },
     "Allow from the notch": {
       "en": "Allow from the notch",
       "tr": "Notch'tan izin ver",
@@ -176,12 +328,26 @@
       "es-419": "“Permitir” en la muesca equivale a “Permitir” en Claude Code: la herramienta se ejecuta de inmediato. Las solicitudes con caracteres ocultos nunca muestran el botón “Permitir”.",
       "fr": "Choisir « Autoriser » dans l’encoche revient à choisir « Autoriser » dans Claude Code : l’outil s’exécute immédiatement. Les demandes contenant des caractères invisibles n’affichent jamais le bouton « Autoriser »."
     },
+    "Allowing this from the notch is turned off in Settings.": {
+      "en": "Allowing this from the notch is turned off in Settings.",
+      "tr": "Bu istek için notch'tan izin verme seçeneği Ayarlar'da kapalı.",
+      "es": "La opción de permitir esto desde la muesca está desactivada en Ajustes.",
+      "es-419": "La opción para permitir esto desde la muesca está desactivada en Configuración.",
+      "fr": "L’autorisation depuis l’encoche est désactivée dans les réglages."
+    },
     "Animation": {
       "en": "Animation",
       "tr": "Animasyon",
       "es": "Animación",
       "es-419": "Animación",
       "fr": "Animation"
+    },
+    "Answer in Claude Code instead": {
+      "en": "Answer in Claude Code instead",
+      "tr": "Bunun yerine Claude Code'da yanıtla",
+      "es": "Responder en Claude Code",
+      "es-419": "Responder en Claude Code",
+      "fr": "Répondre plutôt dans Claude Code"
     },
     "Answer questions and plans in the notch": {
       "en": "Answer questions and plans in the notch",
@@ -197,6 +363,13 @@
       "es-419": "Aspecto",
       "fr": "Apparence"
     },
+    "Approve": {
+      "en": "Approve",
+      "tr": "Onayla",
+      "es": "Aprobar",
+      "es-419": "Aprobar",
+      "fr": "Approuver"
+    },
     "At 20% or less on battery, a red ring and the percentage stay beside the notch.": {
       "en": "At 20% or less on battery, a red ring and the percentage stay beside the notch.",
       "tr": "Pille çalışırken şarj %20 veya altına düştüğünde notch'un yanında kırmızı bir halka ve pil yüzdesi görünür kalır.",
@@ -210,6 +383,13 @@
       "es": "Arriba",
       "es-419": "Arriba",
       "fr": "En haut"
+    },
+    "Back": {
+      "en": "Back",
+      "tr": "Geri",
+      "es": "Atrás",
+      "es-419": "Atrás",
+      "fr": "Retour"
     },
     "Back to Start": {
       "en": "Back to Start",
@@ -379,6 +559,13 @@
       "es-419": "Clásico",
       "fr": "Classique"
     },
+    "Claude Code": {
+      "en": "Claude Code",
+      "tr": "Claude Code",
+      "es": "Claude Code",
+      "es-419": "Claude Code",
+      "fr": "Claude Code"
+    },
     "Claude's questions show their choices in the notch, and a plan can be approved or sent back for changes there. Approving a plan doesn't change the permission mode.": {
       "en": "Claude's questions show their choices in the notch, and a plan can be approved or sent back for changes there. Approving a plan doesn't change the permission mode.",
       "tr": "Claude'un soruları seçenekleriyle notch'ta görünür; plan da orada onaylanabilir ya da değişiklik için geri gönderilebilir. Planı onaylamak izin modunu değiştirmez.",
@@ -477,6 +664,13 @@
       "es-419": "Compacto",
       "fr": "Compact"
     },
+    "Context use shows after the first answer.": {
+      "en": "Context use shows after the first answer.",
+      "tr": "Bağlam kullanımı ilk yanıttan sonra görünür.",
+      "es": "El uso del contexto aparece tras la primera respuesta.",
+      "es-419": "El uso del contexto aparece después de la primera respuesta.",
+      "fr": "L’utilisation du contexte s’affiche après la première réponse."
+    },
     "Copied": {
       "en": "Copied",
       "tr": "Kopyalandı",
@@ -547,6 +741,13 @@
       "es-419": "Eliminar",
       "fr": "Supprimer"
     },
+    "Deny": {
+      "en": "Deny",
+      "tr": "Reddet",
+      "es": "Denegar",
+      "es-419": "Denegar",
+      "fr": "Refuser"
+    },
     "Done": {
       "en": "Done",
       "tr": "Bitti",
@@ -581,6 +782,20 @@
       "es": "Color del borde",
       "es-419": "Color del borde",
       "fr": "Couleur du contour"
+    },
+    "Editing %@": {
+      "en": "Editing {0}",
+      "tr": "Düzenliyor: {0}",
+      "es": "Editando {0}",
+      "es-419": "Editando {0}",
+      "fr": "Modification de {0}"
+    },
+    "Error: %@": {
+      "en": "Error: {0}",
+      "tr": "Hata: {0}",
+      "es": "Error: {0}",
+      "es-419": "Error: {0}",
+      "fr": "Erreur : {0}"
     },
     "Every widget is already in the panel.": {
       "en": "Every widget is already in the panel.",
@@ -715,6 +930,13 @@
       "es-419": "Importar…",
       "fr": "Importer…"
     },
+    "In Terminal": {
+      "en": "In Terminal",
+      "tr": "Terminalde",
+      "es": "En el terminal",
+      "es-419": "En la terminal",
+      "fr": "Dans le terminal"
+    },
     "In the Notch": {
       "en": "In the Notch",
       "tr": "Notch'ta",
@@ -763,6 +985,34 @@
       "es": "Mantener activo",
       "es-419": "Mantener activo",
       "fr": "Garder éveillé"
+    },
+    "Keep Planning": {
+      "en": "Keep Planning",
+      "tr": "Planlamaya devam",
+      "es": "Seguir planificando",
+      "es-419": "Seguir planificando",
+      "fr": "Continuer à planifier"
+    },
+    "Last reply": {
+      "en": "Last reply",
+      "tr": "Son yanıt",
+      "es": "Última respuesta",
+      "es-419": "Última respuesta",
+      "fr": "Dernière réponse"
+    },
+    "Limit": {
+      "en": "Limit",
+      "tr": "Sınır",
+      "es": "Límite",
+      "es-419": "Límite",
+      "fr": "Limite"
+    },
+    "Limits: %@": {
+      "en": "Limits: {0}",
+      "tr": "Sınırlar: {0}",
+      "es": "Límites: {0}",
+      "es-419": "Límites: {0}",
+      "fr": "Limites : {0}"
     },
     "Link": {
       "en": "Link",
@@ -848,6 +1098,13 @@
       "es-419": "Más",
       "fr": "Plus"
     },
+    "More…": {
+      "en": "More…",
+      "tr": "Devamı…",
+      "es": "Más…",
+      "es-419": "Más…",
+      "fr": "Suite…"
+    },
     "Move Down": {
       "en": "Move Down",
       "tr": "Aşağı Taşı",
@@ -931,6 +1188,13 @@
       "es": "No hay espacio en esta pestaña",
       "es-419": "No hay espacio en esta pestaña",
       "fr": "Plus de place dans cet onglet"
+    },
+    "No sessions yet. Claude Code and Codex show up here once their hooks are installed.": {
+      "en": "No sessions yet. Claude Code and Codex show up here once their hooks are installed.",
+      "tr": "Henüz oturum yok. Hook'ları kurulunca Claude Code ve Codex burada görünür.",
+      "es": "Aún no hay sesiones. Claude Code y Codex aparecerán aquí cuando sus hooks estén instalados.",
+      "es-419": "Aún no hay sesiones. Claude Code y Codex aparecerán aquí cuando sus hooks estén instalados.",
+      "fr": "Aucune session pour l’instant. Claude Code et Codex apparaîtront ici une fois leurs hooks installés."
     },
     "Not installed": {
       "en": "Not installed",
@@ -1079,6 +1343,13 @@
       "es-419": "Rosa",
       "fr": "Rose"
     },
+    "Planning": {
+      "en": "Planning",
+      "tr": "Planlıyor",
+      "es": "Planificando",
+      "es-419": "Planificando",
+      "fr": "Planification"
+    },
     "Play": {
       "en": "Play",
       "tr": "Oynat",
@@ -1114,12 +1385,26 @@
       "es-419": "Anterior",
       "fr": "Précédent"
     },
+    "Progress": {
+      "en": "Progress",
+      "tr": "İlerleme",
+      "es": "Progreso",
+      "es-419": "Progreso",
+      "fr": "Progression"
+    },
     "Purple": {
       "en": "Purple",
       "tr": "Mor",
       "es": "Morado",
       "es-419": "Morado",
       "fr": "Violet"
+    },
+    "Question": {
+      "en": "Question",
+      "tr": "Soru",
+      "es": "Pregunta",
+      "es-419": "Pregunta",
+      "fr": "Question"
     },
     "Quit": {
       "en": "Quit",
@@ -1134,6 +1419,13 @@
       "es": "Salir de Cumba",
       "es-419": "Salir de Cumba",
       "fr": "Quitter Cumba"
+    },
+    "Reading %@": {
+      "en": "Reading {0}",
+      "tr": "Okuyor: {0}",
+      "es": "Leyendo {0}",
+      "es-419": "Leyendo {0}",
+      "fr": "Lecture de {0}"
     },
     "Remove": {
       "en": "Remove",
@@ -1212,6 +1504,20 @@
       "es-419": "Redondeado",
       "fr": "Arrondie"
     },
+    "Running %@": {
+      "en": "Running {0}",
+      "tr": "Çalıştırıyor: {0}",
+      "es": "Ejecutando {0}",
+      "es-419": "Ejecutando {0}",
+      "fr": "Exécution de {0}"
+    },
+    "Running a subagent": {
+      "en": "Running a subagent",
+      "tr": "Yardımcı ajan çalışıyor",
+      "es": "Ejecutando un subagente",
+      "es-419": "Ejecutando un subagente",
+      "fr": "Exécution d’un sous-agent"
+    },
     "Sakura": {
       "en": "Sakura",
       "tr": "Sakura",
@@ -1261,6 +1567,20 @@
       "es-419": "Texto",
       "fr": "Texte"
     },
+    "Scroll to the end to allow it.": {
+      "en": "Scroll to the end to allow it.",
+      "tr": "İzin vermek için sonuna kadar kaydırın.",
+      "es": "Desplázate hasta el final para permitirla.",
+      "es-419": "Desplázate hasta el final para permitirla.",
+      "fr": "Faites défiler jusqu’à la fin pour l’autoriser."
+    },
+    "Scroll to the end to approve it.": {
+      "en": "Scroll to the end to approve it.",
+      "tr": "Onaylamak için sonuna kadar kaydırın.",
+      "es": "Desplázate hasta el final para aprobarlo.",
+      "es-419": "Desplázate hasta el final para aprobarlo.",
+      "fr": "Faites défiler jusqu’à la fin pour l’approuver."
+    },
     "Scrolls your script under the camera while you talk": {
       "en": "Scrolls your script under the camera while you talk",
       "tr": "Siz konuşurken metninizi kameranın altında kaydırır",
@@ -1275,6 +1595,20 @@
       "es-419": "Buscar",
       "fr": "Rechercher"
     },
+    "Searching the code": {
+      "en": "Searching the code",
+      "tr": "Kodda arıyor",
+      "es": "Buscando en el código",
+      "es-419": "Buscando en el código",
+      "fr": "Recherche dans le code"
+    },
+    "Searching the web": {
+      "en": "Searching the web",
+      "tr": "Web'de arıyor",
+      "es": "Buscando en la web",
+      "es-419": "Buscando en la web",
+      "fr": "Recherche sur le web"
+    },
     "Secondary text": {
       "en": "Secondary text",
       "tr": "İkincil metin",
@@ -1282,12 +1616,33 @@
       "es-419": "Texto secundario",
       "fr": "Texte secondaire"
     },
+    "Send": {
+      "en": "Send",
+      "tr": "Gönder",
+      "es": "Enviar",
+      "es-419": "Enviar",
+      "fr": "Envoyer"
+    },
     "Serif": {
       "en": "Serif",
       "tr": "Tırnaklı",
       "es": "Con serifa",
       "es-419": "Con serifa",
       "fr": "Avec empattements"
+    },
+    "Session ended": {
+      "en": "Session ended",
+      "tr": "Oturum bitti",
+      "es": "Sesión terminada",
+      "es-419": "Sesión terminada",
+      "fr": "Session terminée"
+    },
+    "Set Up…": {
+      "en": "Set Up…",
+      "tr": "Kur…",
+      "es": "Configurar…",
+      "es-419": "Configurar…",
+      "fr": "Configurer…"
     },
     "Shadow": {
       "en": "Shadow",
@@ -1337,6 +1692,13 @@
       "es": "Mostrar los cambios de brillo en la muesca",
       "es-419": "Mostrar los cambios de brillo en la muesca",
       "fr": "Afficher les changements de luminosité dans l’encoche"
+    },
+    "Show the next session": {
+      "en": "Show the next session",
+      "tr": "Sonraki oturumu göster",
+      "es": "Mostrar la siguiente sesión",
+      "es-419": "Mostrar la siguiente sesión",
+      "fr": "Afficher la session suivante"
     },
     "Show volume changes in the notch": {
       "en": "Show volume changes in the notch",
@@ -1393,6 +1755,13 @@
       "es": "Estado",
       "es-419": "Estado",
       "fr": "État"
+    },
+    "Stopped": {
+      "en": "Stopped",
+      "tr": "Durdu",
+      "es": "Detenido",
+      "es-419": "Detenido",
+      "fr": "Arrêté"
     },
     "Switch Player": {
       "en": "Switch Player",
@@ -1485,6 +1854,13 @@
       "es-419": "El borde pasa de este color al de realce.",
       "fr": "Le contour passe de cette couleur à la couleur d’accentuation."
     },
+    "The plan is ready for your review.": {
+      "en": "The plan is ready for your review.",
+      "tr": "Plan incelemenizi bekliyor.",
+      "es": "El plan está listo para que lo revises.",
+      "es-419": "El plan está listo para que lo revises.",
+      "fr": "Le plan est prêt, à vous de le valider."
+    },
     "The tab it was left on": {
       "en": "The tab it was left on",
       "tr": "En son açık kalan sekme",
@@ -1512,6 +1888,27 @@
       "es": "Colores del tema",
       "es-419": "Colores del tema",
       "fr": "Couleurs du thème"
+    },
+    "Thinking…": {
+      "en": "Thinking…",
+      "tr": "Düşünüyor…",
+      "es": "Pensando…",
+      "es-419": "Pensando…",
+      "fr": "Réflexion…"
+    },
+    "This question has hidden characters or is too long to show safely. Answer it in the terminal.": {
+      "en": "This question has hidden characters or is too long to show safely. Answer it in the terminal.",
+      "tr": "Bu soruda gizli karakterler var ya da güvenle gösterilemeyecek kadar uzun. Terminalde yanıtlayın.",
+      "es": "Esta pregunta tiene caracteres ocultos o es demasiado larga para mostrarla con seguridad. Respóndela en la terminal.",
+      "es-419": "Esta pregunta tiene caracteres ocultos o es demasiado larga para mostrarla con seguridad. Respóndela en la terminal.",
+      "fr": "Cette question contient des caractères cachés ou est trop longue pour être affichée sans risque. Répondez-y dans le terminal."
+    },
+    "This request has hidden characters or is too long to show safely. Answer it in the terminal.": {
+      "en": "This request has hidden characters or is too long to show safely. Answer it in the terminal.",
+      "tr": "Bu istek gizli karakterler içeriyor ya da güvenle gösterilemeyecek kadar uzun. Terminalde yanıtlayın.",
+      "es": "Esta solicitud tiene caracteres ocultos o es demasiado larga para mostrarla con seguridad. Respóndela en el terminal.",
+      "es-419": "Esta solicitud tiene caracteres ocultos o es demasiado larga para mostrarla con seguridad. Respóndela en la terminal.",
+      "fr": "Cette demande contient des caractères invisibles ou est trop longue pour être affichée en toute sécurité. Répondez-y dans le terminal."
     },
     "This tab is empty.": {
       "en": "This tab is empty.",
@@ -1604,6 +2001,20 @@
       "es-419": "Actualizar…",
       "fr": "Mettre à jour…"
     },
+    "Usage": {
+      "en": "Usage",
+      "tr": "Kullanım",
+      "es": "Uso",
+      "es-419": "Uso",
+      "fr": "Utilisation"
+    },
+    "Using %@": {
+      "en": "Using {0}",
+      "tr": "Kullanıyor: {0}",
+      "es": "Usando {0}",
+      "es-419": "Usando {0}",
+      "fr": "Utilisation de {0}"
+    },
     "Version": {
       "en": "Version",
       "tr": "Sürüm",
@@ -1645,6 +2056,83 @@
       "es": "Volumen, brillo, batería y el micrófono o la cámara, junto a la muesca.",
       "es-419": "Volumen, brillo, batería y el micrófono o la cámara, junto a la muesca.",
       "fr": "Volume, luminosité, batterie, micro ou caméra, à côté de l’encoche."
+    },
+    "Waiting for permission": {
+      "en": "Waiting for permission",
+      "tr": "İzin bekliyor",
+      "es": "Esperando permiso",
+      "es-419": "Esperando permiso",
+      "fr": "En attente d’autorisation"
+    },
+    "Waiting for you": {
+      "en": "Waiting for you",
+      "tr": "Sizi bekliyor",
+      "es": "Te está esperando",
+      "es-419": "Te está esperando",
+      "fr": "Vous attend"
+    },
+    "Wants to edit %@": {
+      "en": "Wants to edit {0}",
+      "tr": "{0} dosyasını düzenlemek istiyor",
+      "es": "Quiere editar {0}",
+      "es-419": "Quiere editar {0}",
+      "fr": "Souhaite modifier {0}"
+    },
+    "Wants to open %@": {
+      "en": "Wants to open {0}",
+      "tr": "{0} adresini açmak istiyor",
+      "es": "Quiere abrir {0}",
+      "es-419": "Quiere abrir {0}",
+      "fr": "Souhaite ouvrir {0}"
+    },
+    "Wants to read %@": {
+      "en": "Wants to read {0}",
+      "tr": "{0} dosyasını okumak istiyor",
+      "es": "Quiere leer {0}",
+      "es-419": "Quiere leer {0}",
+      "fr": "Souhaite lire {0}"
+    },
+    "Wants to run a command": {
+      "en": "Wants to run a command",
+      "tr": "Bir komut çalıştırmak istiyor",
+      "es": "Quiere ejecutar un comando",
+      "es-419": "Quiere ejecutar un comando",
+      "fr": "Souhaite exécuter une commande"
+    },
+    "Wants to search the web": {
+      "en": "Wants to search the web",
+      "tr": "Web'de arama yapmak istiyor",
+      "es": "Quiere buscar en la web",
+      "es-419": "Quiere buscar en la web",
+      "fr": "Souhaite chercher sur le web"
+    },
+    "Wants to use %@": {
+      "en": "Wants to use {0}",
+      "tr": "{0} aracını kullanmak istiyor",
+      "es": "Quiere usar {0}",
+      "es-419": "Quiere usar {0}",
+      "fr": "Souhaite utiliser {0}"
+    },
+    "Wants to write %@": {
+      "en": "Wants to write {0}",
+      "tr": "{0} dosyasına yazmak istiyor",
+      "es": "Quiere escribir en {0}",
+      "es-419": "Quiere escribir en {0}",
+      "fr": "Souhaite écrire dans {0}"
+    },
+    "Week": {
+      "en": "Week",
+      "tr": "Hafta",
+      "es": "Semana",
+      "es-419": "Semana",
+      "fr": "Semaine"
+    },
+    "What Claude Code and Codex are doing, and their permission requests": {
+      "en": "What Claude Code and Codex are doing, and their permission requests",
+      "tr": "Claude Code ve Codex'in ne yaptığı ve izin istekleri",
+      "es": "Lo que hacen Claude Code y Codex, y sus solicitudes de permiso",
+      "es-419": "Lo que hacen Claude Code y Codex, y sus solicitudes de permiso",
+      "fr": "Ce que font Claude Code et Codex, et leurs demandes d’autorisation"
     },
     "What you copied lately: text, links, images and files, kept in memory only": {
       "en": "What you copied lately: text, links, images and files, kept in memory only",
@@ -1708,6 +2196,13 @@
       "es": "Ancho junto a la muesca",
       "es-419": "Ancho junto a la muesca",
       "fr": "Largeur à côté de l’encoche"
+    },
+    "Working": {
+      "en": "Working",
+      "tr": "Çalışıyor",
+      "es": "Trabajando",
+      "es-419": "Trabajando",
+      "fr": "En cours"
     },
     "Your camera as a quick mirror": {
       "en": "Your camera as a quick mirror",

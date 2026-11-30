@@ -67,6 +67,8 @@ def entry_for(key, record, language, source_language):
     if value is not None and language == "fr":
         # French uses the typographic apostrophe; a few Mac strings still have the straight one.
         value = value.replace("'", "\u2019")
+        # and a no-break space before ":" (narrow before ; ! ?), which a few Mac strings miss.
+        value = value.replace(" :", "\u00a0:").replace(" ;", "\u202f;").replace(" !", "\u202f!").replace(" ?", "\u202f?")
     return to_dotnet(value) if value is not None else None
 
 

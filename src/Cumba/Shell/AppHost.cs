@@ -69,12 +69,8 @@ internal sealed class AppHost
         keepAwake = services.Add(new Widgets.KeepAwakeService(queue, model, live, timing));
         services.Add(new Widgets.SystemStatsService(queue));
         var clipboard = services.Add(new Widgets.ClipHistory.ClipboardService(queue, model));
-        // Until the agents service lands, events are only counted (names, never bodies).
-        hub = new Agents.AgentHub(queue, (agent, body, origin, cancel) =>
-        {
-            Log.Write($"hook {agent} from {origin.AppName ?? "?"} ({body.Length} chars)");
-            return Task.FromResult("");
-        });
+        var agents = services.Add(new Agents.AgentService(queue, model, live));
+        hub = new Agents.AgentHub(queue, agents.ReceiveAsync);
         notch = new NotchWindow(model, live, services, media, ShowSettings);
         notch.MenuRequested += ShowMenu;
         tray.MenuRequested += (x, y) => ShowMenu(x, y, null);
@@ -97,6 +93,10 @@ internal sealed class AppHost
         keepAwake.Start();
         clipboard.Start();
         hub.Start();
+        if (LaunchOptions.Current.FakeAgents)
+        {
+            Agents.AgentSamples.Play(agents, queue);
+        }
         SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
         if (LaunchOptions.Current.OpensSettings)
         {

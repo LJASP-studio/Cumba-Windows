@@ -15,6 +15,7 @@ public static class WidgetCatalog
     public static IReadOnlyList<WidgetKind> All { get; } =
     [
         Media,
+        new("claude-code", 2, AddedByDefault: false),
         new("timer", 2, AddedByDefault: true),
         new("battery", 1, AddedByDefault: false),
         new("tray", 2, AddedByDefault: false),
