@@ -334,3 +334,48 @@ Scroll to the end to allow it.
 Scroll to the end to approve it.
 This request has hidden characters or is too long to show safely. Answer it in the terminal.
 This question has hidden characters or is too long to show safely. Answer it in the terminal.
+
+# Faz 4: Weather, Calendar, Lyrics
+Allow Location Access…
+Calendar
+Choose a City
+Choose a Place
+City
+Current location
+Current weather where you are, or for a place you choose
+Join
+Location
+Location access is off for Cumba.
+Location access is off.
+Meeting reminder
+My Location
+Now
+Off
+Search
+See today's and tomorrow's events here.
+The search didn't work. Check your connection.
+Today
+Today's and tomorrow's events
+Tomorrow
+Use My Location
+Use my current location
+Weather
+Weather is unavailable.
+Yesterday
+Your location couldn't be found.
+%@, %@
+%@, all day
+%lld min before
++%lld more
+H:%@ L:%@
+Clear
+Partly cloudy
+Cloudy
+Fog
+Drizzle
+Rain
+Heavy rain
+Snow
+Showers
+Thunderstorm
+Unknown

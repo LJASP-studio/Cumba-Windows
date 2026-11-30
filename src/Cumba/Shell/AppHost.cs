@@ -70,6 +70,9 @@ internal sealed class AppHost
         services.Add(new Widgets.SystemStatsService(queue));
         var clipboard = services.Add(new Widgets.ClipHistory.ClipboardService(queue, model));
         var agents = services.Add(new Agents.AgentService(queue, model, live));
+        services.Add(new Widgets.WeatherFeed(queue, model));
+        var calendar = services.Add(new Widgets.CalendarFeed(queue, model, live));
+        services.Add(new Widgets.LyricsFeed(media));
         hub = new Agents.AgentHub(queue, agents.ReceiveAsync);
         notch = new NotchWindow(model, live, services, media, ShowSettings);
         notch.MenuRequested += ShowMenu;
@@ -92,6 +95,7 @@ internal sealed class AppHost
         pomodoro.Start();
         keepAwake.Start();
         clipboard.Start();
+        calendar.Start();
         hub.Start();
         if (LaunchOptions.Current.FakeAgents)
         {

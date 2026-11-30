@@ -30,6 +30,7 @@ internal static class SymbolMap
         ["web.camera"] = ("\uE8B8", "\uE8B8"),
         ["text.aligncenter"] = ("\uE8E3", "\uE8E3"),
         ["square.stack.3d.up"] = ("\uE81E", "\uE81E"),
+        ["quote.bubble"] = ("\uE90A", "\uE90A"),
         ["pin"] = ("", ""),
     };
 

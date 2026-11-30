@@ -36,16 +36,19 @@ internal static class WidgetRegistry
     [
         MediaWidget.Info,
         Agents.AgentsWidget.Info,
+        CalendarWidget.Info,
         TimerWidget.Info,
         BatteryWidget.Info,
         TrayWidget.Info,
         MirrorWidget.Info,
+        WeatherWidget.Info,
         ShortcutsWidget.Info,
         SystemStatsWidget.Info,
         KeepAwakeWidget.Info,
         PomodoroWidget.Info,
         ClipboardWidget.Info,
         TeleprompterWidget.Info,
+        LyricsWidget.Info,
     ];
 
     public static WidgetInfo? Find(string kind) => All.FirstOrDefault(i => i.Kind == kind);

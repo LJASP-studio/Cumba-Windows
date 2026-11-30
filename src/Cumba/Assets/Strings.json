@@ -84,6 +84,20 @@
       "es-419": "Carga completa en {0}",
       "fr": "Pleine charge dans {0}"
     },
+    "%@, %@": {
+      "en": "{0}, {1}",
+      "tr": "{0}, {1}",
+      "es": "{0}, {1}",
+      "es-419": "{0}, {1}",
+      "fr": "{0}, {1}"
+    },
+    "%@, all day": {
+      "en": "{0}, all day",
+      "tr": "{0}, tüm gün",
+      "es": "{0}, todo el día",
+      "es-419": "{0}, todo el día",
+      "fr": "{0}, toute la journée"
+    },
     "%@: %@": {
       "en": "{0}: {1}",
       "tr": "{0}: {1}",
@@ -133,6 +147,13 @@
       "es": "{0} min",
       "es-419": "{0} min",
       "fr": "{0} min"
+    },
+    "%lld min before": {
+      "en": "{0} min before",
+      "tr": "{0} dk önce",
+      "es": "{0} min antes",
+      "es-419": "{0} min antes",
+      "fr": "{0} min avant"
     },
     "%lld more requests waiting": {
       "en": {
@@ -208,6 +229,17 @@
       "es": "+{0}",
       "es-419": "+{0}",
       "fr": "+{0}"
+    },
+    "+%lld more": {
+      "en": "+{0} more",
+      "tr": "+{0} daha",
+      "es": "+{0} más",
+      "es-419": "+{0} más",
+      "fr": {
+        "one": "+{0} autre",
+        "many": "+{0} autres",
+        "other": "+{0} autres"
+      }
     },
     "A backup of the current file is made before saving.": {
       "en": "A backup of the current file is made before saving.",
@@ -313,6 +345,13 @@
       "es": "Permitir",
       "es-419": "Permitir",
       "fr": "Autoriser"
+    },
+    "Allow Location Access…": {
+      "en": "Allow Location Access…",
+      "tr": "Konum Erişimine İzin Ver…",
+      "es": "Permitir acceso a la ubicación…",
+      "es-419": "Permitir acceso a la ubicación…",
+      "fr": "Autoriser l’accès à la localisation…"
     },
     "Allow from the notch": {
       "en": "Allow from the notch",
@@ -503,6 +542,13 @@
       "es-419": "Uso de CPU y memoria",
       "fr": "Utilisation du processeur et de la mémoire"
     },
+    "Calendar": {
+      "en": "Calendar",
+      "tr": "Takvim",
+      "es": "Calendario",
+      "es-419": "Calendario",
+      "fr": "Calendrier"
+    },
     "Camera": {
       "en": "Camera",
       "tr": "Kamera",
@@ -545,12 +591,33 @@
       "es-419": "Elegir atajos",
       "fr": "Choisir des raccourcis"
     },
+    "Choose a City": {
+      "en": "Choose a City",
+      "tr": "Şehir Seç",
+      "es": "Elegir una ciudad",
+      "es-419": "Elegir una ciudad",
+      "fr": "Choisir une ville"
+    },
+    "Choose a Place": {
+      "en": "Choose a Place",
+      "tr": "Konum Seç",
+      "es": "Elegir un lugar",
+      "es-419": "Elegir un lugar",
+      "fr": "Choisir un lieu"
+    },
     "Citrus": {
       "en": "Citrus",
       "tr": "Narenciye",
       "es": "Cítricos",
       "es-419": "Cítricos",
       "fr": "Agrumes"
+    },
+    "City": {
+      "en": "City",
+      "tr": "Şehir",
+      "es": "Ciudad",
+      "es-419": "Ciudad",
+      "fr": "Ville"
     },
     "Classic": {
       "en": "Classic",
@@ -572,6 +639,13 @@
       "es": "Las preguntas de Claude muestran sus opciones en la muesca, y un plan se puede aprobar o devolver para cambios desde allí. Aprobar un plan no cambia el modo de permisos.",
       "es-419": "Las preguntas de Claude muestran sus opciones en la muesca, y un plan se puede aprobar o devolver para cambios desde allí. Aprobar un plan no cambia el modo de permisos.",
       "fr": "Les questions de Claude affichent leurs choix dans l’encoche, et un plan peut y être approuvé ou renvoyé pour modification. Approuver un plan ne change pas le mode d’autorisation."
+    },
+    "Clear": {
+      "en": "Clear",
+      "tr": "Açık",
+      "es": "Despejado",
+      "es-419": "Despejado",
+      "fr": "Dégagé"
     },
     "Clear History": {
       "en": "Clear History",
@@ -635,6 +709,13 @@
       "es": "Ancho de la muesca cerrada",
       "es-419": "Ancho de la muesca cerrada",
       "fr": "Largeur de l’encoche fermée"
+    },
+    "Cloudy": {
+      "en": "Cloudy",
+      "tr": "Bulutlu",
+      "es": "Nublado",
+      "es-419": "Nublado",
+      "fr": "Nuageux"
     },
     "Codex runs new hooks only after you trust them: after installing, run /hooks in Codex once and trust Cumba's hooks.": {
       "en": "Codex runs new hooks only after you trust them: after installing, run /hooks in Codex once and trust Cumba's hooks.",
@@ -727,6 +808,20 @@
       "es-419": "Cumba (en pausa)",
       "fr": "Cumba (en pause)"
     },
+    "Current location": {
+      "en": "Current location",
+      "tr": "Şu anki konum",
+      "es": "Ubicación actual",
+      "es-419": "Ubicación actual",
+      "fr": "Position actuelle"
+    },
+    "Current weather where you are, or for a place you choose": {
+      "en": "Current weather where you are, or for a place you choose",
+      "tr": "Bulunduğunuz yerin ya da seçtiğiniz bir yerin anlık hava durumu",
+      "es": "El tiempo actual donde estés o en el lugar que elijas",
+      "es-419": "El clima actual donde estés o en el lugar que elijas",
+      "fr": "La météo actuelle là où vous êtes, ou dans le lieu de votre choix"
+    },
     "Default": {
       "en": "Default",
       "tr": "Varsayılan",
@@ -761,6 +856,13 @@
       "es": "Puntos",
       "es-419": "Puntos",
       "fr": "Points"
+    },
+    "Drizzle": {
+      "en": "Drizzle",
+      "tr": "Çisenti",
+      "es": "Llovizna",
+      "es-419": "Llovizna",
+      "fr": "Bruine"
     },
     "Drop files here": {
       "en": "Drop files here",
@@ -839,6 +941,13 @@
       "es-419": "Rondas de concentración con descansos cortos y largos, y recuento diario",
       "fr": "Des sessions de concentration avec pauses courtes et longues, comptées par jour"
     },
+    "Fog": {
+      "en": "Fog",
+      "tr": "Sis",
+      "es": "Niebla",
+      "es-419": "Niebla",
+      "fr": "Brouillard"
+    },
     "Follow Claude Code and Codex in the notch and answer their requests.": {
       "en": "Follow Claude Code and Codex in the notch and answer their requests.",
       "tr": "Claude Code ve Codex'i notch'ta izleyin, isteklerini yanıtlayın.",
@@ -887,6 +996,20 @@
       "es": "Verde",
       "es-419": "Verde",
       "fr": "Vert"
+    },
+    "H:%@ L:%@": {
+      "en": "H:{0} L:{1}",
+      "tr": "Y:{0} D:{1}",
+      "es": "Máx. {0} Mín. {1}",
+      "es-419": "Máx. {0} Mín. {1}",
+      "fr": "Max. {0} Min. {1}"
+    },
+    "Heavy rain": {
+      "en": "Heavy rain",
+      "tr": "Şiddetli yağmur",
+      "es": "Lluvia intensa",
+      "es-419": "Lluvia intensa",
+      "fr": "Fortes pluies"
     },
     "Height": {
       "en": "Height",
@@ -979,6 +1102,13 @@
       "es-419": "Se basa en {0}.",
       "fr": "Basé sur {0}."
     },
+    "Join": {
+      "en": "Join",
+      "tr": "Katıl",
+      "es": "Unirse",
+      "es-419": "Unirse",
+      "fr": "Rejoindre"
+    },
     "Keep Awake": {
       "en": "Keep Awake",
       "tr": "Uyanık Tut",
@@ -1021,6 +1151,27 @@
       "es-419": "Enlace",
       "fr": "Lien"
     },
+    "Location": {
+      "en": "Location",
+      "tr": "Konum",
+      "es": "Ubicación",
+      "es-419": "Ubicación",
+      "fr": "Localisation"
+    },
+    "Location access is off for Cumba.": {
+      "en": "Location access is off for Cumba.",
+      "tr": "Cumba için konum erişimi kapalı.",
+      "es": "El acceso a la ubicación está desactivado para Cumba.",
+      "es-419": "El acceso a la ubicación está desactivado para Cumba.",
+      "fr": "L’accès à la localisation est désactivé pour Cumba."
+    },
+    "Location access is off.": {
+      "en": "Location access is off.",
+      "tr": "Konum erişimi kapalı.",
+      "es": "El acceso a la ubicación está desactivado.",
+      "es-419": "El acceso a la ubicación está desactivado.",
+      "fr": "L’accès à la localisation est désactivé."
+    },
     "Long Break": {
       "en": "Long Break",
       "tr": "Uzun Mola",
@@ -1048,6 +1199,13 @@
       "es": "Multimedia",
       "es-419": "Multimedia",
       "fr": "Multimédia"
+    },
+    "Meeting reminder": {
+      "en": "Meeting reminder",
+      "tr": "Toplantı hatırlatması",
+      "es": "Aviso de reunión",
+      "es-419": "Aviso de reunión",
+      "fr": "Rappel de réunion"
     },
     "Memory": {
       "en": "Memory",
@@ -1118,6 +1276,13 @@
       "es": "Subir",
       "es-419": "Subir",
       "fr": "Monter"
+    },
+    "My Location": {
+      "en": "My Location",
+      "tr": "Konumum",
+      "es": "Mi ubicación",
+      "es-419": "Mi ubicación",
+      "fr": "Ma position"
     },
     "Name": {
       "en": "Name",
@@ -1210,12 +1375,26 @@
       "es-419": "No se está reproduciendo nada.",
       "fr": "Aucune lecture en cours."
     },
+    "Now": {
+      "en": "Now",
+      "tr": "Şimdi",
+      "es": "Ahora",
+      "es-419": "Ahora",
+      "fr": "Maint."
+    },
     "OK": {
       "en": "OK",
       "tr": "Tamam",
       "es": "Aceptar",
       "es-419": "Aceptar",
       "fr": "OK"
+    },
+    "Off": {
+      "en": "Off",
+      "tr": "Kapalı",
+      "es": "Desactivado",
+      "es-419": "Desactivado",
+      "fr": "Désactivé"
     },
     "On": {
       "en": "On",
@@ -1307,6 +1486,13 @@
       "es": "Tamaño del panel",
       "es-419": "Tamaño del panel",
       "fr": "Taille du panneau"
+    },
+    "Partly cloudy": {
+      "en": "Partly cloudy",
+      "tr": "Parçalı bulutlu",
+      "es": "Parcialmente nublado",
+      "es-419": "Parcialmente nublado",
+      "fr": "Partiellement nuageux"
     },
     "Pause": {
       "en": "Pause",
@@ -1419,6 +1605,13 @@
       "es": "Salir de Cumba",
       "es-419": "Salir de Cumba",
       "fr": "Quitter Cumba"
+    },
+    "Rain": {
+      "en": "Rain",
+      "tr": "Yağmur",
+      "es": "Lluvia",
+      "es-419": "Lluvia",
+      "fr": "Pluie"
     },
     "Reading %@": {
       "en": "Reading {0}",
@@ -1588,6 +1781,13 @@
       "es-419": "Desplaza tu texto bajo la cámara mientras hablas",
       "fr": "Fait défiler votre texte sous la caméra pendant que vous parlez"
     },
+    "Search": {
+      "en": "Search",
+      "tr": "Ara",
+      "es": "Buscar",
+      "es-419": "Buscar",
+      "fr": "Rechercher"
+    },
     "Search Settings": {
       "en": "Search Settings",
       "tr": "Ayarlarda Ara",
@@ -1615,6 +1815,13 @@
       "es": "Texto secundario",
       "es-419": "Texto secundario",
       "fr": "Texte secondaire"
+    },
+    "See today's and tomorrow's events here.": {
+      "en": "See today's and tomorrow's events here.",
+      "tr": "Bugünün ve yarının etkinliklerini burada görün.",
+      "es": "Consulta aquí los eventos de hoy y de mañana.",
+      "es-419": "Consulta aquí los eventos de hoy y de mañana.",
+      "fr": "Retrouvez ici les événements d’aujourd’hui et de demain."
     },
     "Send": {
       "en": "Send",
@@ -1714,12 +1921,26 @@
       "es-419": "Avisar cuando se use el micrófono o la cámara",
       "fr": "Signaler l’utilisation du micro ou de la caméra"
     },
+    "Showers": {
+      "en": "Showers",
+      "tr": "Sağanak",
+      "es": "Chubascos",
+      "es-419": "Chubascos",
+      "fr": "Averses"
+    },
     "Skip": {
       "en": "Skip",
       "tr": "Atla",
       "es": "Saltar",
       "es-419": "Saltar",
       "fr": "Passer"
+    },
+    "Snow": {
+      "en": "Snow",
+      "tr": "Kar",
+      "es": "Nieve",
+      "es-419": "Nieve",
+      "fr": "Neige"
     },
     "Solid black": {
       "en": "Solid black",
@@ -1861,6 +2082,13 @@
       "es-419": "El plan está listo para que lo revises.",
       "fr": "Le plan est prêt, à vous de le valider."
     },
+    "The search didn't work. Check your connection.": {
+      "en": "The search didn't work. Check your connection.",
+      "tr": "Arama yapılamadı. Bağlantınızı kontrol edin.",
+      "es": "La búsqueda ha fallado. Comprueba tu conexión.",
+      "es-419": "La búsqueda falló. Revisa tu conexión.",
+      "fr": "La recherche a échoué. Vérifiez votre connexion."
+    },
     "The tab it was left on": {
       "en": "The tab it was left on",
       "tr": "En son açık kalan sekme",
@@ -1917,6 +2145,13 @@
       "es-419": "Esta pestaña está vacía.",
       "fr": "Cet onglet est vide."
     },
+    "Thunderstorm": {
+      "en": "Thunderstorm",
+      "tr": "Gök gürültülü fırtına",
+      "es": "Tormenta",
+      "es-419": "Tormenta",
+      "fr": "Orage"
+    },
     "Timer": {
       "en": "Timer",
       "tr": "Zamanlayıcı",
@@ -1938,12 +2173,33 @@
       "es-419": "Vidrio teñido",
       "fr": "Verre teinté"
     },
+    "Today": {
+      "en": "Today",
+      "tr": "Bugün",
+      "es": "Hoy",
+      "es-419": "Hoy",
+      "fr": "Aujourd’hui"
+    },
+    "Today's and tomorrow's events": {
+      "en": "Today's and tomorrow's events",
+      "tr": "Bugünün ve yarının etkinlikleri",
+      "es": "Eventos de hoy y de mañana",
+      "es-419": "Eventos de hoy y de mañana",
+      "fr": "Événements d’aujourd’hui et de demain"
+    },
     "Today: %lld": {
       "en": "Today: {0}",
       "tr": "Bugün: {0}",
       "es": "Hoy: {0}",
       "es-419": "Hoy: {0}",
       "fr": "Aujourd’hui : {0}"
+    },
+    "Tomorrow": {
+      "en": "Tomorrow",
+      "tr": "Yarın",
+      "es": "Mañana",
+      "es-419": "Mañana",
+      "fr": "Demain"
     },
     "Tray": {
       "en": "Tray",
@@ -1972,6 +2228,13 @@
       "es": "Activar",
       "es-419": "Activar",
       "fr": "Activer"
+    },
+    "Unknown": {
+      "en": "Unknown",
+      "tr": "Bilinmiyor",
+      "es": "Desconocido",
+      "es-419": "Desconocido",
+      "fr": "Inconnu"
     },
     "Unpin panel": {
       "en": "Unpin panel",
@@ -2007,6 +2270,20 @@
       "es": "Uso",
       "es-419": "Uso",
       "fr": "Utilisation"
+    },
+    "Use My Location": {
+      "en": "Use My Location",
+      "tr": "Konumumu Kullan",
+      "es": "Usar mi ubicación",
+      "es-419": "Usar mi ubicación",
+      "fr": "Utiliser ma position"
+    },
+    "Use my current location": {
+      "en": "Use my current location",
+      "tr": "Şu anki konumumu kullan",
+      "es": "Usar mi ubicación actual",
+      "es-419": "Usar mi ubicación actual",
+      "fr": "Utiliser ma position actuelle"
     },
     "Using %@": {
       "en": "Using {0}",
@@ -2120,6 +2397,20 @@
       "es-419": "Quiere escribir en {0}",
       "fr": "Souhaite écrire dans {0}"
     },
+    "Weather": {
+      "en": "Weather",
+      "tr": "Hava Durumu",
+      "es": "Tiempo",
+      "es-419": "Clima",
+      "fr": "Météo"
+    },
+    "Weather is unavailable.": {
+      "en": "Weather is unavailable.",
+      "tr": "Hava durumu alınamadı.",
+      "es": "No hay información del tiempo disponible.",
+      "es-419": "El clima no está disponible.",
+      "fr": "Météo indisponible."
+    },
     "Week": {
       "en": "Week",
       "tr": "Hafta",
@@ -2204,12 +2495,26 @@
       "es-419": "Trabajando",
       "fr": "En cours"
     },
+    "Yesterday": {
+      "en": "Yesterday",
+      "tr": "Dün",
+      "es": "Ayer",
+      "es-419": "Ayer",
+      "fr": "Hier"
+    },
     "Your camera as a quick mirror": {
       "en": "Your camera as a quick mirror",
       "tr": "Kameranızla hızlı bir ayna",
       "es": "Tu cámara como un espejo rápido",
       "es-419": "Tu cámara como un espejo rápido",
       "fr": "Votre caméra en guise de miroir"
+    },
+    "Your location couldn't be found.": {
+      "en": "Your location couldn't be found.",
+      "tr": "Konumunuz bulunamadı.",
+      "es": "No se ha podido encontrar tu ubicación.",
+      "es-419": "No se pudo encontrar tu ubicación.",
+      "fr": "Impossible de trouver votre position."
     },
     "Your tabs and the widgets in them, and every widget there is.": {
       "en": "Your tabs and the widgets in them, and every widget there is.",

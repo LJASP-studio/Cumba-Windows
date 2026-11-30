@@ -6,7 +6,8 @@ namespace Cumba.Shell;
 /// &lt;seconds&gt; and --fail-start; for machines without them --fake-battery &lt;percent&gt;
 /// (on battery) and --fake-brightness (a change every few seconds); for screenshots
 /// --hold-levels (volume and brightness stay 8 seconds) and --fake-privacy (camera and
-/// microphone shown in use, without touching either).
+/// microphone shown in use, without touching either); for the internet widgets without
+/// the internet --fake-location &lt;lat,lon&gt;, --fake-calendar and --fake-lyrics.
 /// </summary>
 internal sealed record LaunchOptions
 {
@@ -29,6 +30,12 @@ internal sealed record LaunchOptions
     public bool FakeAgents { get; init; }
     /// <summary>With --fake-battery: seconds until a pretend charger is plugged in.</summary>
     public double? FakeChargerAfter { get; init; }
+    /// <summary>"lat,lon" standing in for Windows' location (the weather still comes from the internet).</summary>
+    public string? FakeLocation { get; init; }
+    /// <summary>A sample calendar instead of the user's ICS address.</summary>
+    public bool FakeCalendar { get; init; }
+    /// <summary>Sample synced lyrics instead of lrclib.net.</summary>
+    public bool FakeLyrics { get; init; }
 
     public static LaunchOptions Current { get; private set; } = new();
 
@@ -54,6 +61,9 @@ internal sealed record LaunchOptions
                 "--silent" => options with { Silent = true },
                 "--fake-agents" => options with { FakeAgents = true },
                 "--fake-charger" => options with { FakeChargerAfter = double.TryParse(Next(), System.Globalization.CultureInfo.InvariantCulture, out var after) ? after : 5 },
+                "--fake-location" => options with { FakeLocation = Next() },
+                "--fake-calendar" => options with { FakeCalendar = true },
+                "--fake-lyrics" => options with { FakeLyrics = true },
                 _ => options,
             };
         }
