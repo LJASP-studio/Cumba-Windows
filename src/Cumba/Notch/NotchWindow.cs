@@ -47,7 +47,7 @@ internal sealed partial class NotchWindow : Window
     private bool isHidden;
     private bool topmostRepairQueued;
 
-    public NotchWindow(AppModel model, LiveActivities live, MediaService media, Action<string?> openSettings)
+    public NotchWindow(AppModel model, LiveActivities live, WidgetServices services, MediaService media, Action<string?> openSettings)
     {
         this.model = model;
         this.live = live;
@@ -56,7 +56,7 @@ internal sealed partial class NotchWindow : Window
         Title = "Cumba";
         driver = new NotchDriver(new UiTimer(DispatcherQueue));
 
-        var widgets = new WidgetContext(media, openSettings, ShowWidgetMenu);
+        var widgets = new WidgetContext(model, services, media, openSettings, ShowWidgetMenu);
         panel = new PanelView(model, tabs, widgets) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         panel.PinToggled += () => driver.Send(NotchEvent.PinToggled);
         tabBar = new FloatingTabBar(tabs);

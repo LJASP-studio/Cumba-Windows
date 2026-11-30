@@ -90,11 +90,7 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
     {
         if (!widgets.TryGetValue(Key(tab, kind), out var widget))
         {
-            widget = kind switch
-            {
-                "media" => new MediaWidget(context, strings),
-                _ => throw new ArgumentException($"no widget {kind}"),
-            };
+            widget = WidgetRegistry.Find(kind)?.Create(context) ?? throw new ArgumentException($"no widget {kind}");
             widgets[Key(tab, kind)] = widget;
         }
         return widget;

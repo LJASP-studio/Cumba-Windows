@@ -36,6 +36,10 @@ internal sealed class MediaWidget : PanelWidget
     private Panel? artworkHost;
     private Panel? progressHost;
 
+    public static WidgetInfo Info { get; } = new(
+        "media", "Media", "win-media-summary", "music.note", WidgetRegistry.Rgb(0xFF, 0x37, 0x5F),
+        c => new MediaWidget(c, c.Strings), Preferences.MediaSettings.Build);
+
     public MediaWidget(WidgetContext context, Localizer strings)
     {
         this.context = context;

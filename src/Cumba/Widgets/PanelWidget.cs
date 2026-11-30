@@ -6,8 +6,12 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Cumba.Widgets;
 
-/// <summary>What widgets may use: the services behind them, Settings, and a menu at the pointer.</summary>
-internal sealed record WidgetContext(MediaService Media, Action<string?> OpenSettings, Action<IReadOnlyList<MenuEntry>> ShowMenu);
+/// <summary>What widgets may use: settings and strings, the services behind them, Settings, and a menu at the pointer.</summary>
+internal sealed record WidgetContext(
+    AppModel Model, WidgetServices Services, MediaService Media, Action<string?> OpenSettings, Action<IReadOnlyList<MenuEntry>> ShowMenu)
+{
+    public Cumba.Core.Localization.Localizer Strings => Model.Strings;
+}
 
 /// <summary>
 /// One widget in the panel. It lives as long as it's in a tab and moves between pages when

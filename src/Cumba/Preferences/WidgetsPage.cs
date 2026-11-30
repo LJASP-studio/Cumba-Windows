@@ -1,10 +1,8 @@
 using Cumba.Core.Layout;
-using Cumba.Core.Media;
-using Cumba.Core.Settings;
 using Cumba.Core.Widgets;
-using Cumba.Media;
 using Cumba.NotchPanel;
 using Cumba.Shell;
+using Cumba.Widgets;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -31,16 +29,31 @@ internal sealed partial class WidgetsPage(AppModel model, PageInfo info) : Setti
         column.Children.Add(SettingsUi.Stack([.. TabEditor()]));
         BuildTabWidgets(column);
         BuildGallery(column);
-        BuildMedia(column);
+        BuildWidgetSettings(column);
     }
 
     /// <summary>A widget's name, what it does and its symbol.</summary>
-    private (string Title, string Summary, string Symbol, Color Color) Describe(string kind) => kind switch
-    {
-        _ => (L("Media"), L("win-media-summary"), "music.note", Rgb(0xFF, 0x37, 0x5F)),
-    };
+    private (string Title, string Summary, string Symbol, Color Color) Describe(string kind) =>
+        WidgetRegistry.Find(kind) is { } info
+            ? (L(info.TitleKey), L(info.SummaryKey), info.Symbol, info.Color)
+            : (kind, "", "star", WidgetRegistry.Rgb(0x8E, 0x8E, 0x93));
 
-    private static Color Rgb(byte r, byte g, byte b) => Color.FromArgb(255, r, g, b);
+    /// <summary>The settings of every widget that's in a tab, each in its own section, in gallery order.</summary>
+    private void BuildWidgetSettings(StackPanel column)
+    {
+        var placed = Model.Layout.Tabs.SelectMany(t => t.Widgets).ToHashSet();
+        var context = new WidgetSettingsContext(Model, L, Edit, RebuildFocusing);
+        foreach (var info in WidgetRegistry.All.Where(i => i.Settings is not null && placed.Contains(i.Kind)))
+        {
+            var cards = info.Settings!(context).ToList();
+            if (cards.Count == 0)
+            {
+                continue;
+            }
+            column.Children.Add(SettingsUi.Section(L(info.TitleKey)));
+            column.Children.Add(SettingsUi.Stack([.. cards]));
+        }
+    }
 
     private void BuildTabWidgets(StackPanel column)
     {
@@ -133,28 +146,6 @@ internal sealed partial class WidgetsPage(AppModel model, PageInfo info) : Setti
             Background = (Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"],
             Child = stack,
         };
-    }
-
-    /// <summary>Media's settings: which kinds of players it shows.</summary>
-    private void BuildMedia(StackPanel column)
-    {
-        column.Children.Add(SettingsUi.Section(L("Media")));
-        var help = SettingsUi.Secondary(L("win-media-help"));
-        help.TextWrapping = TextWrapping.Wrap;
-        help.Margin = new Thickness(1, 0, 0, 4);
-        var cards = new List<UIElement> { help };
-        foreach (var (source, title) in new[] { (MediaSource.Spotify, "Spotify"), (MediaSource.Browser, L("Browsers")), (MediaSource.OtherApp, L("Other Apps")) })
-        {
-            var key = MediaService.SourceKey(source);
-            cards.Add(SettingsUi.Card(title, SettingsUi.Toggle(!Model.Settings.DisabledMediaSources.Contains(key), on =>
-                Edit(() => Model.Update(s => s with
-                {
-                    DisabledMediaSources = on
-                        ? s.DisabledMediaSources.Where(k => k != key).ToList()
-                        : s.DisabledMediaSources.Append(key).ToList(),
-                }, ModelChange.Indicators)))));
-        }
-        column.Children.Add(SettingsUi.Stack([.. cards]));
     }
 
     private void Change(TabLayout layout, string focus)

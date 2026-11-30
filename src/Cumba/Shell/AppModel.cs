@@ -18,6 +18,8 @@ internal enum ModelChange
     Preview = 64,
     /// <summary>An indicator or media source switch.</summary>
     Indicators = 128,
+    /// <summary>A widget's or an agent's own setting (AppSettings.Extra).</summary>
+    Widgets = 256,
 }
 
 /// <summary>What the Appearance page asks the notch to show while you change it.</summary>

@@ -21,6 +21,7 @@ namespace Cumba.Shell;
 internal sealed class AppHost
 {
     private readonly DispatcherQueue queue;
+    private readonly Widgets.WidgetServices services = new();
     private readonly AppModel model;
     private readonly LiveActivities live;
     private readonly MediaService media;
@@ -54,7 +55,9 @@ internal sealed class AppHost
         live = new LiveActivities(queue);
         media = new MediaService(queue, model, live);
         indicators = new SystemIndicators(queue, model, live);
-        notch = new NotchWindow(model, live, media, ShowSettings);
+        services.Add(live);
+        services.Add(media);
+        notch = new NotchWindow(model, live, services, media, ShowSettings);
         notch.MenuRequested += ShowMenu;
         tray.MenuRequested += (x, y) => ShowMenu(x, y, null);
         menu.Closed += notch.OnMenuClosed;

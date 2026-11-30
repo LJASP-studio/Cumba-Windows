@@ -66,6 +66,50 @@ public sealed record AppSettings
     /// <summary>Media sources turned off in Settings (raw names, e.g. "browser").</summary>
     public ValueList<string> DisabledMediaSources { get; init; } = ValueList<string>.Empty;
 
+    /// <summary>
+    /// Every other key in settings.json, kept as it was: widget and agent settings use
+    /// dotted keys here (e.g. "weather.city"), read with <see cref="GetFlag"/> and the like and
+    /// changed with <see cref="WithValue"/>. Never changed in place.
+    /// </summary>
+    public JsonBag Extra { get; init; } = JsonBag.Empty;
+
+    public bool GetFlag(string key, bool fallback) =>
+        Extra[key] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : fallback;
+
+    public double GetNumber(string key, double fallback) =>
+        Extra[key] is JsonValue v && v.GetValueKind() == JsonValueKind.Number && v.TryGetValue<double>(out var n) ? n : fallback;
+
+    public string? GetText(string key) =>
+        Extra[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    public IReadOnlyList<string> GetList(string key) =>
+        Extra[key] is JsonArray list
+            ? list.Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToList()
+            : [];
+
+    /// <summary>The raw value, for settings with their own shape (a list of objects).</summary>
+    public JsonNode? GetNode(string key) => Extra[key]?.DeepClone();
+
+    /// <summary>A copy with one extra key set; null removes it.</summary>
+    public AppSettings WithValue(string key, JsonNode? value) => this with { Extra = Extra.With(key, value) };
+
+    public AppSettings WithValue(string key, bool value) => WithValue(key, JsonValue.Create(value));
+
+    public AppSettings WithValue(string key, double value) => WithValue(key, JsonValue.Create(value));
+
+    public AppSettings WithValue(string key, string? value) => WithValue(key, value is null ? null : JsonValue.Create(value));
+
+    public AppSettings WithValue(string key, IEnumerable<string> values) =>
+        WithValue(key, new JsonArray(values.Select(v => (JsonNode?)JsonValue.Create(v)).ToArray()));
+
+    /// <summary>Keys this record names itself; everything else goes to <see cref="Extra"/>.</summary>
+    private static readonly HashSet<string> KnownKeys =
+    [
+        "closeDelay", "hasSeenWelcome", "hidesInFullScreen", "isPaused", "lastTab", "media.disabledSources",
+        "openDelay", "openingTab", "opensOnHover", "panelSize", "selectedThemeID", "settingsPage",
+        "showsBrightnessChanges", "showsLowBattery", "showsPrivacyIndicators", "showsVolumeChanges", "tabBarStyle",
+    ];
+
     public AppSettings Normalized() => this with
     {
         OpenDelay = PanelSize.Clamp(OpenDelay, OpenDelayRange),
@@ -123,6 +167,7 @@ public sealed record AppSettings
             ShowsLowBattery = Bool(root, "showsLowBattery") ?? d.ShowsLowBattery,
             ShowsPrivacyIndicators = Bool(root, "showsPrivacyIndicators") ?? d.ShowsPrivacyIndicators,
             DisabledMediaSources = Strings(root, "media.disabledSources"),
+            Extra = JsonBag.From(root.Where(p => !KnownKeys.Contains(p.Key))),
             PanelSize = size is null ? ps : new PanelSize
             {
                 Width = Number(size, "width") ?? ps.Width,
@@ -165,6 +210,13 @@ public sealed record AppSettings
             ["showsVolumeChanges"] = ShowsVolumeChanges,
             ["tabBarStyle"] = ThemeJson.RawValue(TabBarStyle),
         };
+        foreach (var (key, value) in Extra.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            if (!KnownKeys.Contains(key))
+            {
+                root[key] = value?.DeepClone();
+            }
+        }
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 
