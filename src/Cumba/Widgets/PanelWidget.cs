@@ -24,6 +24,15 @@ internal sealed class PanelControl
 
     /// <summary>Closes the panel, e.g. on Escape in a text field.</summary>
     public Action Close { get; set; } = () => { };
+
+    /// <summary>A widget's text field was clicked: the notch takes the keyboard, as for a tab's name.</summary>
+    public Action WantKeyboard { get; set; } = () => { };
+
+    /// <summary>Enter, Esc or Save in that field: the keyboard goes back to the app that had it.</summary>
+    public Action KeyboardDone { get; set; } = () => { };
+
+    /// <summary>The notch has the keyboard now (a field in it is being typed in).</summary>
+    public Func<bool> HasKeyboard { get; set; } = () => false;
 }
 
 /// <summary>
@@ -77,7 +86,24 @@ internal abstract class PanelWidget : Grid
     /// <summary>Raised when <see cref="PreferredContentHeight"/> may give another answer.</summary>
     public event Action? PreferredHeightChanged;
 
-    protected void PreferredHeightMayHaveChanged() => PreferredHeightChanged?.Invoke();
+    /// <summary>
+    /// Tells the panel once the current work is done, never while it builds its pages: a
+    /// widget may change while it's put on screen, inside a tab switch or a relayout.
+    /// </summary>
+    protected void PreferredHeightMayHaveChanged()
+    {
+        if (heightChangeQueued)
+        {
+            return;
+        }
+        heightChangeQueued = DispatcherQueue.TryEnqueue(() =>
+        {
+            heightChangeQueued = false;
+            PreferredHeightChanged?.Invoke();
+        });
+    }
+
+    private bool heightChangeQueued;
 
     /// <summary>
     /// With the Cards style, a color that glows from the card's top left (the Mac's

@@ -418,3 +418,12 @@ The notch writes hello, as it does the first time Cumba starts.
 Lines
 Cards
 How widgets side by side are set apart.
+To-dos
+Notes
+Complete
+Default list
+List
+New Note
+No notes yet.
+The first line becomes the title.
+Try Again

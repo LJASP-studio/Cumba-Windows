@@ -38,6 +38,7 @@ public static class GraphTests
         Expect.True(url.StartsWith("/me/calendars/AAMk%3D/calendarView?startDateTime=2026-12-01T21%3A00%3A00Z", StringComparison.Ordinal), url);
         Expect.Equal("outlook.timezone=\"Turkey Standard Time\"", request.GetProperty("headers").GetProperty("Prefer").GetString());
         Expect.Throws<ArgumentException>(() => GraphCalendar.Batch(Enumerable.Repeat("/me", 21).ToList(), "UTC"));
+        Expect.False(GraphCalendar.Batch([GraphNotes.PreviewPath("p1")], null).Contains("Prefer", StringComparison.Ordinal));
     }
 
     [Test]
@@ -94,6 +95,8 @@ public static class GraphTests
         Expect.False(sorted[1].IsOverdue(new DateOnly(2026, 12, 2)));
         Expect.Equal("{\"status\":\"completed\"}", GraphTodo.CompleteBody());
         Expect.Equal("{\"title\":\"Buy milk\"}", GraphTodo.NewBody("  Buy milk "));
+        Expect.True(GraphTodo.NewBody(new string((char)0x61, 400)).Length < 300);
+        Expect.Equal("/me/todo/lists/a%2Fb/tasks", GraphTodo.NewTaskPath("a/b"));
         Expect.True(GraphTodo.TasksPath("A=").Contains("A%3D", StringComparison.Ordinal));
     }
 
@@ -117,6 +120,10 @@ public static class GraphTests
         Expect.True(html.Contains("<p>first &amp; second</p>", StringComparison.Ordinal), html);
         Expect.False(html.Contains("<script>", StringComparison.Ordinal), html);
         Expect.True(html.Contains("2026-12-02T09:00:00+03:00", StringComparison.Ordinal), html);
+        // Windows' text box ends its lines with a lone \r.
+        var typed = GraphNotes.NewPageHtml("Dinner plan\rSoup and bread", DateTimeOffset.Now);
+        Expect.True(typed.Contains("<title>Dinner plan</title>", StringComparison.Ordinal), typed);
+        Expect.True(typed.Contains("<p>Soup and bread</p>", StringComparison.Ordinal), typed);
     }
 
     [Test]

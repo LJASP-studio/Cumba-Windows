@@ -39,6 +39,12 @@ public static class GraphTodo
     public static string TasksPath(string listId) =>
         $"/me/todo/lists/{Uri.EscapeDataString(listId)}/tasks?$filter=status%20ne%20'completed'&$top=100";
 
+    /// <summary>Where a new task of a list is posted.</summary>
+    public static string NewTaskPath(string listId) => $"/me/todo/lists/{Uri.EscapeDataString(listId)}/tasks";
+
+    /// <summary>To Do keeps titles up to 255 characters.</summary>
+    public const int TitleLimit = 255;
+
     public static string TaskPath(string listId, string taskId) =>
         $"/me/todo/lists/{Uri.EscapeDataString(listId)}/tasks/{Uri.EscapeDataString(taskId)}";
 
@@ -71,5 +77,9 @@ public static class GraphTodo
     public static string CompleteBody() => new JsonObject { ["status"] = "completed" }.ToJsonString();
 
     /// <summary>The body of a new task with this title.</summary>
-    public static string NewBody(string title) => new JsonObject { ["title"] = title.Trim() }.ToJsonString();
+    public static string NewBody(string title)
+    {
+        var trimmed = title.Trim();
+        return new JsonObject { ["title"] = trimmed.Length > TitleLimit ? trimmed[..TitleLimit] : trimmed }.ToJsonString();
+    }
 }

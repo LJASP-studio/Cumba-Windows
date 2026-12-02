@@ -787,6 +787,13 @@
       "es-419": "Compacto",
       "fr": "Compact"
     },
+    "Complete": {
+      "en": "Complete",
+      "tr": "Tamamla",
+      "es": "Marcar como completado",
+      "es-419": "Marcar como completado",
+      "fr": "Marquer comme terminé"
+    },
     "Connections": {
       "en": "Connections",
       "tr": "Bağlantılar",
@@ -891,6 +898,13 @@
       "es": "Por omisión",
       "es-419": "Por omisión",
       "fr": "Par défaut"
+    },
+    "Default list": {
+      "en": "Default list",
+      "tr": "Varsayılan liste",
+      "es": "Lista por omisión",
+      "es-419": "Lista por omisión",
+      "fr": "Liste par défaut"
     },
     "Delete": {
       "en": "Delete",
@@ -1277,6 +1291,13 @@
       "es-419": "Enlace",
       "fr": "Lien"
     },
+    "List": {
+      "en": "List",
+      "tr": "Liste",
+      "es": "Lista",
+      "es-419": "Lista",
+      "fr": "Liste"
+    },
     "Location": {
       "en": "Location",
       "tr": "Konum",
@@ -1466,6 +1487,13 @@
       "es-419": "Nunca (solo Denegar y En la terminal)",
       "fr": "Jamais (seulement « Refuser » et « Dans le terminal »)"
     },
+    "New Note": {
+      "en": "New Note",
+      "tr": "Yeni Not",
+      "es": "Nueva nota",
+      "es-419": "Nueva nota",
+      "fr": "Nouvelle note"
+    },
     "New Tab": {
       "en": "New Tab",
       "tr": "Yeni Sekme",
@@ -1494,6 +1522,13 @@
       "es-419": "Siguiente",
       "fr": "Suivant"
     },
+    "No notes yet.": {
+      "en": "No notes yet.",
+      "tr": "Henüz not yok.",
+      "es": "Aún no hay notas.",
+      "es-419": "Aún no hay notas.",
+      "fr": "Aucune note pour l’instant."
+    },
     "No room in this tab": {
       "en": "No room in this tab",
       "tr": "Bu sekmede yer yok",
@@ -1521,6 +1556,13 @@
       "es": "No instalado",
       "es-419": "No instalado",
       "fr": "Non installé"
+    },
+    "Notes": {
+      "en": "Notes",
+      "tr": "Notlar",
+      "es": "Notas",
+      "es-419": "Notas",
+      "fr": "Notes"
     },
     "Nothing is playing.": {
       "en": "Nothing is playing.",
@@ -2278,6 +2320,13 @@
       "es-419": "El borde pasa de este color al de realce.",
       "fr": "Le contour passe de cette couleur à la couleur d’accentuation."
     },
+    "The first line becomes the title.": {
+      "en": "The first line becomes the title.",
+      "tr": "İlk satır başlık olur.",
+      "es": "La primera línea será el título.",
+      "es-419": "La primera línea será el título.",
+      "fr": "La première ligne devient le titre."
+    },
     "The main display": {
       "en": "The main display",
       "tr": "Ana ekran",
@@ -2404,6 +2453,13 @@
       "es-419": "Vidrio teñido",
       "fr": "Verre teinté"
     },
+    "To-dos": {
+      "en": "To-dos",
+      "tr": "Yapılacaklar",
+      "es": "Pendientes",
+      "es-419": "Pendientes",
+      "fr": "À faire"
+    },
     "Today": {
       "en": "Today",
       "tr": "Bugün",
@@ -2438,6 +2494,13 @@
       "es": "Bandeja",
       "es-419": "Bandeja",
       "fr": "Étagère"
+    },
+    "Try Again": {
+      "en": "Try Again",
+      "tr": "Tekrar Dene",
+      "es": "Reintentar",
+      "es-419": "Reintentar",
+      "fr": "Réessayer"
     },
     "Try it: rest the pointer on the notch": {
       "en": "Try it: rest the pointer on the notch",

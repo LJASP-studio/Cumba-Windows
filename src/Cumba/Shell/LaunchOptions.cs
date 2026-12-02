@@ -7,7 +7,8 @@ namespace Cumba.Shell;
 /// (on battery) and --fake-brightness (a change every few seconds); for screenshots
 /// --hold-levels (volume and brightness stay 8 seconds) and --fake-privacy (camera and
 /// microphone shown in use, without touching either); for the internet widgets without
-/// the internet --fake-location &lt;lat,lon&gt;, --fake-calendar and --fake-lyrics.
+/// the internet --fake-location &lt;lat,lon&gt;, --fake-calendar and --fake-lyrics, and for the
+/// To-dos and Notes widgets without an account --fake-microsoft (sample lists and pages in memory).
 /// </summary>
 internal sealed record LaunchOptions
 {
@@ -36,6 +37,8 @@ internal sealed record LaunchOptions
     public bool FakeCalendar { get; init; }
     /// <summary>Sample synced lyrics instead of lrclib.net.</summary>
     public bool FakeLyrics { get; init; }
+    /// <summary>Sample To Do lists and OneNote pages in memory instead of Microsoft Graph.</summary>
+    public bool FakeMicrosoft { get; init; }
 
     public static LaunchOptions Current { get; private set; } = new();
 
@@ -64,6 +67,7 @@ internal sealed record LaunchOptions
                 "--fake-location" => options with { FakeLocation = Next() },
                 "--fake-calendar" => options with { FakeCalendar = true },
                 "--fake-lyrics" => options with { FakeLyrics = true },
+                "--fake-microsoft" => options with { FakeMicrosoft = true },
                 _ => options,
             };
         }

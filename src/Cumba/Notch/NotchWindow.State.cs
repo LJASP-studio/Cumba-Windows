@@ -175,6 +175,11 @@ internal sealed partial class NotchWindow
     /// </summary>
     private void ShowContent(bool open, bool animate)
     {
+        if (!open)
+        {
+            // Typing in a widget ends with the panel.
+            ReturnKeyboard();
+        }
         panel.IsHitTestVisible = open;
         panel.SetOpen(open);
         tabBar.IsHitTestVisible = open;

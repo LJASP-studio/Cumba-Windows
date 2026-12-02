@@ -46,6 +46,8 @@ internal static class WidgetRegistry
         SystemStatsWidget.Info,
         KeepAwakeWidget.Info,
         PomodoroWidget.Info,
+        Notes.NotesWidget.Info,
+        Todos.TodosWidget.Info,
         ClipboardWidget.Info,
         TeleprompterWidget.Info,
         LyricsWidget.Info,

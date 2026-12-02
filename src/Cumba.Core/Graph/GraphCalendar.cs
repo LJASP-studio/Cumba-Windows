@@ -60,8 +60,11 @@ public static class GraphCalendar
     /// <summary>The Prefer header that has Graph write times in this Windows time zone ("Turkey Standard Time").</summary>
     public static string PreferZone(string windowsZone) => $"outlook.timezone=\"{windowsZone.Replace("\"", "", StringComparison.Ordinal)}\"";
 
-    /// <summary>A $batch body asking these relative addresses, each with the time zone header; ids are their indexes.</summary>
-    public static string Batch(IReadOnlyList<string> paths, string windowsZone)
+    /// <summary>
+    /// A $batch body asking these relative addresses, each with the time zone header when one
+    /// is given (calendars; OneNote's previews need none); ids are their indexes.
+    /// </summary>
+    public static string Batch(IReadOnlyList<string> paths, string? windowsZone)
     {
         if (paths.Count > BatchLimit)
         {
@@ -70,13 +73,17 @@ public static class GraphCalendar
         var requests = new JsonArray();
         for (var i = 0; i < paths.Count; i++)
         {
-            requests.Add(new JsonObject
+            var request = new JsonObject
             {
                 ["id"] = i.ToString(CultureInfo.InvariantCulture),
                 ["method"] = "GET",
                 ["url"] = paths[i],
-                ["headers"] = new JsonObject { ["Prefer"] = PreferZone(windowsZone) },
-            });
+            };
+            if (windowsZone is not null)
+            {
+                request["headers"] = new JsonObject { ["Prefer"] = PreferZone(windowsZone) };
+            }
+            requests.Add(request);
         }
         return new JsonObject { ["requests"] = requests }.ToJsonString();
     }

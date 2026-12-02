@@ -31,6 +31,8 @@ internal static class SymbolMap
         ["text.aligncenter"] = ("\uE8E3", "\uE8E3"),
         ["square.stack.3d.up"] = ("\uE81E", "\uE81E"),
         ["quote.bubble"] = ("\uE90A", "\uE90A"),
+        ["checklist"] = ("\uE9D5", "\uE9D5"),
+        ["note.text"] = ("\uE70B", "\uE70B"),
         ["pin"] = ("", ""),
     };
 

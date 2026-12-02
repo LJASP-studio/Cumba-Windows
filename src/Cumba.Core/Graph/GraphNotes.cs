@@ -54,7 +54,7 @@ public static class GraphNotes
     /// </summary>
     public static string NewPageHtml(string text, DateTimeOffset created)
     {
-        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        var lines = Lines(text);
         var title = lines[0].Trim();
         var html = new StringBuilder();
         html.Append("<!DOCTYPE html><html><head><title>").Append(WebUtility.HtmlEncode(title)).Append("</title>");
@@ -75,4 +75,8 @@ public static class GraphNotes
             && uri.Scheme.Equals(scheme, StringComparison.OrdinalIgnoreCase)
             ? uri
             : null;
+
+    /// <summary>A note's lines, whichever line breaks it has (Windows' text box writes a lone \r).</summary>
+    public static string[] Lines(string text) =>
+        text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
 }

@@ -74,6 +74,8 @@ internal sealed class AppHost
         var agents = services.Add(new Agents.AgentService(queue, model, live));
         services.Add(new Widgets.WeatherFeed(queue, model));
         var calendar = services.Add(new Widgets.CalendarFeed(queue, model, live));
+        var todos = services.Add(new Widgets.Todos.TodoFeed(queue, model));
+        var notes = services.Add(new Widgets.Notes.NotesFeed(queue, model));
         services.Add(new Widgets.LyricsFeed(media));
         hub = new Agents.AgentHub(queue, agents.ReceiveAsync);
         notch = new NotchWindow(model, live, services, media, ShowSettings);
@@ -99,6 +101,8 @@ internal sealed class AppHost
         clipboard.Start();
         _ = account.RestoreAsync();
         calendar.Start();
+        todos.Start();
+        notes.Start();
         hub.Start();
         if (LaunchOptions.Current.FakeAgents)
         {

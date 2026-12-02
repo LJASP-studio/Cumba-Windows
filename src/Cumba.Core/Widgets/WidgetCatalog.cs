@@ -16,7 +16,7 @@ public static class WidgetCatalog
     [
         Media,
         new("claude-code", 2, AddedByDefault: false),
-        new("calendar", 2, AddedByDefault: false),
+        new("calendar", 2, AddedByDefault: true),
         new("timer", 2, AddedByDefault: true),
         new("battery", 1, AddedByDefault: false),
         new("tray", 2, AddedByDefault: false),
@@ -26,6 +26,8 @@ public static class WidgetCatalog
         new("system-stats", 2, AddedByDefault: false),
         new("keep-awake", 1, AddedByDefault: false),
         new("pomodoro", 2, AddedByDefault: false),
+        new("notes", 2, AddedByDefault: false),
+        new("reminders", 2, AddedByDefault: false),
         new("clipboard", 2, AddedByDefault: false),
         new("teleprompter", 3, AddedByDefault: false),
         new("lyrics", 2, AddedByDefault: false),

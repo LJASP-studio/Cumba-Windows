@@ -103,6 +103,13 @@ public static partial class RegionalFormats
         return pattern;
     }
 
+    /// <summary>
+    /// A day and a short month, as the Mac's day().month(.abbreviated) for a to-do's due date
+    /// or a note's day: "Dec 2", "2 Ara", "2 dic", "2 déc.".
+    /// </summary>
+    public static string DayMonth(DateTimeFormatInfo format) =>
+        QuotedWord().Replace(format.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal), " ").Trim();
+
     /// <summary>The one-letter weekday of a calendar's header, as the Mac's veryShortWeekdaySymbols.</summary>
     public static string NarrowDay(string language, DayOfWeek day)
     {

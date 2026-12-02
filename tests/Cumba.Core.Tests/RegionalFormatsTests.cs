@@ -76,4 +76,15 @@ public static class RegionalFormatsTests
         Expect.Equal("S", RegionalFormats.NarrowDay("en", DayOfWeek.Sunday));
         Expect.Equal("D", RegionalFormats.NarrowDay("fr", DayOfWeek.Sunday));
     }
+
+    [Test]
+    public static void DueDatesAreADayAndAShortMonth()
+    {
+        var day = new DateTime(2026, 12, 2);
+        string Of(string name) => day.ToString(RegionalFormats.DayMonth(CultureInfo.GetCultureInfo(name).DateTimeFormat), CultureInfo.GetCultureInfo(name));
+        Expect.Equal("Dec 2", Of("en-US"));
+        Expect.Equal("2 Ara", Of("tr-TR"));
+        Expect.True(Of("es-ES").StartsWith("2 dic", StringComparison.Ordinal), Of("es-ES"));
+        Expect.True(Of("fr-FR").StartsWith("2 déc", StringComparison.Ordinal), Of("fr-FR"));
+    }
 }

@@ -4,8 +4,8 @@ using Cumba.Shell;
 namespace Cumba.Notch;
 
 /// <summary>
-/// The notch never takes focus, except while a tab's name is typed in the panel (the Mac's
-/// panel becomes key only for text input too): it comes to the front then, and gives the
+/// The notch never takes focus, except while a tab's name, a to-do or a note is typed in the
+/// panel (the Mac's panel becomes key only for text input too): it comes to the front then, and gives the
 /// keyboard back to the app that had it on Enter, Esc, Done or when the panel closes.
 /// </summary>
 internal sealed partial class NotchWindow

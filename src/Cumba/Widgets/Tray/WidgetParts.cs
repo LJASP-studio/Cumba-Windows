@@ -25,6 +25,7 @@ internal static class WidgetParts
     public static readonly Color Indigo = Rgb(0x5E5CE6);
     public static readonly Color Red = Rgb(0xFF453A);
     public static readonly Color Green = Rgb(0x30D158);
+    public static readonly Color Yellow = Rgb(0xFFD60A);
 
     public static Color Rgb(uint hex) => Color.FromArgb(255, (byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
 

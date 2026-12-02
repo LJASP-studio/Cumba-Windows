@@ -82,6 +82,9 @@ internal sealed partial class NotchWindow : Window
             }
         };
         widgets.Panel.Close = () => driver.Send(NotchEvent.Reset);
+        widgets.Panel.WantKeyboard = TakeKeyboard;
+        widgets.Panel.KeyboardDone = ReturnKeyboard;
+        widgets.Panel.HasKeyboard = () => hasKeyboard;
         panel = new PanelView(model, tabs, widgets) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         panel.PinToggled += () => driver.Send(NotchEvent.PinToggled);
         panel.KeyboardWanted += TakeKeyboard;
