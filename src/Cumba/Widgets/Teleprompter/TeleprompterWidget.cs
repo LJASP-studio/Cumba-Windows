@@ -19,7 +19,7 @@ namespace Cumba.Widgets.Teleprompter;
 /// on screen the notch window is left out of screen sharing and recordings, unless that's
 /// turned off in Settings.
 /// </summary>
-internal sealed class TeleprompterWidget : PanelWidget
+internal sealed partial class TeleprompterWidget : PanelWidget
 {
     public const string Kind = "teleprompter";
 
@@ -36,6 +36,10 @@ internal sealed class TeleprompterWidget : PanelWidget
         LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
     };
     private readonly Visual textVisual;
+    /// <summary>The text view drawn again through a mask that fades its top and bottom edges, as on the Mac.</summary>
+    private readonly Grid frame = new();
+    private readonly CompositionVisualSurface fadeSurface;
+    private readonly SpriteVisual fadeSprite;
     private PanelButton? play;
     private FontIcon? playIcon;
     private string script = "";
@@ -59,6 +63,9 @@ internal sealed class TeleprompterWidget : PanelWidget
         {
             text.Width = e.NewSize.Width;
             host.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+            var size = new Vector2((float)e.NewSize.Width, (float)e.NewSize.Height);
+            fadeSurface!.SourceSize = size;
+            fadeSprite!.Size = size;
         };
         text.SizeChanged += (_, e) =>
         {
@@ -67,6 +74,7 @@ internal sealed class TeleprompterWidget : PanelWidget
         };
         ElementCompositionPreview.SetIsTranslationEnabled(text, true);
         textVisual = ElementCompositionPreview.GetElementVisual(text);
+        (fadeSurface, fadeSprite) = Fade();
         script = Script;
         context.Model.Changed += OnModelChanged;
     }
@@ -136,7 +144,7 @@ internal sealed class TeleprompterWidget : PanelWidget
         }
         Children.Clear();
         // The text view is kept across renders; take it out of the grid it was put in.
-        hostParent?.Children.Remove(host);
+        hostParent?.Children.Remove(frame);
         hostParent = null;
         var grid = new Grid { ColumnSpacing = 10 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -156,9 +164,10 @@ internal sealed class TeleprompterWidget : PanelWidget
         {
             text.Text = script;
             text.Foreground = look.Foreground;
-            text.FontFamily = look.Font ?? FontFamily.XamlAutoFontFamily;
+            // The system's font whatever the theme's, as the Mac's .system font.
+            text.FontFamily = FontFamily.XamlAutoFontFamily;
             ApplyFont();
-            grid.Children.Add(host);
+            grid.Children.Add(frame);
             hostParent = grid;
         }
         var buttons = Buttons(look);
@@ -262,33 +271,5 @@ internal sealed class TeleprompterWidget : PanelWidget
         move.InsertKeyFrame(1, (float)-textHeight, compositor.CreateLinearEasingFunction());
         move.Duration = remaining;
         textVisual.StartAnimation("Translation.Y", move);
-    }
-
-    /// <summary>Out of screen capture while on screen with the setting on; back in otherwise.</summary>
-    private void UpdateShield()
-    {
-        if (IsOnScreen && HidesFromCapture)
-        {
-            var window = WidgetParts.WindowOf(this);
-            if (window != shielded)
-            {
-                Unshield();
-                CaptureShield.Hold(window);
-                shielded = window;
-            }
-        }
-        else
-        {
-            Unshield();
-        }
-    }
-
-    private void Unshield()
-    {
-        if (shielded != IntPtr.Zero)
-        {
-            CaptureShield.Release(shielded);
-            shielded = IntPtr.Zero;
-        }
     }
 }
