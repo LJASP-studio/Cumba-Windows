@@ -90,7 +90,7 @@ internal static class HookOrigin
         return null;
     }
 
-    private static Dictionary<uint, (uint Parent, string Exe)> Processes()
+    internal static Dictionary<uint, (uint Parent, string Exe)> Processes()
     {
         var result = new Dictionary<uint, (uint, string)>();
         var snapshot = HookNative.CreateToolhelp32Snapshot(HookNative.TH32CS_SNAPPROCESS, 0);

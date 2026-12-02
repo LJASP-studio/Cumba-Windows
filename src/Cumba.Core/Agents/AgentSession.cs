@@ -62,6 +62,8 @@ public sealed record AgentSession
     public string? Step { get; init; }
     /// <summary>How full the context window was at the last answer, 0...1.</summary>
     public double? ContextFraction { get; init; }
+    /// <summary>The status line bridge reported this session: its numbers are exact, so the transcript's estimate doesn't replace them.</summary>
+    public bool HasStatusLine { get; init; }
     /// <summary>The account's usage limits as last reported.</summary>
     public IReadOnlyList<UsageLimit> Limits { get; init; } = [];
     public AgentKind Agent { get; init; } = AgentKind.Claude;

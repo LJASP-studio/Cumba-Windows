@@ -48,7 +48,8 @@ internal sealed partial class AgentService
             {
                 return;
             }
-            var changed = summary.ContextFraction is { } fraction && store.SetUsage(id, fraction, []);
+            // The status line's numbers are exact; the transcript's estimate doesn't replace them.
+            var changed = summary.ContextFraction is { } fraction && store.Find(id)?.HasStatusLine != true && store.SetUsage(id, fraction, []);
             changed |= store.SetTitle(id, summary.GeneratedTitle is { } generated ? AgentText.CleanTitle(generated) : null, TitleSource.Generated);
             changed |= store.SetTitle(id, summary.CustomTitle is { } custom ? AgentText.CleanTitle(custom) : null, TitleSource.Custom);
             if (changed)

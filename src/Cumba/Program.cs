@@ -14,6 +14,11 @@ public static class Program
         {
             return Agents.HookClient.Run(agent);
         }
+        // Claude Code's status line, once the bridge is installed: no window either.
+        if (args is ["--status-line", ..])
+        {
+            return Agents.StatusLineClient.Run(args);
+        }
         if (args.Length == 0 && Agents.HookClient.IsBareHookCall())
         {
             return 0;

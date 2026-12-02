@@ -10,20 +10,22 @@ namespace Cumba.Preferences;
 /// <summary>The Mac's DiffSheet: every change to the agent's file is shown before it's saved.</summary>
 internal sealed partial class AgentsPage
 {
-    private async Task ReviewAsync(AgentKind agent, bool install)
+    /// <param name="statusLine">The status line bridge in Claude Code's file instead of the agent's hooks.</param>
+    private async Task ReviewAsync(AgentKind agent, bool install, bool statusLine = false)
     {
         if (reviewing || XamlRoot is null)
         {
             return;
         }
         reviewing = true;
-        var focus = $"{(install ? "install" : "remove")}-{agent.Key()}";
+        var part = statusLine ? StatusLinePart : agent.Key();
+        var focus = $"{(install ? "install" : "remove")}-{part}";
         try
         {
-            var plan = await HookFiles.PlanAsync(agent, install);
+            var plan = await (statusLine ? HookFiles.PlanStatusLineAsync(install) : HookFiles.PlanAsync(agent, install));
             if (plan is null)
             {
-                messages[agent] = Model.Strings.Format("%@ isn't valid JSON. Fix it first; nothing was changed.", Path.GetFileName(HookFiles.FilePath(agent)));
+                messages[part] = Model.Strings.Format("%@ isn't valid JSON. Fix it first; nothing was changed.", Path.GetFileName(HookFiles.FilePath(agent)));
                 return;
             }
             var dialog = new ContentDialog
@@ -42,12 +44,12 @@ internal sealed partial class AgentsPage
                 return;
             }
             var backup = await HookFiles.ApplyAsync(plan);
-            if (backup is not null && install)
+            if (backup is not null && install && !statusLine)
             {
                 // As on the Mac: the AI Agents widget goes into the panel, in the first tab with room.
                 Model.SetLayout(Model.Layout.Place("claude-code", L("More")));
             }
-            messages[agent] = backup switch
+            messages[part] = backup switch
             {
                 null => L("settings.json changed while you were reviewing it. Nothing was written; please review again."),
                 "" => L("Saved."),
@@ -56,8 +58,8 @@ internal sealed partial class AgentsPage
         }
         catch (Exception e)
         {
-            Log.Write($"{agent.Key()} hooks not written: {e.GetType().Name}");
-            messages[agent] = Model.Strings.Format("Couldn't write settings.json: %@", e.Message);
+            Log.Write($"{part} not written: {e.GetType().Name}");
+            messages[part] = Model.Strings.Format("Couldn't write settings.json: %@", e.Message);
         }
         finally
         {

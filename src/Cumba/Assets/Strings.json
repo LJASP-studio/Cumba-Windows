@@ -675,6 +675,13 @@
       "es-419": "Claude Code",
       "fr": "Claude Code"
     },
+    "Claude Code tells only its status line how full the context is and how much of your plan's limits you've used. Installing adds a small command to the status line that passes these to Cumba and then runs your own status line command, so it looks as before. Terminal sessions only; limits show for Claude subscriptions.": {
+      "en": "Claude Code tells only its status line how full the context is and how much of your plan's limits you've used. Installing adds a small command to the status line that passes these to Cumba and then runs your own status line command, so it looks as before. Terminal sessions only; limits show for Claude subscriptions.",
+      "tr": "Claude Code bağlamın ne kadar dolduğunu ve planınızın sınırlarından ne kadarını kullandığınızı yalnızca durum satırına söyler. Kurulum, durum satırına bunları Cumba'ya ileten küçük bir komut ekler, sonra sizin durum satırı komutunuzu çalıştırır; durum satırınız eskisi gibi görünür. Yalnızca terminal oturumlarında çalışır; sınırlar Claude aboneliklerinde görünür.",
+      "es": "Claude Code solo le indica a su línea de estado cuánto contexto se ha llenado y cuánto has usado de los límites de tu plan. Al instalarlo, se añade a la línea de estado un pequeño comando que se lo pasa a Cumba y luego ejecuta tu propio comando de línea de estado, así que se ve igual que antes. Solo en sesiones de terminal; los límites aparecen con las suscripciones de Claude.",
+      "es-419": "Claude Code solo le indica a su línea de estado cuánto contexto se llenó y cuánto usaste de los límites de tu plan. Al instalarlo, se agrega a la línea de estado un pequeño comando que se lo pasa a Cumba y luego ejecuta tu propio comando de línea de estado, así que se ve igual que antes. Solo en sesiones de terminal; los límites aparecen con las suscripciones de Claude.",
+      "fr": "Claude Code n’indique qu’à sa ligne d’état le remplissage du contexte et la part utilisée des limites de votre forfait. L’installation ajoute à la ligne d’état une petite commande qui transmet ces chiffres à Cumba puis exécute votre propre commande de ligne d’état, qui reste donc identique. Sessions de terminal uniquement ; les limites s’affichent avec les abonnements Claude."
+    },
     "Claude's questions show their choices in the notch, and a plan can be approved or sent back for changes there. Approving a plan doesn't change the permission mode.": {
       "en": "Claude's questions show their choices in the notch, and a plan can be approved or sent back for changes there. Approving a plan doesn't change the permission mode.",
       "tr": "Claude'un soruları seçenekleriyle notch'ta görünür; plan da orada onaylanabilir ya da değişiklik için geri gönderilebilir. Planı onaylamak izin modunu değiştirmez.",
@@ -800,6 +807,13 @@
       "es": "Conexiones",
       "es-419": "Conexiones",
       "fr": "Connexions"
+    },
+    "Context and Limits": {
+      "en": "Context and Limits",
+      "tr": "Bağlam ve sınırlar",
+      "es": "Contexto y límites",
+      "es-419": "Contexto y límites",
+      "fr": "Contexte et limites"
     },
     "Context use shows after the first answer.": {
       "en": "Context use shows after the first answer.",
@@ -2242,6 +2256,13 @@
       "es": "Estado",
       "es-419": "Estado",
       "fr": "État"
+    },
+    "Status line": {
+      "en": "Status line",
+      "tr": "Durum satırı",
+      "es": "Línea de estado",
+      "es-419": "Línea de estado",
+      "fr": "Ligne d’état"
     },
     "Stopped": {
       "en": "Stopped",

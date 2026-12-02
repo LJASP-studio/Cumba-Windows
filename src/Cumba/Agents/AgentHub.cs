@@ -32,12 +32,15 @@ internal sealed class AgentHub
 
     private readonly DispatcherQueue queue;
     private readonly Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive;
+    private readonly Action<string> statusLine;
     private CancellationTokenSource? running;
 
-    public AgentHub(DispatcherQueue queue, Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive)
+    /// <param name="statusLine">Gets the input of Claude Code's status line (the bridge), on the UI thread.</param>
+    public AgentHub(DispatcherQueue queue, Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive, Action<string> statusLine)
     {
         this.queue = queue;
         this.receive = receive;
+        this.statusLine = statusLine;
         Shared = this;
     }
 
@@ -161,6 +164,14 @@ internal sealed class AgentHub
                 {
                     return;
                 }
+                if (request.IsStatusLine)
+                {
+                    // Nothing to answer: the status line goes on with the user's own command.
+                    var input = HookPipe.Utf8.GetString(body);
+                    queue.TryEnqueue(() => statusLine(input));
+                    await HookPipe.WriteFrameAsync(pipe, [], stopping);
+                    return;
+                }
                 using var gone = CancellationTokenSource.CreateLinkedTokenSource(stopping);
                 // The hook sends nothing more; a read that ends means it went away.
                 _ = WatchAsync(pipe, gone);
@@ -219,7 +230,7 @@ internal sealed class AgentHub
         return done.Task;
     }
 
-    private static (AgentKind Agent, AgentOrigin Origin)? Parse(byte[] header)
+    private static (AgentKind Agent, AgentOrigin Origin, bool IsStatusLine)? Parse(byte[] header)
     {
         try
         {
@@ -229,7 +240,7 @@ internal sealed class AgentHub
             }
             var window = obj["window"] is JsonValue w && w.TryGetValue<long>(out var handle) ? (nint)handle : 0;
             var app = obj["app"] is JsonValue a && a.TryGetValue<string>(out var name) && name.Length <= 64 ? name : null;
-            return (agent, new AgentOrigin(window, app));
+            return (agent, new AgentOrigin(window, app), (string?)obj["kind"] == "status");
         }
         catch (Exception)
         {

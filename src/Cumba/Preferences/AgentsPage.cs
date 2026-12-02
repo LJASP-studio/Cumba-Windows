@@ -21,7 +21,12 @@ internal sealed partial class AgentsPage(AppModel model, PageInfo info) : Settin
     private static readonly string[] Approvals = ["all", "exceptShell", "never"];
 
     private readonly Dictionary<AgentKind, HookFileState> states = [];
-    private readonly Dictionary<AgentKind, string> messages = [];
+    private const string StatusLinePart = "status-line";
+
+    /// <summary>What the last change said, by agent key or <see cref="StatusLinePart"/>.</summary>
+    private readonly Dictionary<string, string> messages = [];
+    private HookStatus? statusLine;
+    private bool statusLineKnown;
     private bool reviewing;
 
     protected override ModelChange Watches => ModelChange.None;
@@ -32,6 +37,11 @@ internal sealed partial class AgentsPage(AppModel model, PageInfo info) : Settin
         {
             column.Children.Add(SettingsUi.Section(agent == AgentKind.Claude ? "Claude Code" : "Codex"));
             column.Children.Add(SettingsUi.Stack([.. HookCards(agent)]));
+            if (agent == AgentKind.Claude)
+            {
+                column.Children.Add(SettingsUi.Section(L("Context and Limits")));
+                column.Children.Add(SettingsUi.Stack([.. StatusLineCards()]));
+            }
         }
 
         var settings = Model.Settings;
@@ -73,13 +83,29 @@ internal sealed partial class AgentsPage(AppModel model, PageInfo info) : Settin
             yield return Note(L("Codex runs new hooks only after you trust them: after installing, run /hooks in Codex once and trust Cumba's hooks."));
         }
         yield return Note(L(agent == AgentKind.Claude ? "win-agents-claude-about" : "win-agents-codex-about"));
-        if (messages.TryGetValue(agent, out var message))
+        if (messages.TryGetValue(agent.Key(), out var message))
         {
             yield return Note(message);
         }
         if (agent == AgentKind.Codex)
         {
             yield return SetUpByHand();
+        }
+    }
+
+    /// <summary>The Mac's Context and Limits: the status line bridge, reviewed like the hooks.</summary>
+    private IEnumerable<UIElement> StatusLineCards()
+    {
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        buttons.Children.Add(Button($"install-{StatusLinePart}", L(statusLine == HookStatus.Outdated ? "Update…" : "Install…"),
+            statusLine is HookStatus.NotInstalled or HookStatus.Outdated, () => _ = ReviewAsync(AgentKind.Claude, install: true, statusLine: true)));
+        buttons.Children.Add(Button($"remove-{StatusLinePart}", L("Remove…"),
+            statusLine is HookStatus.Installed or HookStatus.Outdated, () => _ = ReviewAsync(AgentKind.Claude, install: false, statusLine: true)));
+        yield return SettingsUi.Card(L("Status line"), buttons, StatusText(AgentKind.Claude, statusLineKnown ? statusLine : null, statusLineKnown));
+        yield return Note(L("Claude Code tells only its status line how full the context is and how much of your plan's limits you've used. Installing adds a small command to the status line that passes these to Cumba and then runs your own status line command, so it looks as before. Terminal sessions only; limits show for Claude subscriptions."));
+        if (messages.TryGetValue(StatusLinePart, out var message))
+        {
+            yield return Note(message);
         }
     }
 
@@ -192,6 +218,8 @@ internal sealed partial class AgentsPage(AppModel model, PageInfo info) : Settin
         {
             states[agent] = await HookFiles.StateAsync(agent);
         }
+        statusLine = await HookFiles.StatusLineStatusAsync();
+        statusLineKnown = true;
         // As on the Mac: the pipe runs while either agent has Cumba's hooks.
         AgentHub.Shared?.SetHooksInstalled(states.Values.Any(s => s.Status is HookStatus.Installed or HookStatus.Outdated));
         if (focus is null)

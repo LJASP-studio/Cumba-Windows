@@ -80,6 +80,29 @@ internal static class HookFiles
 
     /// <summary>What installing (or removing) would do; null when the file can't be read as JSON.</summary>
     public static Task<HookPlan?> PlanAsync(AgentKind agent, bool install) => Task.Run(() =>
+        Plan(agent, settings => install ? HookConfig.Installing(settings, agent, ExePath(agent)) : HookConfig.Removing(settings, agent)));
+
+    /// <summary>The status line bridge in Claude Code's file (its command, like Codex's, has no spaces).</summary>
+    public static Task<HookStatus?> StatusLineStatusAsync() => Task.Run(() =>
+    {
+        try
+        {
+            var path = Target(FilePath(AgentKind.Claude));
+            return HookConfig.Parse(File.Exists(path) ? File.ReadAllText(path) : null) is { } settings
+                ? StatusLine.Status(settings, ExePath(AgentKind.Codex))
+                : (HookStatus?)null;
+        }
+        catch (Exception e)
+        {
+            Log.Write($"status line unreadable: {e.GetType().Name}");
+            return null;
+        }
+    });
+
+    public static Task<HookPlan?> PlanStatusLineAsync(bool install) => Task.Run(() =>
+        Plan(AgentKind.Claude, settings => install ? StatusLine.Installing(settings, ExePath(AgentKind.Codex)) : StatusLine.Removing(settings)));
+
+    private static HookPlan? Plan(AgentKind agent, Func<System.Text.Json.Nodes.JsonObject, System.Text.Json.Nodes.JsonObject> change)
     {
         var path = Target(FilePath(agent));
         var before = File.Exists(path) ? File.ReadAllText(path) : "";
@@ -87,11 +110,10 @@ internal static class HookFiles
         {
             return null;
         }
-        var next = install ? HookConfig.Installing(settings, agent, ExePath(agent)) : HookConfig.Removing(settings, agent);
-        var after = HookConfig.Render(next);
+        var after = HookConfig.Render(change(settings));
         var shown = before.Length == 0 ? "" : HookConfig.Render(settings);
         return new HookPlan(agent, path, before, shown, after, TextDiff.Around(TextDiff.Lines(shown, after)));
-    });
+    }
 
     /// <summary>Where a symbolic link points (to the end of a chain of them); the path itself otherwise.</summary>
     private static string Target(string path)

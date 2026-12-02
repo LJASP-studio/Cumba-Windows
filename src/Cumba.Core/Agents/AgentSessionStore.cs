@@ -65,7 +65,7 @@ public sealed class AgentSessionStore
     }
 
     /// <summary>The context's fill and the limits, when a source reported them. False when unchanged.</summary>
-    public bool SetUsage(string id, double? context, IReadOnlyList<UsageLimit> limits)
+    public bool SetUsage(string id, double? context, IReadOnlyList<UsageLimit> limits, bool fromStatusLine = false)
     {
         var index = sessions.FindIndex(s => s.Id == id);
         if (index < 0)
@@ -77,8 +77,9 @@ public sealed class AgentSessionStore
         {
             ContextFraction = context ?? session.ContextFraction,
             Limits = limits.Count > 0 ? limits : session.Limits,
+            HasStatusLine = session.HasStatusLine || fromStatusLine,
         };
-        if (next.ContextFraction == session.ContextFraction && next.Limits.SequenceEqual(session.Limits))
+        if (next.ContextFraction == session.ContextFraction && next.Limits.SequenceEqual(session.Limits) && next.HasStatusLine == session.HasStatusLine)
         {
             return false;
         }

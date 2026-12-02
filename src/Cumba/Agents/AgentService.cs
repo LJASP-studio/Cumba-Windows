@@ -87,6 +87,27 @@ internal sealed partial class AgentService
         return Task.FromResult("");
     }
 
+    /// <summary>
+    /// The status line bridge's input: the exact context fill and the plan's limits of a
+    /// session Cumba already follows. Nothing else in it is read or kept.
+    /// </summary>
+    public void ReceiveStatusLine(string body)
+    {
+        if (StatusLine.Parse(body) is not { } input)
+        {
+            return;
+        }
+        var first = store.Find(input.SessionId) is { HasStatusLine: false };
+        if (store.SetUsage(input.SessionId, input.ContextFraction, input.Limits, fromStatusLine: true))
+        {
+            if (first)
+            {
+                Log.Write($"status line reached a session");
+            }
+            Changed?.Invoke();
+        }
+    }
+
     /// <summary>Answers a waiting request; Allow and answers reach the agent only when the request offered them.</summary>
     public void Answer(PermissionRequest request, AgentDecision decision) => broker.Resolve(request.Id, decision);
 
