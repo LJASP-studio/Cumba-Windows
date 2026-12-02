@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cumba.Core.Input;
 using Cumba.Core.Localization;
 using Cumba.Core.Weather;
 using Cumba.Notch;
@@ -20,6 +21,9 @@ namespace Cumba.Widgets;
 internal sealed class WeatherCard
 {
     private static readonly SolidColorBrush White = new(Microsoft.UI.Colors.White);
+
+    /// <summary>Kept across the card's rebuilds, so a touchpad's small deltas add up.</summary>
+    private static readonly WheelSteps HourWheel = new();
 
     private readonly PanelLook look;
     private readonly Localizer strings;
@@ -191,8 +195,12 @@ internal sealed class WeatherCard
         scroll.AddHandler(UIElement.PointerWheelChangedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
         {
             var delta = e.GetCurrentPoint(scroll).Properties.MouseWheelDelta;
+            var steps = HourWheel.Add(delta, DateTimeOffset.UtcNow);
             var step = scroll.ActualWidth / 6;
-            scroll.ChangeView(Math.Max(0, scroll.HorizontalOffset - Math.Sign(delta) * step), null, null);
+            if (steps != 0)
+            {
+                scroll.ChangeView(Math.Max(0, scroll.HorizontalOffset - steps * step), null, null);
+            }
             e.Handled = true;
         }), handledEventsToo: true);
         return scroll;

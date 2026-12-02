@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cumba.Core.Input;
 using Cumba.Core.Ics;
 using Cumba.Core.Localization;
 using Cumba.Core.Themes;
@@ -147,6 +148,9 @@ internal sealed class CalendarParts(PanelLook look, Localizer strings, DateTimeO
 /// </summary>
 internal sealed class CalendarDayStrip : Grid
 {
+    /// <summary>Kept across the strip's rebuilds, so a touchpad's small deltas add up.</summary>
+    private static readonly WheelSteps Wheel = new();
+
     /// <summary>Days around today the strip reaches, as on the Mac.</summary>
     private const int Reach = 120;
     private static readonly double[] Fades = [1, 0.8, 0.45];
@@ -193,11 +197,11 @@ internal sealed class CalendarDayStrip : Grid
         {
             var point = e.GetCurrentPoint(this).Properties;
             var delta = point.MouseWheelDelta;
-            var step = (point.IsHorizontalMouseWheel ? delta : -delta) > 0 ? 1 : -1;
-            var next = shown.AddDays(step);
-            if (delta != 0 && Math.Abs(next.DayNumber - today.DayNumber) <= Reach)
+            e.Handled = delta != 0;
+            var steps = Wheel.Add(point.IsHorizontalMouseWheel ? delta : -delta, DateTimeOffset.UtcNow);
+            var next = shown.AddDays(Math.Sign(steps));
+            if (steps != 0 && Math.Abs(next.DayNumber - today.DayNumber) <= Reach)
             {
-                e.Handled = true;
                 select(next);
             }
         };
@@ -210,6 +214,8 @@ internal sealed class CalendarDayStrip : Grid
 /// </summary>
 internal sealed class CalendarMonthGrid : StackPanel
 {
+    private static readonly WheelSteps Wheel = new();
+
     private const int Reach = 24;
     private const double RowHeight = 14;
 
@@ -230,10 +236,11 @@ internal sealed class CalendarMonthGrid : StackPanel
         PointerWheelChanged += (_, e) =>
         {
             var delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-            var next = Math.Clamp(monthOffset + (delta < 0 ? 1 : -1), -Reach, Reach);
-            if (delta != 0 && next != monthOffset)
+            e.Handled = delta != 0;
+            var steps = Wheel.Add(-delta, DateTimeOffset.UtcNow);
+            var next = Math.Clamp(monthOffset + Math.Sign(steps), -Reach, Reach);
+            if (steps != 0 && next != monthOffset)
             {
-                e.Handled = true;
                 monthOffset = next;
                 Build();
             }
