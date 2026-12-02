@@ -215,6 +215,15 @@ $result = switch ($Command) {
   'fg' { [Win]::Name([Win]::GetForegroundWindow()) }
   'clip' { Get-Clipboard -Raw }
   'move' { $xy = $Target -split ','; [Win]::Move([int] $xy[0], [int] $xy[1]); "moved to $Target" }
+  'drag' {
+    # A held left button from Target through Value's "x,y,ms" stops (ms: rest there), let go at the last.
+    $xy = $Target -split ','; [Win]::Glide([int] $xy[0], [int] $xy[1]); Start-Sleep -Milliseconds 200
+    [Win]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+    foreach ($stop in ($Value -split ';')) {
+      $p = $stop -split ','; [Win]::Glide([int] $p[0], [int] $p[1]); Start-Sleep -Milliseconds ([int] $p[2])
+    }
+    [Win]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero); "dragged from $Target through $Value"
+  }
   'key' {
     $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26; backspace = 0x08 }[$Target]
     [Win]::Key([byte] $vk); "key $Target"

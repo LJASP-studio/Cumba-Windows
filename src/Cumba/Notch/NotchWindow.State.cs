@@ -293,6 +293,7 @@ internal sealed partial class NotchWindow
         root.PointerExited += (_, _) => SetPointerInside(false);
         root.PointerPressed += OnPointerPressed;
         root.PointerWheelChanged += OnWheel;
+        SetUpDrag();
     }
 
     private void Track(PointerRoutedEventArgs e)
