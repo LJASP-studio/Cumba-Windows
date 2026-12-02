@@ -102,6 +102,7 @@ internal sealed class AppHost
             Agents.AgentSamples.Play(agents, queue);
         }
         SingleInstance.Current?.Listen(() => queue.TryEnqueue(() => ShowSettings(null)));
+        _ = LaunchAtLogin.RepairAsync();
         if (LaunchOptions.Current.OpensSettings)
         {
             ShowSettings(LaunchOptions.Current.SettingsPage);

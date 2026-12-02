@@ -70,7 +70,7 @@ internal sealed class PermissionsPage(AppModel model, PageInfo info) : SettingsP
         return OpenSettings(MirrorWidget.OpenPrivacySettings);
     }
 
-    private static bool CameraAllowed()
+    internal static bool CameraAllowed()
     {
         try
         {

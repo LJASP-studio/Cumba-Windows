@@ -801,12 +801,26 @@
       "es-419": "Copiado",
       "fr": "Copié"
     },
+    "Copied. It contains no personal data.": {
+      "en": "Copied. It contains no personal data.",
+      "tr": "Kopyalandı. Kişisel veri içermez.",
+      "es": "Copiado. No contiene datos personales.",
+      "es-419": "Copiado. No contiene datos personales.",
+      "fr": "Copié. Aucune donnée personnelle n’y figure."
+    },
     "Copy": {
       "en": "Copy",
       "tr": "Kopyala",
       "es": "Copiar",
       "es-419": "Copiar",
       "fr": "Copier"
+    },
+    "Copy Diagnostics": {
+      "en": "Copy Diagnostics",
+      "tr": "Tanılama Bilgisini Kopyala",
+      "es": "Copiar diagnóstico",
+      "es-419": "Copiar diagnóstico",
+      "fr": "Copier les diagnostics"
     },
     "Copy again": {
       "en": "Copy again",
@@ -1095,6 +1109,13 @@
       "es-419": "Altura",
       "fr": "Hauteur"
     },
+    "Hello animation": {
+      "en": "Hello animation",
+      "tr": "Merhaba animasyonu",
+      "es": "Animación de bienvenida",
+      "es-419": "Animación de bienvenida",
+      "fr": "Animation de bienvenue"
+    },
     "Hide in full screen apps": {
       "en": "Hide in full screen apps",
       "tr": "Tam ekran uygulamalarda gizle",
@@ -1206,6 +1227,13 @@
       "es": "Última respuesta",
       "es-419": "Última respuesta",
       "fr": "Dernière réponse"
+    },
+    "Launch at login": {
+      "en": "Launch at login",
+      "tr": "Oturum açıldığında başlat",
+      "es": "Abrir al iniciar sesión",
+      "es-419": "Abrir al iniciar sesión",
+      "fr": "Ouvrir à la connexion"
     },
     "Limit": {
       "en": "Limit",
@@ -2110,6 +2138,13 @@
       "es-419": "Empezar la siguiente ronda automáticamente",
       "fr": "Lancer automatiquement la session suivante"
     },
+    "Startup": {
+      "en": "Startup",
+      "tr": "Başlangıç",
+      "es": "Inicio de sesión",
+      "es-419": "Inicio de sesión",
+      "fr": "Démarrage"
+    },
     "Status": {
       "en": "Status",
       "tr": "Durum",
@@ -2235,6 +2270,13 @@
       "es": "La muesca se aparta cuando un vídeo o una app ocupan toda la pantalla.",
       "es-419": "La muesca se aparta cuando un video o una app ocupan toda la pantalla.",
       "fr": "L’encoche s’efface quand une vidéo ou une app occupe tout l’écran."
+    },
+    "The notch writes hello, as it does the first time Cumba starts.": {
+      "en": "The notch writes hello, as it does the first time Cumba starts.",
+      "tr": "Notch, Cumba ilk açıldığında olduğu gibi “hello” yazar.",
+      "es": "La muesca escribe «hello», como la primera vez que se abre Cumba.",
+      "es-419": "La muesca escribe “hello”, como la primera vez que se abre Cumba.",
+      "fr": "L’encoche écrit « hello », comme au premier lancement de Cumba."
     },
     "The plan is ready for your review.": {
       "en": "The plan is ready for your review.",

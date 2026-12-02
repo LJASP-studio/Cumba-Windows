@@ -409,3 +409,9 @@ Allow…
 Weather widget: the weather where you are, rounded to about 10 km
 Mirror widget, only while the panel shows it
 Connections
+Startup
+Launch at login
+Copy Diagnostics
+Copied. It contains no personal data.
+Hello animation
+The notch writes hello, as it does the first time Cumba starts.

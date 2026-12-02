@@ -170,7 +170,14 @@ $result = switch ($Command) {
   }
   'invoke' {
     # "notch:<name>" looks in the notch instead of Settings.
-    $e = if ($Target.StartsWith('notch:')) { Find (Windows)[0] $Target.Substring(6) } else { Find (Settings) $Target }
+    # The first element with this name or id that can be pressed: a card's text shares its switch's name.
+    $root = if ($Target.StartsWith('notch:')) { (Windows)[0] } else { Settings }
+    $key = if ($Target.StartsWith('notch:')) { $Target.Substring(6) } else { $Target }
+    $e = $null
+    foreach ($kind in @([System.Windows.Automation.InvokePattern]::Pattern, [System.Windows.Automation.SelectionItemPattern]::Pattern, [System.Windows.Automation.TogglePattern]::Pattern)) {
+      try { $e = Find $root $key $kind; break } catch { }
+    }
+    if (-not $e) { $e = Find $root $key }
     if ($p = Pattern $e ([System.Windows.Automation.InvokePattern]::Pattern)) { $p.Invoke() }
     elseif ($p = Pattern $e ([System.Windows.Automation.SelectionItemPattern]::Pattern)) { $p.Select() }
     elseif ($p = Pattern $e ([System.Windows.Automation.TogglePattern]::Pattern)) { $p.Toggle() }
@@ -206,6 +213,7 @@ $result = switch ($Command) {
     "typed $Target"
   }
   'fg' { [Win]::Name([Win]::GetForegroundWindow()) }
+  'clip' { Get-Clipboard -Raw }
   'move' { $xy = $Target -split ','; [Win]::Move([int] $xy[0], [int] $xy[1]); "moved to $Target" }
   'key' {
     $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26; backspace = 0x08 }[$Target]

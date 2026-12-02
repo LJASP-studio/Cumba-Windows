@@ -8,7 +8,11 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Cumba.Preferences;
 
-/// <summary>Pause and quit, and the app's version and its own use of the processor and memory.</summary>
+/// <summary>
+/// Pause, starting with Windows, the app's version and its own use of the processor and
+/// memory, diagnostics for a bug report, and quit. The Mac's update check isn't here: the
+/// Store will update the Windows version.
+/// </summary>
 internal sealed class GeneralPage(AppModel model, Action quit, PageInfo info) : SettingsPage(model, info)
 {
     private DispatcherQueueTimer? timer;
@@ -24,6 +28,10 @@ internal sealed class GeneralPage(AppModel model, Action quit, PageInfo info) : 
             on => Edit(() => Model.Update(s => s with { IsPaused = on }, ModelChange.Paused)));
         column.Children.Add(SettingsUi.Stack(SettingsUi.Card(L("Pause"), pause)));
 
+        column.Children.Add(SettingsUi.Section(L("Startup")));
+        var login = SettingsUi.Toggle(LaunchAtLogin.IsOn, on => _ = LaunchAtLogin.SetAsync(on));
+        column.Children.Add(SettingsUi.Stack(SettingsUi.Card(L("Launch at login"), login, L("win-launch-at-login-help"))));
+
         column.Children.Add(SettingsUi.Section(L("About")));
         var version = typeof(GeneralPage).Assembly.GetName().Version ?? new Version(0, 1, 0);
         usage = new TextBlock { Style = SettingsUi.Style("CumbaSecondary"), FontSize = 14 };
@@ -35,7 +43,8 @@ internal sealed class GeneralPage(AppModel model, Action quit, PageInfo info) : 
                 FontSize = 14,
                 IsTextSelectionEnabled = true,
             }),
-            SettingsUi.Card(L("Resource use"), usage)));
+            SettingsUi.Card(L("Resource use"), usage),
+            DiagnosticsCard()));
         ShowUsage(cpu: null);
 
         // Last and on its own, as on the Mac: "Quit Cumba" with a "Quit" button.
@@ -44,6 +53,29 @@ internal sealed class GeneralPage(AppModel model, Action quit, PageInfo info) : 
         var last = SettingsUi.Stack(SettingsUi.Card(L("Quit Cumba"), quitButton));
         last.Margin = new Microsoft.UI.Xaml.Thickness(0, 28, 0, 0);
         column.Children.Add(last);
+    }
+
+    /// <summary>The Mac's row: Copy Diagnostics, and once copied, that nothing personal is in it.</summary>
+    private Border DiagnosticsCard()
+    {
+        var copied = SettingsUi.Secondary("");
+        copied.FontSize = 14;
+        copied.VerticalAlignment = VerticalAlignment.Center;
+        var button = new Button { Content = L("Copy Diagnostics"), HorizontalAlignment = HorizontalAlignment.Right };
+        button.Click += async (_, _) =>
+        {
+            button.IsEnabled = false;
+            await Diagnostics.CopyAsync(Model);
+            copied.Text = L("Copied. It contains no personal data.");
+            button.IsEnabled = true;
+        };
+        var grid = new Grid { ColumnSpacing = 16 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.Children.Add(copied);
+        Grid.SetColumn(button, 1);
+        grid.Children.Add(button);
+        return new Border { Style = SettingsUi.Style("CumbaCard"), Child = grid, Tag = L("Copy Diagnostics") };
     }
 
     public override void OnShown()
