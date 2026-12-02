@@ -10,7 +10,8 @@ namespace Cumba.Widgets.Tray;
 
 /// <summary>
 /// Files' and folders' pictures as File Explorer draws them (the icon, or a photo's
-/// thumbnail), read off the UI thread and kept for the last few paths. UI thread only.
+/// thumbnail), and packaged apps' logos by app ID, read off the UI thread and kept for the
+/// last few. UI thread only.
 /// </summary>
 internal static class FileIcons
 {
@@ -69,10 +70,15 @@ internal static class FileIcons
         }
     }
 
-    private static async Task<byte[]?> ReadAsync(string path)
+    /// <summary>The picture's encoded bytes, or null; off the UI thread.</summary>
+    public static async Task<byte[]?> ReadAsync(string path)
     {
         try
         {
+            if (path.StartsWith(Interop.ForegroundApp.AppIdPrefix, StringComparison.Ordinal))
+            {
+                return await AppLogoAsync(path[Interop.ForegroundApp.AppIdPrefix.Length..]);
+            }
             StorageItemThumbnail? thumbnail = null;
             if (Directory.Exists(path))
             {
@@ -104,6 +110,25 @@ internal static class FileIcons
         {
             return null;
         }
+    }
+
+    /// <summary>A packaged app's logo, from its app ID (the clipboard history's source apps).</summary>
+    private static async Task<byte[]?> AppLogoAsync(string appId)
+    {
+        var info = Windows.ApplicationModel.AppInfo.GetFromAppUserModelId(appId);
+        var logo = info?.DisplayInfo.GetLogo(new Windows.Foundation.Size(RequestedSize, RequestedSize));
+        if (logo is null)
+        {
+            return null;
+        }
+        using var stream = await logo.OpenReadAsync();
+        if (stream.Size == 0 || stream.Size > 8 * 1024 * 1024)
+        {
+            return null;
+        }
+        var buffer = new Windows.Storage.Streams.Buffer((uint)stream.Size);
+        var read = await stream.ReadAsync(buffer, (uint)stream.Size, InputStreamOptions.None);
+        return read.ToArray();
     }
 
     private static void Store(string path, ImageSource image)

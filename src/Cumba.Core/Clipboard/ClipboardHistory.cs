@@ -13,6 +13,21 @@ public sealed class ClipItem(ClipContent content, DateTimeOffset date)
 
     /// <summary>The full size of an image or screenshot, once read.</summary>
     public (int Width, int Height)? PixelSize { get; internal set; }
+
+    /// <summary>The app it was copied from, as the key of its icon; in memory only, like the item.</summary>
+    public string? App { get; set; }
+}
+
+/// <summary>Units for "5m ago", numbered as ICU's relative date-time units.</summary>
+public enum RelativeUnit
+{
+    Year = 0,
+    Month = 2,
+    Week = 3,
+    Day = 4,
+    Hour = 5,
+    Minute = 6,
+    Second = 7,
 }
 
 /// <summary>
@@ -142,6 +157,32 @@ public static class ClipCardLayout
     /// When it was copied: the time of day, or the day for older items. (The Mac says "26m
     /// ago"; Windows has no approved strings for that, and a clock time needs no ticking.)
     /// </summary>
+    /// <summary>
+    /// How long ago, in the largest whole unit, as the Mac's relative format picks it: under a
+    /// minute in seconds (0 reads "now"), then minutes, hours, days, weeks, months, years.
+    /// The value is negative, for the past.
+    /// </summary>
+    public static (int Value, RelativeUnit Unit) Relative(DateTimeOffset date, DateTimeOffset now)
+    {
+        var ago = now - date;
+        if (ago < TimeSpan.Zero)
+        {
+            ago = TimeSpan.Zero;
+        }
+        var (value, unit) = ago switch
+        {
+            { TotalSeconds: < 60 } => ((int)ago.TotalSeconds, RelativeUnit.Second),
+            { TotalMinutes: < 60 } => ((int)ago.TotalMinutes, RelativeUnit.Minute),
+            { TotalHours: < 24 } => ((int)ago.TotalHours, RelativeUnit.Hour),
+            { TotalDays: < 7 } => ((int)ago.TotalDays, RelativeUnit.Day),
+            { TotalDays: < 30 } => ((int)(ago.TotalDays / 7), RelativeUnit.Week),
+            { TotalDays: < 365 } => ((int)(ago.TotalDays / 30), RelativeUnit.Month),
+            _ => ((int)(ago.TotalDays / 365), RelativeUnit.Year),
+        };
+        return (-value, unit);
+    }
+
+    /// <summary>The clock time today, else the date: used when the relative words can't be had.</summary>
     public static string Time(DateTimeOffset date, DateTimeOffset now, CultureInfo culture)
     {
         var local = date.ToLocalTime();

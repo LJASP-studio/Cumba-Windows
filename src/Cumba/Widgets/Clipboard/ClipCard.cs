@@ -14,7 +14,7 @@ namespace Cumba.Widgets.ClipHistory;
 
 /// <summary>How one card is drawn: its text, size and state, worked out by the widget.</summary>
 internal sealed record ClipCardModel(
-    ClipItem Item, string Title, string Time, double Width, bool StacksTime, bool IsCopied, ImageSource? Thumbnail);
+    ClipItem Item, string Title, string Time, double Width, bool StacksTime, bool IsCopied, ImageSource? Thumbnail, ImageSource? AppIcon);
 
 /// <summary>
 /// One copied item as the Mac's card: the kind and when on a colored band at the top, a
@@ -109,7 +109,10 @@ internal sealed partial class ClipCard : Grid, IPanelActions
             Padding = new Thickness(8, 0, 8, 0),
             Background = WidgetParts.Brush(KindColor(kind), 0.28),
         };
-        var icon = WidgetParts.Icon(KindGlyph(kind), 10, look.Foreground);
+        // The app it came from, as on the Mac; the kind's symbol when that isn't known.
+        FrameworkElement icon = model.AppIcon is { } appIcon
+            ? new Image { Source = appIcon, Width = 14, Height = 14, Stretch = Stretch.Uniform }
+            : WidgetParts.Icon(KindGlyph(kind), 10, look.Foreground);
         icon.Width = 14;
         AutomationProperties.SetAccessibilityView(icon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
         var title = new TextBlock

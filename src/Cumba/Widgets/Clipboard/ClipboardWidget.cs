@@ -29,6 +29,7 @@ internal sealed class ClipboardWidget : PanelWidget
         VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };
     private readonly StackPanel strip = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
+    private readonly UiTimer minute;
     private Grid? body;
 
     public static WidgetInfo Info { get; } = new(
@@ -41,10 +42,15 @@ internal sealed class ClipboardWidget : PanelWidget
         strings = context.Strings;
         service = context.Services.Get<ClipboardService>();
         scroll.Content = strip;
+        minute = new UiTimer(DispatcherQueue);
         service.Changed += OnChanged;
     }
 
-    public override void Close() => service.Changed -= OnChanged;
+    public override void Close()
+    {
+        service.Changed -= OnChanged;
+        minute.Cancel();
+    }
 
     private void OnChanged()
     {
@@ -100,12 +106,14 @@ internal sealed class ClipboardWidget : PanelWidget
         }
         var width = IsDetailed ? ClipCardLayout.DetailedWidth : ClipCardLayout.CompactWidth;
         var now = DateTimeOffset.Now;
-        var labels = items.Select(i => (Item: i, Title: Title(i.Content), Time: ClipCardLayout.Time(i.Date, now, strings.Culture))).ToList();
+        var labels = items.Select(i => (Item: i, Title: Title(i.Content), Time: TimeText(i.Date, now))).ToList();
         var stacks = ClipCardLayout.ShowsTitle(width)
             && ClipCardLayout.StacksTime(labels.Select(l => (Measure(l.Title, 10, FontWeights.SemiBold), Measure(l.Time, 9, FontWeights.Normal))), width);
         foreach (var (item, title, time) in labels)
         {
-            var model = new ClipCardModel(item, title, time, width, stacks, service.LastCopiedId == item.Id, service.Thumbnail(item.Id));
+            var model = new ClipCardModel(
+                item, title, time, width, stacks, service.LastCopiedId == item.Id, service.Thumbnail(item.Id),
+                item.App is { } app ? AppIcons.Cached(app) : null);
             var card = new ClipCard(model, look, strings["Copy again"], strings["Copied"]);
             var id = item.Id;
             card.Click += () => service.Copy(id);
@@ -113,6 +121,38 @@ internal sealed class ClipboardWidget : PanelWidget
             strip.Children.Add(card);
         }
         body.Children.Add(scroll);
+    }
+
+    /// <summary>"now", "5m ago", "yesterday", as the Mac's narrow relative format; the clock time if ICU can't.</summary>
+    private string TimeText(DateTimeOffset date, DateTimeOffset now)
+    {
+        var (value, unit) = ClipCardLayout.Relative(date, now);
+        return Interop.IcuRelativeTime.Format(strings.Language, value, unit) ?? ClipCardLayout.Time(date, now, strings.Culture);
+    }
+
+    /// <summary>While the panel is open the times grow, checked at each new minute as the Mac's TimelineView.</summary>
+    protected override void OnScreenChanged()
+    {
+        minute.Cancel();
+        if (IsOnScreen)
+        {
+            ShowItems();
+            NextMinute();
+        }
+    }
+
+    private void NextMinute()
+    {
+        var now = DateTimeOffset.Now;
+        var next = now.AddSeconds(60 - now.Second).AddMilliseconds(-now.Millisecond);
+        minute.Start(next - now, () =>
+        {
+            if (IsOnScreen)
+            {
+                ShowItems();
+                NextMinute();
+            }
+        });
     }
 
     /// <summary>The Mac's names for each kind: Text, Link, Image, File or "2 Files", Screenshot.</summary>

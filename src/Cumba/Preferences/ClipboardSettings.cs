@@ -43,7 +43,9 @@ internal static class ClipboardSettings
             yield return warning;
         }
 
+        // Red, as the Mac's destructive button.
         var clear = new Button { Content = c.L("Clear History"), IsEnabled = service?.Items.Count > 0, Margin = new Thickness(0, 4, 0, 0) };
+        clear.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
         AutomationProperties.SetAutomationId(clear, ClearId);
         clear.Click += (_, _) =>
         {

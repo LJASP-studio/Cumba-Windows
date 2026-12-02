@@ -10,6 +10,22 @@ public static class ClipboardTests
     private static ClipContent Text(string value) => ClipContent.FromText(value)!;
 
     [Test]
+    public static void SaysHowLongAgoInTheLargestWholeUnit()
+    {
+        Expect.Equal((0, RelativeUnit.Second), ClipCardLayout.Relative(T0, T0));
+        Expect.Equal((-59, RelativeUnit.Second), ClipCardLayout.Relative(T0, T0.AddSeconds(59.9)));
+        Expect.Equal((-1, RelativeUnit.Minute), ClipCardLayout.Relative(T0, T0.AddSeconds(60)));
+        Expect.Equal((-26, RelativeUnit.Minute), ClipCardLayout.Relative(T0, T0.AddMinutes(26.5)));
+        Expect.Equal((-23, RelativeUnit.Hour), ClipCardLayout.Relative(T0, T0.AddHours(23.9)));
+        Expect.Equal((-1, RelativeUnit.Day), ClipCardLayout.Relative(T0, T0.AddHours(24)));
+        Expect.Equal((-2, RelativeUnit.Week), ClipCardLayout.Relative(T0, T0.AddDays(15)));
+        Expect.Equal((-3, RelativeUnit.Month), ClipCardLayout.Relative(T0, T0.AddDays(95)));
+        Expect.Equal((-1, RelativeUnit.Year), ClipCardLayout.Relative(T0, T0.AddDays(400)));
+        // A clock set back doesn't make it "in 5 minutes".
+        Expect.Equal((0, RelativeUnit.Second), ClipCardLayout.Relative(T0, T0.AddMinutes(-5)));
+    }
+
+    [Test]
     public static void KeepsNewestFirstWithoutDuplicates()
     {
         var history = new ClipboardHistory();

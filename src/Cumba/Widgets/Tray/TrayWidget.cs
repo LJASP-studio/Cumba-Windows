@@ -25,6 +25,8 @@ internal sealed class TrayWidget : PanelWidget
     private readonly WidgetContext context;
     private readonly Localizer strings;
     private IReadOnlyList<string> shown = [];
+    /// <summary>Which items are folders, learned off the UI thread: Windows' Share window takes files only.</summary>
+    private HashSet<string> folders = new(StringComparer.OrdinalIgnoreCase);
     private Microsoft.UI.Xaml.Shapes.Rectangle? outline;
     private bool targeted;
 
@@ -62,6 +64,8 @@ internal sealed class TrayWidget : PanelWidget
         if (what.HasFlag(ModelChange.Widgets) && !Items.SequenceEqual(shown))
         {
             Render();
+            // Learns whether new items are folders.
+            _ = PruneAsync();
         }
     }
 
@@ -87,7 +91,11 @@ internal sealed class TrayWidget : PanelWidget
     private StackPanel HeaderButtons(PanelLook look)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
-        row.Children.Add(WidgetParts.GlyphButton(look, "", strings["win-tray-share-all"], () => Share(shown)));
+        // Share only when there's a file to share: folders can't go to Windows' Share window.
+        if (shown.Any(p => !folders.Contains(p)))
+        {
+            row.Children.Add(WidgetParts.GlyphButton(look, "", strings["win-tray-share-all"], () => Share(shown)));
+        }
         row.Children.Add(WidgetParts.GlyphButton(look, "", strings["Clear Tray"], () => Save([])));
         return row;
     }
@@ -204,14 +212,21 @@ internal sealed class TrayWidget : PanelWidget
         return area;
     }
 
-    private void ShowMenu(string path) => context.ShowMenu(
-    [
-        new(strings["Open"], () => FileShell.Open(path)),
-        new(strings["win-show-in-explorer"], () => FileShell.Reveal(path)),
-        new(strings["win-tray-share"], () => Share([path])),
-        MenuEntry.Separator,
-        new(strings["Remove from Tray"], () => Save(TrayList.Remove(Items, path))),
-    ]);
+    private void ShowMenu(string path)
+    {
+        var entries = new List<MenuEntry>
+        {
+            new(strings["Open"], () => FileShell.Open(path)),
+            new(strings["win-show-in-explorer"], () => FileShell.Reveal(path)),
+        };
+        if (!folders.Contains(path))
+        {
+            entries.Add(new(strings["win-tray-share"], () => Share([path])));
+        }
+        entries.Add(MenuEntry.Separator);
+        entries.Add(new(strings["Remove from Tray"], () => Save(TrayList.Remove(Items, path))));
+        context.ShowMenu(entries);
+    }
 
     private void Share(IReadOnlyList<string> paths) => _ = FileShell.ShareAsync(WidgetParts.WindowOf(this), paths, strings["Tray"]);
 
@@ -277,7 +292,14 @@ internal sealed class TrayWidget : PanelWidget
         }
         try
         {
-            var missing = await Task.Run(() => paths.Where(p => !File.Exists(p) && !Directory.Exists(p)).ToList());
+            var (missing, found) = await Task.Run(() => (
+                paths.Where(p => !File.Exists(p) && !Directory.Exists(p)).ToList(),
+                paths.Where(Directory.Exists).ToHashSet(StringComparer.OrdinalIgnoreCase)));
+            if (!found.SetEquals(folders))
+            {
+                folders = found;
+                Render();
+            }
             if (missing.Count > 0)
             {
                 context.Model.Update(s => s.WithValue(TrayList.Key, TrayList.WithoutMissing(s.GetList(TrayList.Key), missing)), ModelChange.Widgets);

@@ -41,12 +41,48 @@ internal static class ClipboardReader
                 return new ClipRead(content, null);
             }
         }
+        // The app's own PNG keeps transparency that the bitmap form loses, as the Mac keeps an
+        // image in its own type.
+        if (view.Contains(PngFormat) && await view.GetDataAsync(PngFormat) is IRandomAccessStream png
+            && await Task.Run(() => ReadPngAsync(png)) is { } fromPng)
+        {
+            return fromPng;
+        }
         if (view.Contains(StandardDataFormats.Bitmap))
         {
             var bitmap = await view.GetBitmapAsync();
             return await Task.Run(() => ReadImageAsync(bitmap));
         }
         return null;
+    }
+
+    /// <summary>The clipboard format browsers, Office and image editors put PNG images in.</summary>
+    private const string PngFormat = "PNG";
+
+    /// <summary>A PNG from the clipboard as it is, once its size checks out; null to fall back to the bitmap.</summary>
+    private static async Task<ClipRead?> ReadPngAsync(IRandomAccessStream stream)
+    {
+        try
+        {
+            using (stream)
+            {
+                if (stream.Size == 0 || stream.Size > ClipContent.MaxImageBytes)
+                {
+                    return null;
+                }
+                var bytes = await ReadAllAsync(stream);
+                var size = await PixelSizeAsync(bytes);
+                if (size.Width == 0 || size.Height == 0 || (long)size.Width * size.Height > MaxPixels)
+                {
+                    return null;
+                }
+                return ClipContent.FromImage(bytes) is { } content ? new ClipRead(content, size) : null;
+            }
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     /// <summary>The clipboard's bitmap as PNG (Windows hands it over as BMP, many times larger).</summary>
@@ -120,15 +156,33 @@ internal static class ClipboardReader
         switch (content.Kind)
         {
             case ClipKind.Text:
-            case ClipKind.Link:
             {
                 var text = content.Text ?? "";
                 return () => Package(p => p.SetText(text));
             }
+            case ClipKind.Link:
+            {
+                // As a link too, as the Mac writes it as a URL as well as text.
+                var text = content.Text ?? "";
+                var link = Uri.TryCreate(text, UriKind.Absolute, out var uri) ? uri : null;
+                return () => Package(p =>
+                {
+                    p.SetText(text);
+                    if (link is not null)
+                    {
+                        p.SetWebLink(link);
+                    }
+                });
+            }
             case ClipKind.Image:
             {
+                // As PNG and as a bitmap, so apps that read either get it, transparency included.
                 var png = content.ImageData ?? [];
-                return () => Package(p => p.SetBitmap(RandomAccessStreamReference.CreateFromStream(ReadOnlyStream(png))));
+                return () => Package(p =>
+                {
+                    p.SetData(PngFormat, ReadOnlyStream(png));
+                    p.SetBitmap(RandomAccessStreamReference.CreateFromStream(ReadOnlyStream(png)));
+                });
             }
             case ClipKind.Files:
             {

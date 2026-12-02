@@ -169,10 +169,11 @@ internal sealed partial class ClipboardService
             Log.Write($"clipboard item skipped: marked private");
             return;
         }
-        _ = ReadAsync(++readGeneration);
+        // The app in front made the copy, as the Mac takes the frontmost app.
+        _ = ReadAsync(++readGeneration, Interop.ForegroundApp.Current());
     }
 
-    private async Task ReadAsync(int generation)
+    private async Task ReadAsync(int generation, string? app)
     {
         try
         {
@@ -187,8 +188,14 @@ internal sealed partial class ClipboardService
             {
                 history.SetPixelSize(item.Id, size.Width, size.Height);
             }
+            item.App = app;
             Log.Write($"clipboard recorded {read.Content.Kind}");
             Publish();
+            if (app is not null && AppIcons.Cached(app) is null && await AppIcons.LoadAsync(app) is not null)
+            {
+                // The cards drew the kind's symbol meanwhile; now they can show the app.
+                Publish();
+            }
             if (read.Content.Kind == ClipKind.Image)
             {
                 await MakeThumbnailAsync(item, read.Content.ImageData, read.Size);
