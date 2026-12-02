@@ -1,0 +1,23 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('cumba-test')/onenote/pages(id,title,lastModifiedDateTime,links)",
+  "value": [
+    {
+      "id": "1-a1",
+      "title": "Shopping",
+      "lastModifiedDateTime": "2026-12-01T18:20:00Z",
+      "links": {
+        "oneNoteClientUrl": { "href": "onenote:https://d.docs.live.net/abc/Documents/Notebook/Quick%20Notes.one#Shopping&section-id={1}&page-id={2}&end" },
+        "oneNoteWebUrl": { "href": "https://onedrive.live.com/redir.aspx?cid=abc&page=edit&resid=1" }
+      }
+    },
+    {
+      "id": "1-a2",
+      "title": "Trip ideas",
+      "lastModifiedDateTime": "2026-12-02T08:05:00Z",
+      "links": {
+        "oneNoteClientUrl": { "href": "javascript:alert(1)" },
+        "oneNoteWebUrl": { "href": "http://onedrive.live.com/insecure" }
+      }
+    }
+  ]
+}

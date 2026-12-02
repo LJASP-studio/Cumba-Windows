@@ -1,0 +1,60 @@
+{
+  "responses": [
+    {
+      "id": "0",
+      "status": 200,
+      "headers": { "Content-Type": "application/json; charset=utf-8" },
+      "body": {
+        "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Collection(event)",
+        "value": [
+          {
+            "id": "AAMkAGI2TGuLAAA=occ1",
+            "subject": "Design review",
+            "isAllDay": false,
+            "isCancelled": false,
+            "bodyPreview": "Agenda: the new notch.",
+            "start": { "dateTime": "2026-12-02T10:00:00.0000000", "timeZone": "Turkey Standard Time" },
+            "end": { "dateTime": "2026-12-02T11:00:00.0000000", "timeZone": "Turkey Standard Time" },
+            "location": { "displayName": "Microsoft Teams Meeting" },
+            "onlineMeeting": { "joinUrl": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc%40thread.v2/0" },
+            "onlineMeetingUrl": null
+          },
+          {
+            "id": "AAMkAGI2TGuLAAA=occ2",
+            "subject": "Dentist",
+            "isAllDay": false,
+            "isCancelled": true,
+            "start": { "dateTime": "2026-12-02T15:00:00.0000000", "timeZone": "Turkey Standard Time" },
+            "end": { "dateTime": "2026-12-02T15:30:00.0000000", "timeZone": "Turkey Standard Time" }
+          },
+          {
+            "id": "AAMkAGI2TGuLAAA=occ3",
+            "subject": "Holiday",
+            "isAllDay": true,
+            "isCancelled": false,
+            "start": { "dateTime": "2026-12-03T00:00:00.0000000", "timeZone": "UTC" },
+            "end": { "dateTime": "2026-12-04T00:00:00.0000000", "timeZone": "UTC" },
+            "location": { "displayName": "" },
+            "bodyPreview": "Call https://zoom.us/j/123456 if needed"
+          }
+        ],
+        "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/calendars/AAMkAGI2TGuLAAA%3D/calendarView?startDateTime=2026-12-01T21%3A00%3A00Z&endDateTime=2026-12-03T21%3A00%3A00Z&%24skip=100"
+      }
+    },
+    {
+      "id": "1",
+      "status": 429,
+      "headers": { "Retry-After": "10", "Content-Type": "application/json" },
+      "body": { "error": { "code": "ApplicationThrottled", "message": "Too many requests." } }
+    },
+    {
+      "id": "2",
+      "status": 200,
+      "headers": {},
+      "body": {
+        "value": [],
+        "@odata.nextLink": "https://evil.example.com/next"
+      }
+    }
+  ]
+}

@@ -24,7 +24,7 @@ public sealed class IcsEvent
     public bool IsRecurring => Rule is not null || RDates.Count > 0;
 }
 
-/// <summary>One event as the widget shows it, at its real start and end.</summary>
+/// <summary>One event as the widget shows it, at its real start and end, in its calendar's color.</summary>
 public sealed record CalendarOccurrence(
     string Id,
     string Title,
@@ -33,7 +33,8 @@ public sealed record CalendarOccurrence(
     bool IsAllDay,
     string? Location,
     string? Notes,
-    Uri? MeetingUrl);
+    Uri? MeetingUrl,
+    HexColor? Color = null);
 
 /// <summary>
 /// A calendar read from an ICS feed (Outlook.com's published calendar, Google's secret

@@ -1,0 +1,12 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('cumba-test')/todo/lists('AAMkADIyAAAAABrJAAA%3D')/tasks",
+  "value": [
+    { "id": "t1", "title": "Call the bank", "status": "notStarted", "importance": "normal", "createdDateTime": "2026-11-20T08:00:00.0000000Z" },
+    { "id": "t2", "title": "Pay rent", "status": "notStarted", "importance": "high", "createdDateTime": "2026-11-25T08:00:00.0000000Z",
+      "dueDateTime": { "dateTime": "2026-12-01T00:00:00.0000000", "timeZone": "UTC" } },
+    { "id": "t3", "title": "Done already", "status": "completed", "createdDateTime": "2026-11-01T08:00:00.0000000Z" },
+    { "id": "t4", "title": "Book flights", "status": "inProgress", "createdDateTime": "2026-11-10T08:00:00.0000000Z",
+      "dueDateTime": { "dateTime": "2026-12-05T00:00:00.0000000", "timeZone": "UTC" } },
+    { "id": "t5", "title": "Water plants", "status": "notStarted", "createdDateTime": "2026-11-15T08:00:00.0000000Z" }
+  ]
+}
