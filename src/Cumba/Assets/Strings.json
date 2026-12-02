@@ -906,6 +906,13 @@
       "es-419": "Cumba (en pausa)",
       "fr": "Cumba (en pause)"
     },
+    "Cumba handles the volume keys so only the notch shows the change.": {
+      "en": "Cumba handles the volume keys so only the notch shows the change.",
+      "tr": "Ses tuşlarını Cumba yönetir; böylece değişiklik yalnızca notch'ta görünür.",
+      "es": "Cumba gestiona las teclas de volumen para que solo la muesca muestre el cambio.",
+      "es-419": "Cumba controla las teclas de volumen para que solo la muesca muestre el cambio.",
+      "fr": "Cumba gère les touches de volume pour que seule l’encoche affiche le changement."
+    },
     "Current location": {
       "en": "Current location",
       "tr": "Şu anki konum",
@@ -1962,6 +1969,13 @@
       "es": "Quitar…",
       "es-419": "Quitar…",
       "fr": "Supprimer…"
+    },
+    "Replace the system volume indicator": {
+      "en": "Replace the system volume indicator",
+      "tr": "Sistemin ses göstergesinin yerine geç",
+      "es": "Sustituir el indicador de volumen del sistema",
+      "es-419": "Sustituir el indicador de volumen del sistema",
+      "fr": "Remplacer l’indicateur de volume du système"
     },
     "Reset": {
       "en": "Reset",

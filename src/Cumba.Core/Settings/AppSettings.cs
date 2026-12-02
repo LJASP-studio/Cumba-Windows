@@ -54,6 +54,12 @@ public sealed record AppSettings
     /// <summary>Shows the level beside the notch when the volume changes.</summary>
     public bool ShowsVolumeChanges { get; init; } = true;
 
+    /// <summary>
+    /// Cumba takes the volume keys and sets the volume itself, so only the notch shows the
+    /// change (the Mac's key; off by default, and only while volume changes show).
+    /// </summary>
+    public bool ReplacesVolumeIndicator { get; init; }
+
     /// <summary>Shows the level beside the notch when the built-in display's brightness changes.</summary>
     public bool ShowsBrightnessChanges { get; init; } = true;
 
@@ -106,7 +112,7 @@ public sealed record AppSettings
     private static readonly HashSet<string> KnownKeys =
     [
         "closeDelay", "hasSeenWelcome", "hidesInFullScreen", "isPaused", "lastTab", "media.disabledSources",
-        "openDelay", "openingTab", "opensOnHover", "panelSize", "selectedThemeID", "settingsPage",
+        "openDelay", "openingTab", "opensOnHover", "panelSize", "replacesVolumeIndicator", "selectedThemeID", "settingsPage",
         "showsBrightnessChanges", "showsLowBattery", "showsPrivacyIndicators", "showsVolumeChanges", "tabBarStyle",
     ];
 
@@ -180,6 +186,7 @@ public sealed record AppSettings
             SettingsPage = String(root, "settingsPage"),
             HasSeenWelcome = Bool(root, "hasSeenWelcome") ?? d.HasSeenWelcome,
             ShowsVolumeChanges = Bool(root, "showsVolumeChanges") ?? d.ShowsVolumeChanges,
+            ReplacesVolumeIndicator = Bool(root, "replacesVolumeIndicator") ?? d.ReplacesVolumeIndicator,
             ShowsBrightnessChanges = Bool(root, "showsBrightnessChanges") ?? d.ShowsBrightnessChanges,
             ShowsLowBattery = Bool(root, "showsLowBattery") ?? d.ShowsLowBattery,
             ShowsPrivacyIndicators = Bool(root, "showsPrivacyIndicators") ?? d.ShowsPrivacyIndicators,
@@ -219,6 +226,7 @@ public sealed record AppSettings
                 ["textScale"] = PanelSize.TextScale,
                 ["width"] = PanelSize.Width,
             },
+            ["replacesVolumeIndicator"] = ReplacesVolumeIndicator,
             ["selectedThemeID"] = SelectedThemeId,
             ["settingsPage"] = SettingsPage,
             ["showsBrightnessChanges"] = ShowsBrightnessChanges,

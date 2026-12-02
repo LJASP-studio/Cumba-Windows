@@ -26,6 +26,45 @@ public readonly record struct PrivacyState(bool Microphone, bool Camera)
     public bool Any => Microphone || Camera;
 }
 
+/// <summary>
+/// The Mac's brightness filter: a change smaller than 1/40 from the last reading doesn't
+/// show, so automatic brightness doesn't keep bringing the indicator up.
+/// </summary>
+public sealed class BrightnessFilter
+{
+    public const double MinimumStep = 1 / 40.0;
+
+    private double? last;
+
+    /// <summary>Whether this reading shows; every reading becomes the last one, shown or not.</summary>
+    public bool Shows(double level)
+    {
+        var shows = last is not { } previous || Math.Abs(level - previous) >= MinimumStep;
+        last = level;
+        return shows;
+    }
+
+    /// <summary>Forgets the last reading, as when the indicator is switched off.</summary>
+    public void Reset() => last = null;
+}
+
+/// <summary>A volume key Cumba takes when it replaces the system's volume indicator.</summary>
+public enum VolumeKey
+{
+    Up,
+    Down,
+    Mute,
+}
+
+/// <summary>The volume keys' step: Windows' own 2 % a press.</summary>
+public static class VolumeSteps
+{
+    public const double Step = 0.02;
+
+    public static double Next(double level, bool up) =>
+        Math.Clamp(Math.Round(level + (up ? Step : -Step), 2), 0, 1);
+}
+
 /// <summary>The Mac's indicator rules, kept here so they can be tested.</summary>
 public static class IndicatorMath
 {

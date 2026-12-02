@@ -56,6 +56,9 @@ internal sealed class TrayIcon : IDisposable
     /// <summary>A click or Shift+F10 on the icon asks for the menu, at this screen point.</summary>
     public event Action<int, int>? MenuRequested;
 
+    /// <summary>A hot key registered on <see cref="Handle"/> was pressed: its id.</summary>
+    public event Action<int>? HotKey;
+
     /// <summary>Settings, the displays, the scale, power or the session changed.</summary>
     public event Action<uint>? SystemChanged;
 
@@ -147,6 +150,11 @@ internal sealed class TrayIcon : IDisposable
             added = false;
             Show(isLight, isPaused, tooltip);
             SystemChanged?.Invoke(message);
+            return IntPtr.Zero;
+        }
+        if (message == Native.WM_HOTKEY)
+        {
+            HotKey?.Invoke((int)wParam.ToInt64());
             return IntPtr.Zero;
         }
         switch (message)

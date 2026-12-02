@@ -1,4 +1,3 @@
-using System.Globalization;
 using Cumba.Core.Indicators;
 using Cumba.Core.Live;
 using Cumba.Live;
@@ -22,10 +21,12 @@ internal sealed class SystemIndicators
     private readonly BrightnessMonitor brightness = new();
     private readonly BatteryMonitor battery = new();
     private readonly PrivacyMonitor privacy = new();
-    private readonly LevelPeek volumePeek = new();
-    private readonly LevelPeek brightnessPeek = new();
+    private readonly LevelPeek volumePeek;
+    private readonly LevelPeek brightnessPeek;
+    private readonly BrightnessFilter brightnessFilter = new();
     private readonly LowBatteryPeek batteryPeek;
     private readonly PrivacyPeek privacyPeek;
+    private readonly VolumeKeys volumeKeys;
     /// <summary>The Mac's 1.5 seconds; longer with --hold-levels, for screenshots.</summary>
     private static readonly TimeSpan LevelDuration = LaunchOptions.Current.HoldsLevels ? TimeSpan.FromSeconds(8) : IndicatorMath.LevelDuration;
 
@@ -35,21 +36,16 @@ internal sealed class SystemIndicators
     private bool batteryOn;
     private bool privacyOn;
 
-    public SystemIndicators(DispatcherQueue queue, AppModel model, LiveActivities live)
+    public SystemIndicators(DispatcherQueue queue, AppModel model, LiveActivities live, TrayIcon tray)
     {
+        volumeKeys = new VolumeKeys(tray, volume);
         this.queue = queue;
         this.model = model;
         this.live = live;
         var strings = model.Strings;
-        CultureInfo culture;
-        try
-        {
-            culture = CultureInfo.GetCultureInfo(strings.Language);
-        }
-        catch (CultureNotFoundException)
-        {
-            culture = CultureInfo.InvariantCulture;
-        }
+        var culture = strings.Culture;
+        volumePeek = new LevelPeek(culture);
+        brightnessPeek = new LevelPeek(culture);
         batteryPeek = new LowBatteryPeek(culture, strings["Low battery"]);
         privacyPeek = new PrivacyPeek(strings["Camera in use"], strings["Microphone in use"]);
         volume.Changed += (level, muted) => queue.Post("volume", () => VolumeChanged(level, muted));
@@ -79,9 +75,19 @@ internal sealed class SystemIndicators
                 live.Dismiss(IndicatorMath.VolumeId);
             }
         }
+        // As the Mac: the keys are taken only while volume changes show.
+        if (settings.ShowsVolumeChanges && settings.ReplacesVolumeIndicator)
+        {
+            volumeKeys.Start();
+        }
+        else
+        {
+            volumeKeys.Stop();
+        }
         if (settings.ShowsBrightnessChanges != brightnessOn)
         {
             brightnessOn = settings.ShowsBrightnessChanges;
+            brightnessFilter.Reset();
             Background(brightnessOn ? brightness.Start : brightness.Stop, "brightness");
             if (!brightnessOn)
             {
@@ -147,7 +153,7 @@ internal sealed class SystemIndicators
 
     private void BrightnessChanged(double level)
     {
-        if (!brightnessOn)
+        if (!brightnessOn || !brightnessFilter.Shows(level))
         {
             return;
         }

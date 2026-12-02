@@ -124,7 +124,7 @@ internal sealed partial class NotchWindow
             }
             if (sample is null)
             {
-                sample = new LevelPeek();
+                sample = new LevelPeek(model.Strings.Culture);
                 sample.Set(Core.Indicators.LevelGlyph.SpeakerWave2, 0.6, model.Strings["Volume"]);
             }
             return sample;

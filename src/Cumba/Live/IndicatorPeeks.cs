@@ -32,46 +32,6 @@ internal static class IndicatorGlyphs
     public const string Microphone = "";
 }
 
-/// <summary>A volume or brightness change: its symbol on one side, a level bar on the other.</summary>
-internal sealed class LevelPeek : PeekContent
-{
-    private readonly FontIcon icon = new() { FontFamily = new FontFamily(SymbolMap.FontFamily) };
-    private readonly Grid bar = new() { Height = 7, Margin = new Thickness(8, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
-    private readonly Border track = new() { Background = PanelLook.White(0.18), CornerRadius = new CornerRadius(3.5) };
-    private readonly Border fill = new() { CornerRadius = new CornerRadius(3.5), HorizontalAlignment = HorizontalAlignment.Left };
-    private double level;
-
-    public LevelPeek()
-    {
-        bar.Children.Add(track);
-        bar.Children.Add(fill);
-        bar.SizeChanged += (_, _) => UpdateFill();
-        Trailing = new Grid { Children = { bar } };
-    }
-
-    public override FrameworkElement Leading => icon;
-    public override FrameworkElement Trailing { get; }
-
-    /// <param name="label">"Volume" or "Brightness", for Narrator.</param>
-    public void Set(LevelGlyph glyph, double newLevel, string label)
-    {
-        icon.Glyph = IndicatorGlyphs.For(glyph);
-        level = Math.Clamp(newLevel, 0, 1);
-        AutomationProperties.SetName(icon, label);
-        AutomationProperties.SetName(bar, $"{label} {Math.Round(level * 100)}%");
-        UpdateFill();
-    }
-
-    public override void Apply(PeekStyle style)
-    {
-        icon.FontSize = Math.Max(14, style.Height * 0.46);
-        icon.Foreground = style.Indicator;
-        fill.Background = style.Indicator;
-    }
-
-    private void UpdateFill() => fill.Width = IndicatorMath.FillWidth(level, bar.ActualWidth);
-}
-
 /// <summary>A low battery: a red ring on one side and the percentage on the other, until it's plugged in.</summary>
 internal sealed class LowBatteryPeek : PeekContent
 {
@@ -83,6 +43,8 @@ internal sealed class LowBatteryPeek : PeekContent
     private readonly CompositionEllipseGeometry arcGeometry;
     private readonly CompositionSpriteShape arc;
     private int percent;
+    private bool shown;
+    private bool reducesMotion;
 
     public LowBatteryPeek(CultureInfo culture, string label)
     {
@@ -104,6 +66,7 @@ internal sealed class LowBatteryPeek : PeekContent
         shapes.Shapes.Add(arc);
         ElementCompositionPreview.SetElementChildVisual(ring, shapes);
         percentText.Foreground = new SolidColorBrush(red);
+        ElementCompositionPreview.SetIsTranslationEnabled(percentText, true);
         AutomationProperties.SetName(percentText, label);
         Leading = new Grid { Children = { ring } };
     }
@@ -113,7 +76,12 @@ internal sealed class LowBatteryPeek : PeekContent
 
     public void Set(int newPercent)
     {
+        var previous = percent;
         percent = Math.Clamp(newPercent, 0, 100);
+        if (shown && !reducesMotion && previous != percent)
+        {
+            Roll(down: percent < previous);
+        }
         // The ellipse's path runs counterclockwise on screen; trimming its end keeps the arc
         // running clockwise from the top, as on the Mac.
         arcGeometry.TrimStart = 1 - percent / 100f;
@@ -136,7 +104,28 @@ internal sealed class LowBatteryPeek : PeekContent
         arc.CenterPoint = center;
         percentText.FontSize = Math.Max(12, style.Height * 0.4);
         percentText.FontFamily = style.RoundedFont ?? FontFamily.XamlAutoFontFamily;
+        reducesMotion = style.ReducesMotion;
         Set(percent);
+    }
+
+    public override void SetShown(bool isShown) => shown = isShown;
+
+    /// <summary>The new number rolls in, as the Mac's numeric text: from above as it falls, from below as it rises.</summary>
+    private void Roll(bool down)
+    {
+        var visual = ElementCompositionPreview.GetElementVisual(percentText);
+        var compositor = visual.Compositor;
+        var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0), new Vector2(0, 1));
+        var slide = compositor.CreateVector3KeyFrameAnimation();
+        slide.InsertKeyFrame(0, new Vector3(0, down ? -6 : 6, 0));
+        slide.InsertKeyFrame(1, Vector3.Zero, ease);
+        slide.Duration = TimeSpan.FromSeconds(0.3);
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0, 0);
+        fade.InsertKeyFrame(1, 1, ease);
+        fade.Duration = TimeSpan.FromSeconds(0.3);
+        visual.StartAnimation("Translation", slide);
+        visual.StartAnimation("Opacity", fade);
     }
 }
 
@@ -146,8 +135,9 @@ internal sealed class PrivacyPeek : PeekContent
     private readonly StackPanel dots = new() { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel icons = new() { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
     private readonly (string Camera, string Microphone) labels;
+    /// <summary>The Mac's caption size: the symbols stay small however tall the notch is.</summary>
+    private const double IconSize = 10;
     private PrivacyState state;
-    private double iconSize = 11;
 
     /// <param name="cameraLabel">"Camera in use", for Narrator.</param>
     /// <param name="microphoneLabel">"Microphone in use", for Narrator.</param>
@@ -180,14 +170,12 @@ internal sealed class PrivacyPeek : PeekContent
     {
         var brush = new SolidColorBrush(color.ToColor());
         dots.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = brush });
-        var icon = new FontIcon { FontFamily = new FontFamily(SymbolMap.FontFamily), Glyph = glyph, Foreground = brush, FontSize = iconSize };
+        var icon = new FontIcon { FontFamily = new FontFamily(SymbolMap.FontFamily), Glyph = glyph, Foreground = brush, FontSize = IconSize };
         AutomationProperties.SetName(icon, label);
         icons.Children.Add(icon);
     }
 
     public override void Apply(PeekStyle style)
     {
-        iconSize = Math.Max(11, style.Height * 0.36);
-        Set(state);
     }
 }

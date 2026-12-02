@@ -45,6 +45,7 @@ internal static partial class Native
     public const int WA_INACTIVE = 0;
     public const int HTCLIENT = 1;
     public const uint WM_POWERBROADCAST = 0x0218;
+    public const uint WM_HOTKEY = 0x0312;
     public const uint WM_WTSSESSION_CHANGE = 0x02B1;
     public const uint WM_THEMECHANGED = 0x031A;
     public const uint WM_DPICHANGED = 0x02E0;
@@ -384,6 +385,14 @@ internal static partial class Native
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool DestroyIcon(IntPtr icon);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool UnregisterHotKey(IntPtr hwnd, int id);
 
     [DllImport("user32.dll")]
     public static extern IntPtr CreatePopupMenu();

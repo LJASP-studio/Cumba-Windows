@@ -137,6 +137,32 @@ public static class MediaAndLiveTests
     }
 
     [Test]
+    public static void VolumeKeysStepAsWindowsDoes()
+    {
+        Expect.Near(0.52, VolumeSteps.Next(0.5, up: true), 1e-9);
+        Expect.Near(0.48, VolumeSteps.Next(0.5, up: false), 1e-9);
+        Expect.Near(0.53, VolumeSteps.Next(0.51, up: true), 1e-9);
+        Expect.Near(1, VolumeSteps.Next(0.99, up: true), 1e-9);
+        Expect.Near(0, VolumeSteps.Next(0.01, up: false), 1e-9);
+        // Float noise from Windows doesn't creep in.
+        Expect.Near(0.3, VolumeSteps.Next(0.28000003, up: true), 1e-9);
+    }
+
+    [Test]
+    public static void SmallBrightnessStepsDontShow()
+    {
+        var filter = new BrightnessFilter();
+        Expect.True(filter.Shows(0.5));
+        Expect.False(filter.Shows(0.52));
+        // Each reading counts, shown or not: two small steps in a row stay hidden.
+        Expect.False(filter.Shows(0.54));
+        Expect.True(filter.Shows(0.6));
+        Expect.True(filter.Shows(0.575));
+        filter.Reset();
+        Expect.True(filter.Shows(0.575));
+    }
+
+    [Test]
     public static void NewDefaultKindsArePlacedOnceAndRemovedOnesStayRemoved()
     {
         var layout = TabLayout.Default("Home").AdoptNewKinds(WidgetCatalog.All, "More");

@@ -219,6 +219,12 @@ $result = switch ($Command) {
     $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26; backspace = 0x08 }[$Target]
     [Win]::Key([byte] $vk); "key $Target"
   }
+  'media' {
+    # A volume key, as an extended key like a keyboard's: volumeup, volumedown or mute.
+    $vk = @{ volumeup = 0xAF; volumedown = 0xAE; mute = 0xAD }[$Target]
+    [Win]::keybd_event([byte] $vk, 0, 1, [UIntPtr]::Zero); Start-Sleep -Milliseconds 30
+    [Win]::keybd_event([byte] $vk, 0, 3, [UIntPtr]::Zero); "media $Target"
+  }
   'jumps' {
     # The pointer lands on the closed notch in one move and leaves in one move.
     for ($i = 0; $i -lt [int] $Target; $i++) {

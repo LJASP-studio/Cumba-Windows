@@ -451,3 +451,5 @@ Open Settings
 Get Started
 Free and open source. No telemetry.
 Hello
+Replace the system volume indicator
+Cumba handles the volume keys so only the notch shows the change.

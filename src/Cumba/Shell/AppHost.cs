@@ -59,7 +59,7 @@ internal sealed class AppHost
 
         live = new LiveActivities(queue);
         media = new MediaService(queue, model, live);
-        indicators = new SystemIndicators(queue, model, live);
+        indicators = new SystemIndicators(queue, model, live, tray);
         services.Add(live);
         services.Add(media);
         var timing = new Widgets.TimerOptions(

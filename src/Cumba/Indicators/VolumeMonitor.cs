@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Cumba.Core.Indicators;
 using Cumba.Interop;
 using Cumba.Shell;
 
@@ -6,8 +7,9 @@ namespace Cumba.Indicators;
 
 /// <summary>
 /// The default speaker's volume and mute, from Windows' own change notification; follows the
-/// default speaker when it changes. Lives on a thread-pool (MTA) thread, and
-/// <see cref="Changed"/> comes on Windows' audio thread.
+/// default speaker when it changes and, as the Mac, reports the new speaker's level then.
+/// Lives on a thread-pool (MTA) thread, and <see cref="Changed"/> comes on Windows' audio
+/// thread or a thread-pool thread.
 /// </summary>
 internal sealed class VolumeMonitor : IMMNotificationClient, IAudioEndpointVolumeCallback
 {
@@ -70,6 +72,36 @@ internal sealed class VolumeMonitor : IMMNotificationClient, IAudioEndpointVolum
         endpoint = null;
     }
 
+    /// <summary>
+    /// A volume key Cumba took: up or down by Windows' own 2 % step (up also unmutes, as
+    /// Windows does), or mute on and off. Windows then reports the change as any other.
+    /// </summary>
+    public void Press(VolumeKey key)
+    {
+        lock (gate)
+        {
+            if (endpoint is null)
+            {
+                return;
+            }
+            var context = Guid.Empty;
+            if (endpoint.GetMute(out var muted) != 0 || endpoint.GetMasterVolumeLevelScalar(out var level) != 0)
+            {
+                return;
+            }
+            if (key == VolumeKey.Mute)
+            {
+                endpoint.SetMute(!muted, ref context);
+                return;
+            }
+            if (key == VolumeKey.Up && muted)
+            {
+                endpoint.SetMute(false, ref context);
+            }
+            endpoint.SetMasterVolumeLevelScalar((float)VolumeSteps.Next(level, up: key == VolumeKey.Up), ref context);
+        }
+    }
+
     int IAudioEndpointVolumeCallback.OnNotify(IntPtr data)
     {
         if (data != IntPtr.Zero)
@@ -90,6 +122,12 @@ internal sealed class VolumeMonitor : IMMNotificationClient, IAudioEndpointVolum
                 lock (gate)
                 {
                     Attach();
+                    if (endpoint is not null
+                        && endpoint.GetMasterVolumeLevelScalar(out var level) == 0
+                        && endpoint.GetMute(out var muted) == 0)
+                    {
+                        Changed?.Invoke(level, muted);
+                    }
                 }
             });
         }
