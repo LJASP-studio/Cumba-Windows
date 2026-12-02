@@ -242,7 +242,7 @@ internal sealed partial class OptionRow : Pressable
     {
         this.multiSelect = multiSelect;
         this.look = look;
-        mark = AgentUi.Icon(AgentGlyphs.RadioOff, look.Size(PanelLook.Caption), look.Secondary);
+        mark = (FontIcon)AgentUi.Icon(AgentGlyphs.RadioOff, look.Size(PanelLook.Caption), look.Secondary);
         var texts = new StackPanel { Spacing = 1 };
         var label = AgentUi.Text(look, PanelLook.Caption, weight: FontWeights.Medium, lines: 2);
         label.Text = option.ShownLabel;

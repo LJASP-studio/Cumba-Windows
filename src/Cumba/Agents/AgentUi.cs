@@ -22,8 +22,11 @@ internal static class AgentGlyphs
     public const string Sessions = "";
     public const string Back = "";
     public const string Working = "";
-    /// <summary>hand.raised: Windows asks for permission with a shield.</summary>
-    public const string Permission = "";
+    /// <summary>
+    /// hand.raised: Segoe Fluent Icons has no raised hand, so it's the one of Segoe UI Emoji,
+    /// drawn in a single color like the other glyphs (see <see cref="AgentUi.FontFor"/>).
+    /// </summary>
+    public const string Permission = "\u270B";
     public const string Waiting = "";
     public const string Done = "";
     public const string Failed = "";
@@ -48,6 +51,10 @@ internal static class AgentUi
     public static readonly HexColor Yellow = new(0xFF, 0xD6, 0x0A);
 
     public static readonly FontFamily Icons = new(SymbolMap.FontFamily);
+    private static readonly FontFamily Emoji = new("Segoe UI Emoji");
+
+    /// <summary>The font a glyph of <see cref="AgentGlyphs"/> is drawn in (with color fonts off for the hand).</summary>
+    public static FontFamily FontFor(string glyph) => glyph == AgentGlyphs.Permission ? Emoji : Icons;
     public static readonly FontFamily Mono = new("Cascadia Mono, Consolas");
 
     public static SolidColorBrush Brush(HexColor color, double opacity = 1) => new(color.ToColor(opacity));
@@ -69,11 +76,24 @@ internal static class AgentUi
         };
     }
 
-    public static FontIcon Icon(string glyph, double size, Brush brush) =>
-        new() { FontFamily = Icons, Glyph = glyph, FontSize = size, Foreground = brush };
+    /// <summary>A glyph of <see cref="AgentGlyphs"/>; the raised hand is text, so it can be drawn in one color.</summary>
+    public static FrameworkElement Icon(string glyph, double size, Brush brush) => glyph == AgentGlyphs.Permission
+        ? new TextBlock
+        {
+            Text = glyph,
+            FontFamily = Emoji,
+            IsColorFontEnabled = false,
+            FontSize = size,
+            Foreground = brush,
+            LineHeight = size,
+            LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+            TextLineBounds = TextLineBounds.Tight,
+            VerticalAlignment = VerticalAlignment.Center,
+        }
+        : new FontIcon { FontFamily = Icons, Glyph = glyph, FontSize = size, Foreground = brush };
 
     /// <summary>An icon beside a text, aligned on the text's first line.</summary>
-    public static Grid Labeled(FontIcon icon, FrameworkElement text, double spacing = 5)
+    public static Grid Labeled(FrameworkElement icon, FrameworkElement text, double spacing = 5)
     {
         var row = new Grid { ColumnSpacing = spacing };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -98,10 +118,7 @@ internal static class AgentUi
         return request.Project.Length == 0 ? text : text + " · " + request.Project;
     }
 
-    /// <summary>Dark or white ink for a label on a filled button of this color, whichever reads better.</summary>
-    public static SolidColorBrush InkOn(HexColor fill)
-    {
-        var luminance = (0.2126 * fill.Red + 0.7152 * fill.Green + 0.0722 * fill.Blue) / 255;
-        return luminance > 0.5 ? Brush(new HexColor(0, 0, 0), 0.85) : Brush(new HexColor(255, 255, 255));
-    }
+    /// <summary>The label of a filled button of this color: white, or black where white falls below 3:1.</summary>
+    public static SolidColorBrush InkOn(HexColor fill) =>
+        Brush(fill.NeedsDarkInk ? new HexColor(0, 0, 0) : new HexColor(255, 255, 255));
 }

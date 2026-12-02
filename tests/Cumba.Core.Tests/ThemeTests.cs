@@ -158,4 +158,13 @@ public static class ThemeTests
             Expect.True(ThemeLook.AccentNeedsDarkInk(themes.Single(t => t.Id == id).Accent), id);
         }
     }
+
+    [Test]
+    public static void LightFillsTakeABlackLabelAndBlueKeepsWhite()
+    {
+        // Citrus's accent and Neon Palms' turquoise are too light for white; the system blue isn't.
+        Expect.True(new HexColor(0xD4, 0xE1, 0x57).NeedsDarkInk);
+        Expect.True(new HexColor(0x2F, 0xE0, 0xC8).NeedsDarkInk);
+        Expect.False(new HexColor(0x0A, 0x84, 0xFF).NeedsDarkInk);
+    }
 }

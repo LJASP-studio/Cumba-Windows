@@ -87,8 +87,8 @@ internal sealed class AgentGlyph : Grid
 
 /// <summary>
 /// A turning ring beside the closed notch while an agent works: a ring in the agent's color, three
-/// quarters drawn, on a faint full one. It turns on the compositor in steps, a few frames a
-/// second, only while shown; still when Windows' animation effects are off.
+/// quarters drawn, on a faint full one. It turns smoothly on the compositor, as on the Mac,
+/// only while shown; still when Windows' animation effects are off.
 /// </summary>
 internal sealed class AgentSpinner : Grid
 {
@@ -158,8 +158,8 @@ internal sealed class AgentSpinner : Grid
         var compositor = shapes.Compositor;
         var turn = compositor.CreateScalarKeyFrameAnimation();
         turn.InsertKeyFrame(0, -90);
-        // Twelve steps a turn, as fast as the Mac's ring (1.1 s), without drawing every refresh.
-        turn.InsertKeyFrame(1, 270, compositor.CreateStepEasingFunction(12));
+        // As fast as the Mac's ring: a turn in 1.1 s.
+        turn.InsertKeyFrame(1, 270, compositor.CreateLinearEasingFunction());
         turn.Duration = TimeSpan.FromSeconds(1.1);
         turn.IterationBehavior = AnimationIterationBehavior.Forever;
         arc.StartAnimation("RotationAngleInDegrees", turn);
@@ -196,9 +196,13 @@ internal sealed class NoticeBadge : Grid
             _ => ("!", false),
         };
         mark.Text = glyph;
-        mark.FontFamily = isSymbol ? AgentUi.Icons : FontFamily.XamlAutoFontFamily;
+        mark.FontFamily = isSymbol ? AgentUi.FontFor(glyph) : FontFamily.XamlAutoFontFamily;
+        mark.IsColorFontEnabled = false;
         mark.FontWeight = isSymbol ? FontWeights.Normal : FontWeights.Black;
-        mark.FontSize = Math.Max(7, size * (isSymbol ? 0.55 : 0.68));
+        // The hand's thin outline needs more room than the solid Fluent glyphs to read.
+        var hand = glyph == AgentGlyphs.Permission;
+        mark.FontSize = Math.Max(7, size * (hand ? 0.74 : isSymbol ? 0.55 : 0.68));
+        mark.TextLineBounds = hand ? TextLineBounds.Tight : TextLineBounds.Full;
         // Fluent glyphs sit on the em box; a text mark on its baseline needs a nudge up.
         mark.Margin = isSymbol ? new Thickness(0) : new Thickness(0, -size * 0.06, 0, 0);
         AutomationProperties.SetName(this, label);

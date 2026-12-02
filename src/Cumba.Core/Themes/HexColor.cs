@@ -67,6 +67,12 @@ public readonly record struct HexColor(byte Red, byte Green, byte Blue, byte Alp
         return (lighter + 0.05) / (darker + 0.05);
     }
 
+    /// <summary>
+    /// A filled button of this color takes a black label instead of white when white falls
+    /// below WCAG's 3:1 for controls and large text, as on the Mac (the blue accents keep white).
+    /// </summary>
+    public bool NeedsDarkInk => Contrast(new HexColor(0xFF, 0xFF, 0xFF)) < 3;
+
     /// <summary>This color moved towards another by a fraction, like SwiftUI's <c>mix(with:by:)</c>.</summary>
     public HexColor Mix(HexColor other, double fraction)
     {

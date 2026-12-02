@@ -94,10 +94,8 @@ internal sealed class AgentPanelView : Grid
         var progress = state.Page == AgentPage.Progress;
         var title = AgentUi.Text(look, PanelLook.Caption, look.Secondary);
         title.Text = strings[progress ? "Progress" : "Usage"];
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
-        row.Children.Add(AgentUi.Icon(progress ? AgentGlyphs.Progress : AgentGlyphs.Usage, look.Size(PanelLook.Caption), look.Secondary));
-        row.Children.Add(title);
-        return row;
+        var icon = AgentUi.Icon(progress ? AgentGlyphs.Progress : AgentGlyphs.Usage, look.Size(PanelLook.Caption), look.Secondary);
+        return new LabelOrIcon(icon, title, spacing: 5);
     }
 
     /// <summary>"5 sessions": a title over the list, and the way back to it from one session.</summary>
