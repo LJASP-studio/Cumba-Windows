@@ -89,7 +89,7 @@ internal sealed class ShortcutsWidget : PanelWidget
             Margin = new Thickness(8, 4, 8, 4),
         };
         var button = new PanelButton(label) { Label = strings["Choose Shortcuts"], IsSelected = true, HorizontalAlignment = HorizontalAlignment.Left };
-        button.Click += () => context.OpenSettings("widgets/shortcuts-add-file");
+        button.Click += () => context.OpenSettings("widget.shortcuts/shortcuts-add-file");
         return button;
     }
 

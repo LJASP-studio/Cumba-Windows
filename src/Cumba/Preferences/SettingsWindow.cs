@@ -1,6 +1,7 @@
 using System.Globalization;
 using Cumba.Interop;
 using Cumba.Shell;
+using Cumba.Widgets;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -12,8 +13,9 @@ namespace Cumba.Preferences;
 
 /// <summary>
 /// Cumba's Settings, a normal window that takes focus: Mica, a navigation pane with search on
-/// the left as in Windows Settings, and the pages General, Appearance, Behavior, Indicators
-/// and Widgets.
+/// the left as in Windows Settings, and the Mac's pages in its three groups: General,
+/// Appearance, Displays, Behavior, Indicators and Permissions; Widgets and a page for each
+/// widget in the panel; Agents.
 /// </summary>
 internal sealed class SettingsWindow : Window
 {
@@ -21,6 +23,8 @@ internal sealed class SettingsWindow : Window
     private readonly NavigationView navigation = new();
     private readonly AutoSuggestBox search = new();
     private readonly List<SettingsPage> pages;
+    private readonly Dictionary<SettingsPage, NavigationViewItem> items = [];
+    private readonly List<WidgetSettingsPage> widgetPages;
     private SettingsPage? current;
 
     public SettingsWindow(AppModel model, Action quit)
@@ -33,25 +37,49 @@ internal sealed class SettingsWindow : Window
         AppWindow.SetIcon(AppPaths.Asset("app.ico"));
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
 
-        pages =
+        List<SettingsPage> main =
         [
             new GeneralPage(model, quit, Info("general")),
             new AppearancePage(model, Info("appearance"), () => WinRT.Interop.WindowNative.GetWindowHandle(this)),
+            new DisplaysPage(model, Info("displays")),
             new BehaviorPage(model, Info("behavior")),
             new IndicatorsPage(model, Info("indicators")),
-            new WidgetsPage(model, Info("widgets")),
-            new AgentsPage(model, Info("agents")),
+            new PermissionsPage(model, Info("permissions")),
         ];
+        // As the Mac: every widget with settings has a page, listed while it's in the panel.
+        widgetPages = WidgetRegistry.All.Where(i => i.Settings is not null)
+            .Select(i => new WidgetSettingsPage(model, WidgetSettingsPage.Describe(i, model.Strings), i))
+            .ToList();
+        List<SettingsPage> features = [new AgentsPage(model, Info("agents"))];
+        pages = [.. main, new WidgetsPage(model, Info("widgets")), .. widgetPages, .. features];
         foreach (var page in pages)
         {
             page.Rebuild();
-            navigation.MenuItems.Add(new NavigationViewItem
+            if (page == pages[main.Count])
+            {
+                navigation.MenuItems.Add(new NavigationViewItemHeader { Content = model.Strings["Widgets"] });
+            }
+            else if (page == features[0])
+            {
+                navigation.MenuItems.Add(new NavigationViewItemHeader { Content = model.Strings["Features"] });
+            }
+            var item = new NavigationViewItem
             {
                 Content = page.Info.Title,
                 Tag = page.Info.Key,
                 Icon = new FontIcon { Glyph = page.Info.Glyph },
-            });
+            };
+            items[page] = item;
+            navigation.MenuItems.Add(item);
         }
+        ShowPlacedWidgets();
+        model.Changed += what =>
+        {
+            if (what.HasFlag(ModelChange.Tabs))
+            {
+                ShowPlacedWidgets();
+            }
+        };
 
         var titleBar = TitleBar();
         search.PlaceholderText = model.Strings["Search Settings"];
@@ -87,20 +115,47 @@ internal sealed class SettingsWindow : Window
     }
 
     /// <summary>
-    /// Opens on a page (general, appearance, behavior, indicators, widgets or agents), or where
-    /// it was left. "page/id,id" also scrolls to the first control there with one of these
-    /// automation ids and focuses it, as a widget's own settings low on the Widgets page.
+    /// Opens on a page (general, appearance, displays, behavior, indicators, permissions,
+    /// widgets, widget.&lt;kind&gt; or agents), or where it was left. "page/id,id" also scrolls to
+    /// the first control there with one of these automation ids and focuses it, as a field in
+    /// a widget's own settings.
     /// </summary>
     public void Show(string? pageKey)
     {
         var parts = (pageKey ?? model.Settings.SettingsPage ?? "general").Split('/', 2);
-        var index = Math.Max(0, pages.FindIndex(p => p.Info.Key == parts[0]));
-        navigation.SelectedItem = navigation.MenuItems[index];
+        var page = pages.FirstOrDefault(p => p.Info.Key == parts[0]) ?? pages[0];
+        Select(page);
         Activate();
         Native.SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
         if (parts.Length > 1)
         {
-            pages[index].FocusFirst(parts[1].Split(','));
+            page.FocusFirst(parts[1].Split(','));
+        }
+    }
+
+    /// <summary>Shows a page, and marks it in the pane when it's listed there.</summary>
+    private void Select(SettingsPage page)
+    {
+        var item = items[page];
+        if (item.Visibility == Visibility.Visible)
+        {
+            navigation.SelectedItem = item;
+        }
+        else
+        {
+            // A widget's page, opened from the widget while it isn't in the panel.
+            navigation.SelectedItem = null;
+            Show(page);
+        }
+    }
+
+    /// <summary>Lists the pages of the widgets that are in a tab now, as the Mac's sidebar does.</summary>
+    private void ShowPlacedWidgets()
+    {
+        var placed = model.Layout.Tabs.SelectMany(t => t.Widgets).ToHashSet();
+        foreach (var page in widgetPages)
+        {
+            items[page].Visibility = placed.Contains(page.Widget.Kind) ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 
@@ -119,6 +174,10 @@ internal sealed class SettingsWindow : Window
                 strings["Follow Claude Code and Codex in the notch and answer their requests."]),
             "behavior" => new PageInfo(key, "", Color.FromArgb(255, 0xFF, 0x95, 0x00), strings["Behavior"],
                 strings["How the panel opens and closes."]),
+            "displays" => new PageInfo(key, "", Color.FromArgb(255, 0x00, 0x7A, 0xFF), strings["Displays"],
+                strings["Choose the display the panel is on and what happens in full screen."]),
+            "permissions" => new PageInfo(key, "", Color.FromArgb(255, 0x34, 0xC7, 0x59), strings["Permissions"],
+                strings["win-permissions-summary"]),
             _ => new PageInfo(key, "", Color.FromArgb(255, 0x8E, 0x8E, 0x93), strings["General"],
                 strings["win-general-summary"]),
         };
@@ -169,7 +228,7 @@ internal sealed class SettingsWindow : Window
         var compare = model.Strings.Culture.CompareInfo;
         sender.ItemsSource = text.Length == 0
             ? null
-            : pages.SelectMany(p => p.Entries.Select(entry => entry.Title).Prepend(p.Info.Title))
+            : Listed().SelectMany(p => p.Entries.Select(entry => entry.Title).Prepend(p.Info.Title))
                 .Where(title => compare.IndexOf(title, text, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
                 .Distinct()
                 .Take(12)
@@ -183,12 +242,12 @@ internal sealed class SettingsWindow : Window
         {
             return;
         }
-        foreach (var page in pages)
+        foreach (var page in Listed())
         {
             var entry = page.Entries.FirstOrDefault(e => e.Title == title);
             if (page.Info.Title == title || entry.Target is not null)
             {
-                navigation.SelectedItem = navigation.MenuItems[pages.IndexOf(page)];
+                Select(page);
                 if (entry.Target is { } target)
                 {
                     DispatcherQueue.TryEnqueue(() => page.Reveal(target));
@@ -197,6 +256,9 @@ internal sealed class SettingsWindow : Window
             }
         }
     }
+
+    /// <summary>The pages in the pane now; search finds only these.</summary>
+    private IEnumerable<SettingsPage> Listed() => pages.Where(p => items[p].Visibility == Visibility.Visible);
 
     private void Size(double width, double height)
     {

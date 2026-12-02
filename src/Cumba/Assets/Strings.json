@@ -311,6 +311,13 @@
       "es-419": "Agregar capturas de pantalla nuevas",
       "fr": "Ajouter les nouvelles captures d’écran"
     },
+    "Add this widget to the panel to change its settings.": {
+      "en": "Add this widget to the panel to change its settings.",
+      "tr": "Ayarlarını değiştirmek için bu widget'ı panele ekleyin.",
+      "es": "Añade este widget al panel para cambiar sus ajustes.",
+      "es-419": "Agrega este widget al panel para cambiar su configuración.",
+      "fr": "Ajoutez ce widget au panneau pour modifier ses réglages."
+    },
     "Add widgets from the gallery below.": {
       "en": "Add widgets from the gallery below.",
       "tr": "Aşağıdaki galeriden widget ekleyin.",
@@ -374,12 +381,26 @@
       "es-419": "“Permitir” en la muesca equivale a “Permitir” en Claude Code: la herramienta se ejecuta de inmediato. Las solicitudes con caracteres ocultos nunca muestran el botón “Permitir”.",
       "fr": "Choisir « Autoriser » dans l’encoche revient à choisir « Autoriser » dans Claude Code : l’outil s’exécute immédiatement. Les demandes contenant des caractères invisibles n’affichent jamais le bouton « Autoriser »."
     },
+    "Allowed": {
+      "en": "Allowed",
+      "tr": "İzin verildi",
+      "es": "Permitido",
+      "es-419": "Permitido",
+      "fr": "Autorisé"
+    },
     "Allowing this from the notch is turned off in Settings.": {
       "en": "Allowing this from the notch is turned off in Settings.",
       "tr": "Bu istek için notch'tan izin verme seçeneği Ayarlar'da kapalı.",
       "es": "La opción de permitir esto desde la muesca está desactivada en Ajustes.",
       "es-419": "La opción para permitir esto desde la muesca está desactivada en Configuración.",
       "fr": "L’autorisation depuis l’encoche est désactivée dans les réglages."
+    },
+    "Allow…": {
+      "en": "Allow…",
+      "tr": "İzin Ver…",
+      "es": "Permitir…",
+      "es-419": "Permitir…",
+      "fr": "Autoriser…"
     },
     "Animation": {
       "en": "Animation",
@@ -612,6 +633,13 @@
       "es-419": "Elegir un lugar",
       "fr": "Choisir un lieu"
     },
+    "Choose the display the panel is on and what happens in full screen.": {
+      "en": "Choose the display the panel is on and what happens in full screen.",
+      "tr": "Panelin hangi ekranda olacağını ve tam ekranda ne olacağını seçin.",
+      "es": "Elige en qué pantalla aparece el panel y qué pasa en pantalla completa.",
+      "es-419": "Elige en qué pantalla aparece el panel y qué pasa en pantalla completa.",
+      "fr": "Choisissez l’écran où s’affiche le panneau et ce qui se passe en plein écran."
+    },
     "Citrus": {
       "en": "Citrus",
       "tr": "Narenciye",
@@ -752,6 +780,13 @@
       "es-419": "Compacto",
       "fr": "Compact"
     },
+    "Connections": {
+      "en": "Connections",
+      "tr": "Bağlantılar",
+      "es": "Conexiones",
+      "es-419": "Conexiones",
+      "fr": "Connexions"
+    },
     "Context use shows after the first answer.": {
       "en": "Context use shows after the first answer.",
       "tr": "Bağlam kullanımı ilk yanıttan sonra görünür.",
@@ -857,6 +892,20 @@
       "es-419": "Denegar",
       "fr": "Refuser"
     },
+    "Display": {
+      "en": "Display",
+      "tr": "Ekran",
+      "es": "Pantalla",
+      "es-419": "Pantalla",
+      "fr": "Écran"
+    },
+    "Displays": {
+      "en": "Displays",
+      "tr": "Ekranlar",
+      "es": "Pantallas",
+      "es-419": "Pantallas",
+      "fr": "Écrans"
+    },
     "Done": {
       "en": "Done",
       "tr": "Bitti",
@@ -940,6 +989,13 @@
       "es": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
       "es-419": "Siluetas tenues de palmeras en las esquinas inferiores del panel abierto.",
       "fr": "De discrètes silhouettes de palmiers dans les coins inférieurs du panneau ouvert."
+    },
+    "Features": {
+      "en": "Features",
+      "tr": "Özellikler",
+      "es": "Funciones",
+      "es-419": "Funciones",
+      "fr": "Fonctionnalités"
     },
     "File": {
       "en": "File",
@@ -1263,6 +1319,13 @@
       "es-419": "Espejo",
       "fr": "Miroir"
     },
+    "Mirror widget, only while the panel shows it": {
+      "en": "Mirror widget, only while the panel shows it",
+      "tr": "Ayna widget'ı, yalnızca panel onu gösterirken",
+      "es": "Widget Espejo, solo mientras el panel lo muestra",
+      "es-419": "Widget Espejo, solo mientras el panel lo muestra",
+      "fr": "Widget Miroir, uniquement quand le panneau l’affiche"
+    },
     "Monospaced": {
       "en": "Monospaced",
       "tr": "Eş aralıklı",
@@ -1459,6 +1522,13 @@
       "es-419": "Al pasar el puntero",
       "fr": "Au survol"
     },
+    "On hover, the panel opens once the pointer rests on the notch for a moment.": {
+      "en": "On hover, the panel opens once the pointer rests on the notch for a moment.",
+      "tr": "“Üzerine gelince” seçiliyse, imleç notch'un üzerinde bir an durduğunda panel açılır.",
+      "es": "Con «Al pasar el puntero», el panel se abre cuando el puntero se detiene un momento sobre la muesca.",
+      "es-419": "Con “Al pasar el puntero”, el panel se abre cuando el puntero se detiene un momento sobre la muesca.",
+      "fr": "Avec « Au survol », le panneau s’ouvre dès que le pointeur reste un instant sur l’encoche."
+    },
     "Open": {
       "en": "Open",
       "tr": "Aç",
@@ -1479,6 +1549,13 @@
       "es": "Retraso al abrir",
       "es-419": "Retraso al abrir",
       "fr": "Délai d’ouverture"
+    },
+    "Open on": {
+      "en": "Open on",
+      "tr": "Panel açılınca",
+      "es": "Abrir en",
+      "es-419": "Abrir en",
+      "fr": "Ouvrir sur"
     },
     "Open the panel": {
       "en": "Open the panel",
@@ -1542,6 +1619,13 @@
       "es": "Pausar",
       "es-419": "Pausar",
       "fr": "Pause"
+    },
+    "Permissions": {
+      "en": "Permissions",
+      "tr": "İzinler",
+      "es": "Permisos",
+      "es-419": "Permisos",
+      "fr": "Autorisations"
     },
     "Pick a theme and the tabs' style, size the panel and make your own look.": {
       "en": "Pick a theme and the tabs' style, size the panel and make your own look.",
@@ -1949,6 +2033,13 @@
       "es-419": "Mostrar los cambios de brillo en la muesca",
       "fr": "Afficher les changements de luminosité dans l’encoche"
     },
+    "Show the Panel On": {
+      "en": "Show the Panel On",
+      "tr": "Panelin Gösterileceği Ekran",
+      "es": "Mostrar el panel en",
+      "es-419": "Mostrar el panel en",
+      "fr": "Afficher le panneau sur"
+    },
     "Show the next session": {
       "en": "Show the next session",
       "tr": "Sonraki oturumu göster",
@@ -2117,12 +2208,33 @@
       "es-419": "Tamaño del texto",
       "fr": "Taille du texte"
     },
+    "The display with the pointer": {
+      "en": "The display with the pointer",
+      "tr": "İmlecin olduğu ekran",
+      "es": "La pantalla con el puntero",
+      "es-419": "La pantalla con el puntero",
+      "fr": "L’écran où se trouve le pointeur"
+    },
     "The edge fades from this color into the accent.": {
       "en": "The edge fades from this color into the accent.",
       "tr": "Kenar bu renkten vurgu rengine geçer.",
       "es": "El borde pasa de este color al de realce.",
       "es-419": "El borde pasa de este color al de realce.",
       "fr": "Le contour passe de cette couleur à la couleur d’accentuation."
+    },
+    "The main display": {
+      "en": "The main display",
+      "tr": "Ana ekran",
+      "es": "La pantalla principal",
+      "es-419": "La pantalla principal",
+      "fr": "L’écran principal"
+    },
+    "The notch steps aside while a video or an app fills the screen.": {
+      "en": "The notch steps aside while a video or an app fills the screen.",
+      "tr": "Bir video ya da uygulama ekranı kaplarken notch kenara çekilir.",
+      "es": "La muesca se aparta cuando un vídeo o una app ocupan toda la pantalla.",
+      "es-419": "La muesca se aparta cuando un video o una app ocupan toda la pantalla.",
+      "fr": "L’encoche s’efface quand une vidéo ou une app occupe tout l’écran."
     },
     "The plan is ready for your review.": {
       "en": "The plan is ready for your review.",
@@ -2144,6 +2256,13 @@
       "es": "La última pestaña abierta",
       "es-419": "La última pestaña abierta",
       "fr": "Le dernier onglet ouvert"
+    },
+    "The tab the panel shows each time it opens.": {
+      "en": "The tab the panel shows each time it opens.",
+      "tr": "Panel her açıldığında gösterilecek sekme.",
+      "es": "La pestaña que muestra el panel cada vez que se abre.",
+      "es-419": "La pestaña que muestra el panel cada vez que se abre.",
+      "fr": "L’onglet affiché à chaque ouverture du panneau."
     },
     "The theme file couldn't be used.": {
       "en": "The theme file couldn't be used.",
@@ -2459,6 +2578,13 @@
       "es": "No hay información del tiempo disponible.",
       "es-419": "El clima no está disponible.",
       "fr": "Météo indisponible."
+    },
+    "Weather widget: the weather where you are, rounded to about 10 km": {
+      "en": "Weather widget: the weather where you are, rounded to about 10 km",
+      "tr": "Hava Durumu widget'ı: bulunduğunuz yerin havası, yaklaşık 10 km'ye yuvarlanmış konumla",
+      "es": "Widget Tiempo: el tiempo donde estás, con la ubicación redondeada a unos 10 km",
+      "es-419": "Widget Clima: el clima donde estás, con la ubicación redondeada a unos 10 km",
+      "fr": "Widget Météo : la météo là où vous êtes, avec une position arrondie à environ 10 km"
     },
     "Week": {
       "en": "Week",

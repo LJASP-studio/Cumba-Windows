@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Cumba.Preferences;
 
-/// <summary>How the panel opens and closes, the tab it opens on, and full screen apps.</summary>
+/// <summary>How the panel opens and closes, and the tab it opens on; full screen is on Displays, as on the Mac.</summary>
 internal sealed class BehaviorPage(AppModel model, PageInfo info) : SettingsPage(model, info)
 {
     protected override ModelChange Watches => ModelChange.Tabs;
@@ -22,7 +22,10 @@ internal sealed class BehaviorPage(AppModel model, PageInfo info) : SettingsPage
             Edit(() => Model.Update(s => s with { OpensOnHover = index == 0 }, ModelChange.Behavior));
             DispatcherQueue.TryEnqueue(Rebuild);
         });
-        var cards = new List<Microsoft.UI.Xaml.UIElement> { SettingsUi.Card(L("Open the panel"), opens) };
+        var cards = new List<Microsoft.UI.Xaml.UIElement>
+        {
+            SettingsUi.Card(L("Open the panel"), opens, L("On hover, the panel opens once the pointer rests on the notch for a moment.")),
+        };
         if (settings.OpensOnHover)
         {
             cards.Add(SettingsUi.Card(L("Open delay"), SettingsUi.Slider(
@@ -40,11 +43,6 @@ internal sealed class BehaviorPage(AppModel model, PageInfo info) : SettingsPage
         var opening = SettingsUi.Combo([L("The tab it was left on"), .. tabs.Select(t => t.Title)], selected, choice =>
             Edit(() => Model.Update(s => s with { OpeningTab = choice == 0 ? null : tabs[choice - 1].Id }, ModelChange.None)));
         column.Children.Add(SettingsUi.Section(L("Opening Tab")));
-        column.Children.Add(SettingsUi.Stack(SettingsUi.Card(L("Opening Tab"), opening)));
-
-        column.Children.Add(SettingsUi.Section(L("Full Screen")));
-        column.Children.Add(SettingsUi.Stack(SettingsUi.Card(L("Hide in full screen apps"), SettingsUi.Toggle(
-            settings.HidesInFullScreen,
-            on => Edit(() => Model.Update(s => s with { HidesInFullScreen = on }, ModelChange.Behavior))))));
+        column.Children.Add(SettingsUi.Stack(SettingsUi.Card(L("Open on"), opening, L("The tab the panel shows each time it opens."))));
     }
 }

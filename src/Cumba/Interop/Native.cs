@@ -67,6 +67,7 @@ internal static partial class Native
     public const uint DWMWA_COLOR_NONE = 0xFFFFFFFE;
 
     public const uint MONITOR_DEFAULTTOPRIMARY = 1;
+    public const uint MONITOR_DEFAULTTONEAREST = 2;
     public const int MDT_EFFECTIVE_DPI = 0;
 
     public const uint NIM_ADD = 0;

@@ -109,8 +109,14 @@ internal sealed class FullScreenWatcher : IDisposable
         {
             return false;
         }
+        // Only a window filling the notch's own display; one on another display leaves it be.
+        var monitor = Native.MonitorFromWindow(foreground, Native.MONITOR_DEFAULTTOPRIMARY);
+        if (monitor != Native.MonitorFromWindow(hwnd, Native.MONITOR_DEFAULTTONEAREST))
+        {
+            return false;
+        }
         var info = new Native.MONITORINFO { cbSize = Marshal.SizeOf<Native.MONITORINFO>() };
-        if (!Native.GetMonitorInfo(Native.MonitorFromWindow(foreground, Native.MONITOR_DEFAULTTOPRIMARY), ref info))
+        if (!Native.GetMonitorInfo(monitor, ref info))
         {
             return false;
         }

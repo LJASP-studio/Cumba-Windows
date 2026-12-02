@@ -389,3 +389,23 @@ Snow
 Showers
 Thunderstorm
 Unknown
+
+# Settings: groups, widget pages, Displays, Permissions (mac-esitligi)
+Features
+Add this widget to the panel to change its settings.
+Displays
+Choose the display the panel is on and what happens in full screen.
+Show the Panel On
+Display
+The main display
+The display with the pointer
+The notch steps aside while a video or an app fills the screen.
+Open on
+The tab the panel shows each time it opens.
+On hover, the panel opens once the pointer rests on the notch for a moment.
+Permissions
+Allowed
+Allow…
+Weather widget: the weather where you are, rounded to about 10 km
+Mirror widget, only while the panel shows it
+Connections

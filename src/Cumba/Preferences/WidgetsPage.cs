@@ -13,7 +13,8 @@ namespace Cumba.Preferences;
 
 /// <summary>
 /// The Mac's Widgets page: the tabs (pick, add, remove, name, symbol), the widgets in the
-/// picked tab, the gallery of every widget, and each widget's own settings below.
+/// picked tab and the gallery of every widget. Each widget's own settings have a page of
+/// their own (WidgetSettingsPage).
 /// </summary>
 internal sealed partial class WidgetsPage(AppModel model, PageInfo info) : SettingsPage(model, info)
 {
@@ -29,7 +30,6 @@ internal sealed partial class WidgetsPage(AppModel model, PageInfo info) : Setti
         column.Children.Add(SettingsUi.Stack([.. TabEditor()]));
         BuildTabWidgets(column);
         BuildGallery(column);
-        BuildWidgetSettings(column);
     }
 
     /// <summary>A widget's name, what it does and its symbol.</summary>
@@ -37,23 +37,6 @@ internal sealed partial class WidgetsPage(AppModel model, PageInfo info) : Setti
         WidgetRegistry.Find(kind) is { } info
             ? (L(info.TitleKey), L(info.SummaryKey), info.Symbol, info.Color)
             : (kind, "", "star", WidgetRegistry.Rgb(0x8E, 0x8E, 0x93));
-
-    /// <summary>The settings of every widget that's in a tab, each in its own section, in gallery order.</summary>
-    private void BuildWidgetSettings(StackPanel column)
-    {
-        var placed = Model.Layout.Tabs.SelectMany(t => t.Widgets).ToHashSet();
-        var context = new WidgetSettingsContext(Model, L, Edit, RebuildFocusing);
-        foreach (var info in WidgetRegistry.All.Where(i => i.Settings is not null && placed.Contains(i.Kind)))
-        {
-            var cards = info.Settings!(context).ToList();
-            if (cards.Count == 0)
-            {
-                continue;
-            }
-            column.Children.Add(SettingsUi.Section(L(info.TitleKey)));
-            column.Children.Add(SettingsUi.Stack([.. cards]));
-        }
-    }
 
     private void BuildTabWidgets(StackPanel column)
     {

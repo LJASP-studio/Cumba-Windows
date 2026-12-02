@@ -16,7 +16,7 @@ using Microsoft.UI.Xaml.Hosting;
 namespace Cumba.Notch;
 
 /// <summary>
-/// The notch, drawn against the top edge of the primary screen. The window has a fixed size
+/// The notch, drawn against the top edge of the display chosen in Settings > Displays. The window has a fixed size
 /// (the largest panel plus its shadow and tab bar) and is transparent outside the shape; it
 /// never takes focus, stays off the taskbar and Alt+Tab, and a window region lets clicks
 /// outside the shape fall through. The recipe is the one Faz 0 measured.
@@ -30,6 +30,7 @@ internal sealed partial class NotchWindow : Window
     private readonly IntPtr hwnd;
     private readonly Native.SubclassProc subclassProc;
     private readonly FullScreenWatcher fullScreen;
+    private readonly PointerDisplayWatcher pointerDisplay = new();
     private readonly NotchDriver driver;
     private readonly TabState tabs;
     private readonly Grid root = new() { Background = PanelLook.Clear };
@@ -43,6 +44,9 @@ internal sealed partial class NotchWindow : Window
     private readonly Visual sceneryVisual;
     private readonly Visual tabBarVisual;
     private NotchGeometry geometry;
+    /// <summary>The monitor the notch is on, and the setting that chose it.</summary>
+    private IntPtr screen;
+    private PanelScreen screenChoice;
     private double scale = 1;
     private bool isHidden;
     private bool keptOpenForWidget;
@@ -53,6 +57,8 @@ internal sealed partial class NotchWindow : Window
         this.model = model;
         this.live = live;
         tabs = new TabState(model);
+        screenChoice = PanelScreens.Parse(model.Settings.GetText(PanelScreens.Key));
+        screen = Displays.Choose(screenChoice);
         geometry = Geometry();
         Title = "Cumba";
         driver = new NotchDriver(new UiTimer(DispatcherQueue));
@@ -128,6 +134,15 @@ internal sealed partial class NotchWindow : Window
         };
         fullScreen = new FullScreenWatcher(hwnd);
         fullScreen.Changed += _ => UpdateVisibility();
+        pointerDisplay.Current = () => screen;
+        pointerDisplay.Moved += () =>
+        {
+            // As on the Mac, the open panel stays where it is.
+            if (!driver.State.IsOpen())
+            {
+                MoveToScreen();
+            }
+        };
         swipeEnd = DispatcherQueue.CreateTimer();
         SetUpInput();
 
@@ -141,6 +156,7 @@ internal sealed partial class NotchWindow : Window
         Closed += (_, _) =>
         {
             fullScreen.Dispose();
+            pointerDisplay.Dispose();
             decor.Close();
         };
     }
@@ -198,19 +214,31 @@ internal sealed partial class NotchWindow : Window
     /// <summary>The screen, the taskbar or the scale changed, or the session came back.</summary>
     public void OnSystemChanged()
     {
-        Place();
+        MoveToScreen();
         PutOnTop();
+    }
+
+    /// <summary>Picks the display again (one may have come or gone) and lays the notch out on it.</summary>
+    private void MoveToScreen()
+    {
+        screen = Displays.Choose(screenChoice);
+        Relayout(animate: false);
+        Place();
     }
 
     private void ConfigureWindow() => NotchChrome.Configure(this, hwnd, clickThrough: false);
 
-    /// <summary>Centered at the top of the primary screen's work area, at its scale.</summary>
+    /// <summary>Centered at the top of its display's work area, at that display's scale.</summary>
     private void Place()
     {
-        var primary = Native.MonitorFromPoint(default, Native.MONITOR_DEFAULTTOPRIMARY);
         var info = new Native.MONITORINFO { cbSize = Marshal.SizeOf<Native.MONITORINFO>() };
-        Native.GetMonitorInfo(primary, ref info);
-        Native.GetDpiForMonitor(primary, Native.MDT_EFFECTIVE_DPI, out var dpi, out _);
+        if (!Native.GetMonitorInfo(screen, ref info))
+        {
+            // The display went away before WM_DISPLAYCHANGE got here.
+            screen = Displays.Choose(screenChoice);
+            Native.GetMonitorInfo(screen, ref info);
+        }
+        Native.GetDpiForMonitor(screen, Native.MDT_EFFECTIVE_DPI, out var dpi, out _);
         scale = dpi / 96.0;
         var placement = geometry.WindowPlacement(Pixels(info.rcMonitor), Pixels(info.rcWork), scale);
         Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, placement.X, placement.Y, placement.Width, placement.Height,
@@ -319,7 +347,7 @@ internal sealed partial class NotchWindow : Window
             case Native.WM_DPICHANGED:
             {
                 var result = Native.DefSubclassProc(window, message, wParam, lParam);
-                DispatcherQueue.TryEnqueue(Place);
+                DispatcherQueue.TryEnqueue(MoveToScreen);
                 return result;
             }
             case Native.WM_WINDOWPOSCHANGED:
@@ -329,7 +357,7 @@ internal sealed partial class NotchWindow : Window
                 return result;
             }
             case Native.WM_DISPLAYCHANGE:
-                DispatcherQueue.TryEnqueue(Place);
+                DispatcherQueue.TryEnqueue(MoveToScreen);
                 break;
         }
         return Native.DefSubclassProc(window, message, wParam, lParam);

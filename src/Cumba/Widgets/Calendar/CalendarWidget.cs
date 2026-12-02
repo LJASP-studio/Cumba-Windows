@@ -29,7 +29,7 @@ internal sealed class CalendarWidget : PanelWidget
     private int pickRun;
 
     /// <summary>Settings at the Calendar section: the secret address field, or Remove once one is saved.</summary>
-    private const string SettingsTarget = "widgets/calendar-field,calendar-remove";
+    private const string SettingsTarget = "widget.calendar/calendar-field,calendar-remove";
 
     public static WidgetInfo Info { get; } = new(
         "calendar", "Calendar", "Today's and tomorrow's events", "calendar",

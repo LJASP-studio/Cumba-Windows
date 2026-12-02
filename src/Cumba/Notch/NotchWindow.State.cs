@@ -66,6 +66,20 @@ internal sealed partial class NotchWindow
         driver.OpensOnHover = settings.OpensOnHover;
         driver.OpenDelay = TimeSpan.FromSeconds(settings.OpenDelay);
         driver.CloseDelay = TimeSpan.FromSeconds(settings.CloseDelay);
+        var choice = PanelScreens.Parse(settings.GetText(PanelScreens.Key));
+        if (choice == PanelScreen.Pointer)
+        {
+            pointerDisplay.Start();
+        }
+        else
+        {
+            pointerDisplay.Stop();
+        }
+        if (choice != screenChoice)
+        {
+            screenChoice = choice;
+            MoveToScreen();
+        }
     }
 
     private void ApplyTheme(bool animate)

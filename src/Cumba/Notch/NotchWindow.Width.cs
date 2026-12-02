@@ -24,9 +24,9 @@ internal sealed partial class NotchWindow
     {
         var settings = model.Settings;
         var baseWidth = settings.PanelSize.Normalized().Width;
-        var (screen, screenHeight) = ScreenSize();
-        var maxWidth = PanelWidths.MaximumWidth(screen);
-        model.TabCapacity = PanelWidths.Capacity(baseWidth, screen);
+        var (screenWidth, screenHeight) = ScreenSize();
+        var maxWidth = PanelWidths.MaximumWidth(screenWidth);
+        model.TabCapacity = PanelWidths.Capacity(baseWidth, screenWidth);
         tabWidths = model.Layout.Tabs.Select(t => PanelWidths.ForTab(PanelWidths.Units(t), baseWidth, maxWidth)).ToList();
         var index = tabs.Index;
         var open = panel is { ShowsTab: false } || index >= tabWidths.Count ? baseWidth : tabWidths[index];
@@ -53,13 +53,12 @@ internal sealed partial class NotchWindow
     private List<double> PageWidths() =>
         tabWidths.Select((width, i) => Math.Max(1, (i == tabs.Index ? geometry.OpenWidth : width) - PanelWidths.Padding)).ToList();
 
-    /// <summary>The primary screen's size in DIPs, where the notch sits.</summary>
-    private static (double Width, double Height) ScreenSize()
+    /// <summary>The notch's display's size in DIPs.</summary>
+    private (double Width, double Height) ScreenSize()
     {
-        var primary = Native.MonitorFromPoint(default, Native.MONITOR_DEFAULTTOPRIMARY);
         var info = new Native.MONITORINFO { cbSize = Marshal.SizeOf<Native.MONITORINFO>() };
-        Native.GetMonitorInfo(primary, ref info);
-        Native.GetDpiForMonitor(primary, Native.MDT_EFFECTIVE_DPI, out var dpi, out _);
+        Native.GetMonitorInfo(screen, ref info);
+        Native.GetDpiForMonitor(screen, Native.MDT_EFFECTIVE_DPI, out var dpi, out _);
         var scale = Math.Max(dpi, 96u) / 96.0;
         return (info.rcMonitor.Width / scale, info.rcMonitor.Height / scale);
     }
