@@ -440,3 +440,14 @@ Scripts
 Let scripts show activities in the notch
 Copy Token
 Copy Example Command
+Welcome to Cumba
+Your notch is now a panel. Here's how to use it.
+The panel opens after a short moment.
+That's the panel
+It closes when you move away. Change the delay or switch to click-only in Settings.
+Right-click the notch
+Make it yours
+Open Settings
+Get Started
+Free and open source. No telemetry.
+Hello

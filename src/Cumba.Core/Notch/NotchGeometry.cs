@@ -156,6 +156,29 @@ public sealed record NotchGeometry
 
     public DipSize OpenSize => new(OpenWidth, OpenHeight);
 
+    /// <summary>The Mac's greeting: the closed notch opens to make room for "hello" under it.</summary>
+    public DipSize GreetingSize => new(Math.Max(ClosedSize.Width + 120, 340), ClosedSize.Height + 132);
+
+    /// <summary>The greeting's corners: the open panel's flare at the top, 26 at the bottom.</summary>
+    public const double GreetingBottomRadius = 26;
+
+    /// <summary>The word's box, as the Mac's: 260 by 120, four below the closed notch.</summary>
+    public static readonly DipSize HelloSize = new(260, 120);
+
+    public DipRect GreetingRect => new((CanvasSize.Width - GreetingSize.Width) / 2, 0, GreetingSize.Width, GreetingSize.Height);
+
+    public DipRect HelloRect => new((CanvasSize.Width - HelloSize.Width) / 2, ClosedSize.Height + 4, HelloSize.Width, HelloSize.Height);
+
+    /// <summary>The window region while greeting: the shape and its shadow.</summary>
+    public DipRect GreetingRegion
+    {
+        get
+        {
+            var rect = GreetingRect;
+            return new DipRect(rect.X - ShadowMargin, 0, rect.Width + 2 * ShadowMargin, rect.Height + ShadowMargin);
+        }
+    }
+
     public DipSize ShapeSize(NotchState state) => state switch
     {
         NotchState.Closed => ClosedSize,
@@ -173,8 +196,8 @@ public sealed record NotchGeometry
         {
             // Room for a notification always, so one coming or going never sizes the window again.
             var peek = PeekRowSize.Width;
-            var width = Math.Max(Math.Max(LargestOpenWidth, Math.Max(peek, NotificationWidth)), ClosedSize.Width) + ShadowMargin * 2;
-            var height = Math.Max(LargestOpenHeight, PeekRowSize.Height + NotificationHeight) + Math.Max(ShadowMargin, TabBarRoom);
+            var width = Math.Max(Math.Max(LargestOpenWidth, Math.Max(peek, NotificationWidth)), Math.Max(ClosedSize.Width, GreetingSize.Width)) + ShadowMargin * 2;
+            var height = Math.Max(Math.Max(LargestOpenHeight, PeekRowSize.Height + NotificationHeight), GreetingSize.Height) + Math.Max(ShadowMargin, TabBarRoom);
             return new DipSize(width, height);
         }
     }

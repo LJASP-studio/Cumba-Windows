@@ -27,7 +27,7 @@ internal sealed class SettingsWindow : Window
     private readonly List<WidgetSettingsPage> widgetPages;
     private SettingsPage? current;
 
-    public SettingsWindow(AppModel model, Action quit)
+    public SettingsWindow(AppModel model, Action quit, Action sayHello)
     {
         this.model = model;
         _ = SettingsUi.Styles;
@@ -39,7 +39,7 @@ internal sealed class SettingsWindow : Window
 
         List<SettingsPage> main =
         [
-            new GeneralPage(model, quit, Info("general")),
+            new GeneralPage(model, quit, sayHello, Info("general")),
             new AppearancePage(model, Info("appearance"), () => WinRT.Interop.WindowNative.GetWindowHandle(this)),
             new DisplaysPage(model, Info("displays")),
             new BehaviorPage(model, Info("behavior")),

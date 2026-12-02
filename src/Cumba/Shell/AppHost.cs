@@ -32,6 +32,9 @@ internal sealed class AppHost
     private readonly TrayIcon tray = new();
     private readonly MenuHost menu = new();
     private SettingsWindow? settings;
+    private WelcomeWindow? welcome;
+    /// <summary>Held until it fires, so it isn't collected first.</summary>
+    private DispatcherQueueTimer? greetTimer;
 
     /// <param name="LayoutChanged">New widgets were placed in the layout, so it's saved again.</param>
     private sealed record Files(
@@ -144,15 +147,38 @@ internal sealed class AppHost
     }
 
     /// <summary>
-    /// The first start shows where Cumba is: the panel opens for a moment and Windows shows a
-    /// notice from the tray icon.
+    /// The first start, as on the Mac: the notch says hello, then the welcome window shows
+    /// how to open the panel and where Settings are.
     /// </summary>
     private void Greet()
     {
         model.Update(s => s with { HasSeenWelcome = true }, ModelChange.None);
-        notch.Greet();
-        // Windows already names the app above the notice, so it has no title of its own.
-        tray.Notify("", model.Strings["Try it: rest the pointer on the notch"]);
+        greetTimer = queue.CreateTimer();
+        greetTimer.Interval = TimeSpan.FromSeconds(0.6);
+        greetTimer.IsRepeating = false;
+        greetTimer.Tick += (_, _) =>
+        {
+            greetTimer?.Stop();
+            greetTimer = null;
+            notch.SayHello(ShowWelcome);
+        };
+        greetTimer.Start();
+    }
+
+    private void ShowWelcome()
+    {
+        if (welcome is null)
+        {
+            var window = new WelcomeWindow(model, () => ShowSettings(null));
+            notch.PanelOpened += window.MarkOpened;
+            window.Closed += (_, _) =>
+            {
+                notch.PanelOpened -= window.MarkOpened;
+                welcome = null;
+            };
+            welcome = window;
+        }
+        welcome.Show();
         Log.Write($"welcome shown");
     }
 
@@ -266,7 +292,7 @@ internal sealed class AppHost
     {
         if (settings is null)
         {
-            settings = new SettingsWindow(model, Quit);
+            settings = new SettingsWindow(model, Quit, () => notch.SayHello());
             settings.Closed += (_, _) =>
             {
                 settings = null;
@@ -285,6 +311,7 @@ internal sealed class AppHost
         tray.Dispose();
         menu.Close();
         settings?.Close();
+        welcome?.Close();
         notch.Close();
         Application.Current.Exit();
     }

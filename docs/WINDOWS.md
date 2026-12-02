@@ -72,7 +72,8 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 
 ## Starting
 
-- **First start:** the panel opens for four seconds and Windows shows a notice from the tray icon: "Try it: rest the pointer on the notch".
+- **First start,** as on the Mac: the notch opens and writes "hello" under itself, closes again after 4.3 seconds, and the welcome window comes up: how to open the panel (checked off once it opens), the right-click menu, Settings, starting with Windows. When Cumba runs from inside its zip, the window says to extract it first (the Mac's "Move to Applications"). Settings > General > Hello animation > Play writes it again.
+- **The "hello"** is drawn by the compositor through a Direct2D path (`Interop/GeometrySource.cs`, documented `IGeometrySource2DInterop`), so no Win2D package is needed. Its glow is three wider, fainter strokes of the same colors instead of the Mac's blur, which would need a Win2D effect.
 - **A second start** brings the running Cumba's Settings forward. If the first is still starting (the first start of an unpacked folder can be slow while Windows checks every file), Settings comes once it's up.
 - **If Cumba can't start,** a message box says so and gives the log's path, and the process ends, so the next start isn't blocked by a copy without a window.
 

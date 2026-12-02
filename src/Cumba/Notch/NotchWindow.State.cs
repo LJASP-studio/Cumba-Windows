@@ -88,7 +88,7 @@ internal sealed partial class NotchWindow
         var (top, bottom) = ThemeLook.Fill(theme, reduceTransparency: !model.Look.TransparencyEnabled);
         fill.SetColors(top, bottom, animate);
         edge.SetTheme(theme, model.Look.HighContrast);
-        fill.SetShadow(theme.Shadow && shown.IsOpen(), animate);
+        fill.SetShadow(theme.Shadow && (shown.IsOpen() || greeting), animate);
         ApplyPeekStyle();
     }
 
@@ -111,6 +111,7 @@ internal sealed partial class NotchWindow
         tabBar.Margin = new Thickness(0, geometry.FloatingTabBarArea.Y, 0, 0);
         tabs.Sync(previousTab);
         LayoutPeek();
+        PlaceHello();
         if (canvasChanged)
         {
             Place();
@@ -134,6 +135,13 @@ internal sealed partial class NotchWindow
         }
         if (target.IsOpen() && !wasOpen)
         {
+            // Opening the panel ends the greeting, as on the Mac.
+            if (greeting)
+            {
+                greeting = false;
+                hello?.Hide();
+            }
+            PanelOpened?.Invoke();
             // The opening spring below takes the shape to this tab's width.
             opening = true;
             var agentWorks = agents?.Sessions.Any(s => s.IsActive) == true;
@@ -148,9 +156,10 @@ internal sealed partial class NotchWindow
 
     private void MoveShape(ThemeSpring spring, bool jump)
     {
-        var size = geometry.ShapeSize(shown);
-        var top = NotchGeometry.TopRadius(shown);
-        var bottom = NotchGeometry.BottomRadius(shown, model.Theme.CornerRadius);
+        var greets = ShowsGreeting;
+        var size = greets ? geometry.GreetingSize : geometry.ShapeSize(shown);
+        var top = greets ? NotchGeometry.OpenTopRadius : NotchGeometry.TopRadius(shown);
+        var bottom = greets ? NotchGeometry.GreetingBottomRadius : NotchGeometry.BottomRadius(shown, model.Theme.CornerRadius);
         if (jump)
         {
             motion.Jump((float)size.Width, (float)size.Height, (float)top, (float)bottom);

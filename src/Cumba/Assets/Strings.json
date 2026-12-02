@@ -1102,6 +1102,13 @@
       "es-419": "Tipo de letra",
       "fr": "Police"
     },
+    "Free and open source. No telemetry.": {
+      "en": "Free and open source. No telemetry.",
+      "tr": "Ücretsiz ve açık kaynaklı. Telemetri yok.",
+      "es": "Gratis y de código abierto. Sin telemetría.",
+      "es-419": "Gratis y de código abierto. Sin telemetría.",
+      "fr": "Gratuit et open source. Aucune télémétrie."
+    },
     "Full Screen": {
       "en": "Full Screen",
       "tr": "Tam Ekran",
@@ -1115,6 +1122,13 @@
       "es": "General",
       "es-419": "General",
       "fr": "Général"
+    },
+    "Get Started": {
+      "en": "Get Started",
+      "tr": "Başlayalım",
+      "es": "Empezar",
+      "es-419": "Empezar",
+      "fr": "Commencer"
     },
     "Glass": {
       "en": "Glass",
@@ -1157,6 +1171,13 @@
       "es": "Altura",
       "es-419": "Altura",
       "fr": "Hauteur"
+    },
+    "Hello": {
+      "en": "Hello",
+      "tr": "Merhaba",
+      "es": "Hola",
+      "es-419": "Hola",
+      "fr": "Bonjour"
     },
     "Hello animation": {
       "en": "Hello animation",
@@ -1248,6 +1269,13 @@
       "es": "Instalar…",
       "es-419": "Instalar…",
       "fr": "Installer…"
+    },
+    "It closes when you move away. Change the delay or switch to click-only in Settings.": {
+      "en": "It closes when you move away. Change the delay or switch to click-only in Settings.",
+      "tr": "İmleci uzaklaştırınca kapanır. Gecikmeyi değiştirmek veya yalnızca tıklamayla açmak için Ayarlar'a bakın.",
+      "es": "Se cierra cuando alejas el puntero. En Ajustes puedes cambiar el retraso o hacer que solo se abra con un clic.",
+      "es-419": "Se cierra cuando alejas el puntero. En Configuración puedes cambiar el retraso o hacer que solo se abra con un clic.",
+      "fr": "Il se ferme quand vous éloignez le pointeur. Dans les réglages, vous pouvez changer le délai ou l’ouvrir uniquement d’un clic."
     },
     "It starts from %@.": {
       "en": "It starts from {0}.",
@@ -1374,6 +1402,13 @@
       "es": "Batería baja",
       "es-419": "Batería baja",
       "fr": "Batterie faible"
+    },
+    "Make it yours": {
+      "en": "Make it yours",
+      "tr": "Kendinize göre ayarlayın",
+      "es": "A tu gusto",
+      "es-419": "A tu gusto",
+      "fr": "À votre image"
     },
     "Material": {
       "en": "Material",
@@ -1676,6 +1711,13 @@
       "es-419": "Abrir la configuración de privacidad",
       "fr": "Ouvrir les réglages de confidentialité"
     },
+    "Open Settings": {
+      "en": "Open Settings",
+      "tr": "Ayarları Aç",
+      "es": "Abrir Ajustes",
+      "es-419": "Abrir Configuración",
+      "fr": "Ouvrir les réglages"
+    },
     "Open delay": {
       "en": "Open delay",
       "tr": "Açılma gecikmesi",
@@ -1969,6 +2011,13 @@
       "es": "Revisa los cambios en ~/.claude/settings.json",
       "es-419": "Revisa los cambios en ~/.claude/settings.json",
       "fr": "Vérifiez les modifications de ~/.claude/settings.json"
+    },
+    "Right-click the notch": {
+      "en": "Right-click the notch",
+      "tr": "Notch'a sağ tıklayın",
+      "es": "Haz clic derecho en la muesca",
+      "es-419": "Haz clic derecho en la muesca",
+      "fr": "Cliquez avec le bouton droit sur l’encoche"
     },
     "Rounded": {
       "en": "Rounded",
@@ -2383,6 +2432,13 @@
       "es-419": "Tamaño del texto",
       "fr": "Taille du texte"
     },
+    "That's the panel": {
+      "en": "That's the panel",
+      "tr": "İşte panel bu",
+      "es": "Este es el panel",
+      "es-419": "Este es el panel",
+      "fr": "Voici le panneau"
+    },
     "The display with the pointer": {
       "en": "The display with the pointer",
       "tr": "İmlecin olduğu ekran",
@@ -2424,6 +2480,13 @@
       "es": "La muesca escribe «hello», como la primera vez que se abre Cumba.",
       "es-419": "La muesca escribe “hello”, como la primera vez que se abre Cumba.",
       "fr": "L’encoche écrit « hello », comme au premier lancement de Cumba."
+    },
+    "The panel opens after a short moment.": {
+      "en": "The panel opens after a short moment.",
+      "tr": "Panel kısa bir an sonra açılır.",
+      "es": "El panel se abre al cabo de un instante.",
+      "es-419": "El panel se abre al cabo de un instante.",
+      "fr": "Le panneau s’ouvre au bout d’un court instant."
     },
     "The plan is ready for your review.": {
       "en": "The plan is ready for your review.",
@@ -2796,6 +2859,13 @@
       "es-419": "Semana",
       "fr": "Semaine"
     },
+    "Welcome to Cumba": {
+      "en": "Welcome to Cumba",
+      "tr": "Cumba'ya hoş geldiniz",
+      "es": "Te damos la bienvenida a Cumba",
+      "es-419": "Te damos la bienvenida a Cumba",
+      "fr": "Bienvenue dans Cumba"
+    },
     "What Claude Code and Codex are doing, and their permission requests": {
       "en": "What Claude Code and Codex are doing, and their permission requests",
       "tr": "Claude Code ve Codex'in ne yaptığı ve izin istekleri",
@@ -2900,6 +2970,13 @@
       "es": "No se ha podido encontrar tu ubicación.",
       "es-419": "No se pudo encontrar tu ubicación.",
       "fr": "Impossible de trouver votre position."
+    },
+    "Your notch is now a panel. Here's how to use it.": {
+      "en": "Your notch is now a panel. Here's how to use it.",
+      "tr": "Notch'unuz artık bir panel. Kullanımı şöyle:",
+      "es": "Tu muesca ahora es un panel. Así se usa.",
+      "es-419": "Tu muesca ahora es un panel. Así se usa.",
+      "fr": "Votre encoche est désormais un panneau. Voici comment l’utiliser."
     },
     "Your tabs and the widgets in them, and every widget there is.": {
       "en": "Your tabs and the widgets in them, and every widget there is.",

@@ -120,6 +120,8 @@ internal sealed partial class NotchWindow : Window
         root.Children.Add(peekRow);
         root.Children.Add(noticeLayer);
         root.Children.Add(panel);
+        hello = new HelloStroke(model.Strings["Hello"]);
+        root.Children.Add(hello);
         root.Children.Add(tabBar);
         root.RequestedTheme = ElementTheme.Dark;
         // The content first, then the window recipe (as in Faz 0): set before there is any
@@ -198,30 +200,6 @@ internal sealed partial class NotchWindow : Window
         }
     }
 
-    /// <summary>
-    /// The first start: the panel opens for a few seconds, then closes unless the pointer is
-    /// on it, so it's clear where Cumba lives.
-    /// </summary>
-    public void Greet()
-    {
-        if (isHidden || driver.State.IsOpen())
-        {
-            return;
-        }
-        driver.Send(NotchEvent.Clicked);
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromSeconds(4);
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) =>
-        {
-            if (driver.State == NotchState.Expanded && !pointerInside)
-            {
-                driver.Send(NotchEvent.Reset);
-            }
-        };
-        timer.Start();
-    }
-
     /// <summary>"Reset Panel": back to closed, placed again, on top again.</summary>
     public void ResetPanel()
     {
@@ -274,7 +252,16 @@ internal sealed partial class NotchWindow : Window
     /// <summary>Only the region gets the mouse; everything else falls through to the window below.</summary>
     private void UpdateRegion()
     {
-        var rect = geometry.RegionRect(ShownState, motion.IsMoving).ToPixels(scale);
+        var dips = geometry.RegionRect(ShownState, motion.IsMoving);
+        if (greeting || motion.IsMoving)
+        {
+            // The word and the greeting's shadow, also while the shape goes back.
+            var g = geometry.GreetingRegion;
+            var left = Math.Min(dips.Left, g.Left);
+            var right = Math.Max(dips.Right, g.Right);
+            dips = new DipRect(left, 0, right - left, Math.Max(dips.Bottom, g.Bottom));
+        }
+        var rect = dips.ToPixels(scale);
         var region = Native.CreateRectRgn(rect.X, rect.Y, rect.Right, rect.Bottom);
         // On success the system owns the region.
         if (Native.SetWindowRgn(hwnd, region, true) == 0)

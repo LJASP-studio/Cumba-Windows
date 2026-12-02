@@ -13,7 +13,7 @@ namespace Cumba.Preferences;
 /// memory, diagnostics for a bug report, and quit. The Mac's update check isn't here: the
 /// Store will update the Windows version.
 /// </summary>
-internal sealed class GeneralPage(AppModel model, Action quit, PageInfo info) : SettingsPage(model, info)
+internal sealed class GeneralPage(AppModel model, Action quit, Action sayHello, PageInfo info) : SettingsPage(model, info)
 {
     private DispatcherQueueTimer? timer;
     private TextBlock? usage;
@@ -44,6 +44,7 @@ internal sealed class GeneralPage(AppModel model, Action quit, PageInfo info) : 
                 IsTextSelectionEnabled = true,
             }),
             SettingsUi.Card(L("Resource use"), usage),
+            SettingsUi.Card(L("Hello animation"), PlayButton(), L("The notch writes hello, as it does the first time Cumba starts.")),
             DiagnosticsCard()));
         ShowUsage(cpu: null);
 
@@ -53,6 +54,14 @@ internal sealed class GeneralPage(AppModel model, Action quit, PageInfo info) : 
         var last = SettingsUi.Stack(SettingsUi.Card(L("Quit Cumba"), quitButton));
         last.Margin = new Microsoft.UI.Xaml.Thickness(0, 28, 0, 0);
         column.Children.Add(last);
+    }
+
+    /// <summary>The Mac's Play: the notch writes hello again (not while it's paused or hidden).</summary>
+    private Button PlayButton()
+    {
+        var play = new Button { Content = L("Play") };
+        play.Click += (_, _) => sayHello();
+        return play;
     }
 
     /// <summary>The Mac's row: Copy Diagnostics, and once copied, that nothing personal is in it.</summary>

@@ -19,7 +19,7 @@ NASIL AÇILIR
    İlk açılış, Windows klasördeki dosyaları taradığı için yarım dakikayı bulabilir. Beklerken yeniden tıklarsan Cumba açılınca Ayarlar penceresi gelir.
 3. "Windows bilgisayarınızı korudu" uyarısı çıkarsa önce "Ek bilgi"ye, sonra "Yine de çalıştır"a tıkla. Uygulama imzasız olduğu için bu uyarı çıkıyor.
    "Yine de çalıştır" düğmesi hiç yoksa uygulamayı Akıllı Uygulama Denetimi engelliyordur. Bu ayarı değiştirme, haber ver.
-4. Ekranın üst ortasında çentik belirir. İmleci üzerine getirince panel açılır, uzaklaşınca kapanır.
+4. Ekranın üst ortasında çentik belirir. İlk açılışta altına "hello" yazar, sonra hoş geldin penceresi gelir. İmleci çentiğin üzerine getirince panel açılır, uzaklaşınca kapanır.
    Görev çubuğunun sağındaki bildirim alanında Cumba simgesi de olur. Görünmüyorsa yukarı oktaki gizli simgelere bak.
 
 WIDGET EKLEME VE SEKMELERİ DÜZENLEME
@@ -80,6 +80,7 @@ Cumba bir şey kurmaz ve Windows açılınca kendiliğinden başlamaz. Sırayla:
 
 NEYE BAKILACAK
 Genel
+- İlk açılış: "hello" akıcı yazılıyor mu, hoş geldin penceresi ardından geliyor mu? Ayarlar > Genel > Merhaba animasyonu > "Oynat" ile tekrar bak.
 - Animasyon: panel açılıp kapanırken takılma ya da titreme var mı?
 - İkinci ekran varsa: çentik hangi ekranda çıkıyor, ekranları değiştirince ya da birini çıkarınca ne oluyor?
 - Gerçek fareyle ya da dokunmatik yüzeyle çentiğin üzerine gelince panel her seferinde açılıyor mu?
