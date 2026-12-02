@@ -67,7 +67,7 @@ internal sealed class CalendarParts(PanelLook look, Localizer strings, DateTimeO
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var bar = color is { } own ? new SolidColorBrush(own.ToColor()) : Accent;
+        var bar = (e.Color ?? color) is { } own ? new SolidColorBrush(own.ToColor()) : Accent;
         row.Children.Add(new Border { Width = 3, Height = 26, CornerRadius = new CornerRadius(1.5), Background = bar, VerticalAlignment = VerticalAlignment.Center });
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(FeedWidgetParts.Label(look, e.Title, PanelLook.Caption, look.Foreground, FontWeights.Medium));

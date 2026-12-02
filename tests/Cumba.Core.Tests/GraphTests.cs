@@ -129,3 +129,41 @@ public static class GraphTests
         Expect.True(GraphJson.Error(429, null, TimeSpan.FromSeconds(3)).IsThrottled);
     }
 }
+
+public static class CalendarSourcesTests
+{
+    [Test]
+    public static void TheOneAddressOfEarlierVersionsBecomesTheFirstSource()
+    {
+        var sources = Cumba.Core.Ics.IcsSources.Read(null, oldFlag: true);
+        Expect.Equal(1, sources.Count);
+        Expect.Equal("ics", sources[0].Id);
+        Expect.Equal(0, Cumba.Core.Ics.IcsSources.Read(null, oldFlag: false).Count);
+    }
+
+    [Test]
+    public static void SourcesKeepIdsAndColorsOnlyAndDropBadOnes()
+    {
+        var id = Cumba.Core.Ics.IcsSources.NewId();
+        var written = Cumba.Core.Ics.IcsSources.Write([new(id, new HexColor(0x12, 0x34, 0x56)), new("ics", null)]);
+        var json = written.ToJsonString();
+        Expect.False(json.Contains("http", StringComparison.Ordinal), json);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json.Replace("]", ",{\"id\":\"../evil\"},{\"id\":\"" + id + "\"}]", StringComparison.Ordinal));
+        var read = Cumba.Core.Ics.IcsSources.Read(node, oldFlag: false);
+        Expect.Equal(2, read.Count);
+        Expect.Equal(new HexColor(0x12, 0x34, 0x56), read[0].Color);
+        // Without a color of its own, the second takes the palette's second.
+        Expect.Equal(Cumba.Core.Ics.IcsSources.Palette[1], Cumba.Core.Ics.IcsSources.ColorOf(read, read[1]));
+    }
+
+    [Test]
+    public static void MergedEventsAreInTimeOrder()
+    {
+        var at = new DateTimeOffset(2026, 12, 2, 9, 0, 0, TimeSpan.Zero);
+        Cumba.Core.Ics.CalendarOccurrence Event(string title, int hour, bool allDay = false) =>
+            new(title, title, at.AddHours(hour), at.AddHours(hour + 1), allDay, null, null, null);
+        var merged = Cumba.Core.Ics.CalendarDays.Merge([[Event("b", 2), Event("a", 0, allDay: true)], [Event("c", 1), Event("a2", 0)]]);
+        Expect.Equal("a,a2,c,b", string.Join(",", merged.Select(e => e.Title)));
+        Expect.Equal(2, Cumba.Core.Ics.CalendarDays.In(merged, at.AddHours(1), at.AddHours(3)).Count());
+    }
+}

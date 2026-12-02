@@ -5,21 +5,20 @@ using Windows.Security.Credentials;
 namespace Cumba.Widgets;
 
 /// <summary>
-/// The calendar's secret address, kept in Windows' Credential Locker (Credential Manager >
-/// Web Credentials, resource "Cumba Calendar"), never in settings.json or the log. Every
-/// call runs off the UI thread.
+/// The calendars' secret addresses, kept in Windows' Credential Locker (Credential Manager >
+/// Web Credentials, resource "Cumba Calendar", one entry per address under its id), never in
+/// settings.json or the log. Every call runs off the UI thread.
 /// </summary>
 internal static class CalendarSecret
 {
     public const string Resource = "Cumba Calendar";
-    private const string UserName = "ics";
 
-    /// <summary>The saved address; null when there's none or the locker can't be read.</summary>
-    public static Task<Uri?> ReadAsync() => Task.Run(() =>
+    /// <summary>The address saved under this id; null when there's none or the locker can't be read.</summary>
+    public static Task<Uri?> ReadAsync(string id) => Task.Run(() =>
     {
         try
         {
-            var credential = new PasswordVault().Retrieve(Resource, UserName);
+            var credential = new PasswordVault().Retrieve(Resource, id);
             credential.RetrievePassword();
             return IcsAddress.Normalize(credential.Password);
         }
@@ -31,17 +30,17 @@ internal static class CalendarSecret
         }
     });
 
-    /// <summary>Keeps the address in place of any earlier one; throws when the locker refuses it.</summary>
-    public static Task SaveAsync(Uri address) => Task.Run(() =>
+    /// <summary>Keeps an address under its id; throws when the locker refuses it.</summary>
+    public static Task SaveAsync(string id, Uri address) => Task.Run(() =>
     {
         var vault = new PasswordVault();
-        RemoveAll(vault);
-        vault.Add(new PasswordCredential(Resource, UserName, address.AbsoluteUri));
+        Remove(vault, id);
+        vault.Add(new PasswordCredential(Resource, id, address.AbsoluteUri));
     });
 
-    public static Task RemoveAsync() => Task.Run(() => RemoveAll(new PasswordVault()));
+    public static Task RemoveAsync(string id) => Task.Run(() => Remove(new PasswordVault(), id));
 
-    private static void RemoveAll(PasswordVault vault)
+    private static void Remove(PasswordVault vault, string id)
     {
         IReadOnlyList<PasswordCredential> saved;
         try
@@ -53,7 +52,7 @@ internal static class CalendarSecret
             // FindAllByResource throws when there are none.
             return;
         }
-        foreach (var credential in saved)
+        foreach (var credential in saved.Where(c => c.UserName == id))
         {
             try
             {

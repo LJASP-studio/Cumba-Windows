@@ -24,6 +24,21 @@ public static class CalendarDays
     }
 
     /// <summary>
+    /// Several calendars' events as one list, as the Mac shows all of its calendars: by start,
+    /// all-day ones first on their day, then by title.
+    /// </summary>
+    public static IReadOnlyList<CalendarOccurrence> Merge(IEnumerable<IEnumerable<CalendarOccurrence>> calendars) =>
+        calendars.SelectMany(c => c)
+            .OrderBy(e => e.Start)
+            .ThenByDescending(e => e.IsAllDay)
+            .ThenBy(e => e.Title, StringComparer.CurrentCulture)
+            .ToList();
+
+    /// <summary>The events of a window that touch it: started before its end and not ended before its start.</summary>
+    public static IEnumerable<CalendarOccurrence> In(IEnumerable<CalendarOccurrence> events, DateTimeOffset from, DateTimeOffset to) =>
+        events.Where(e => e.Start < to && (e.End > from || (e.End <= e.Start && e.Start >= from)));
+
+    /// <summary>
     /// When the shown events next look different: an event ends (and dims or leaves), Join
     /// appears, or the day turns. The widget sets one timer for it instead of checking.
     /// </summary>

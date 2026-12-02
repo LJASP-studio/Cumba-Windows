@@ -54,6 +54,8 @@ internal sealed class AppHost
             model.SetLayout(files.Layout);
         }
 
+        // The sign-in library comes with the Entra registration; until then the account says so.
+        var account = new Account.MicrosoftAccount(backend: null);
         live = new LiveActivities(queue);
         media = new MediaService(queue, model, live);
         indicators = new SystemIndicators(queue, model, live);
@@ -95,6 +97,7 @@ internal sealed class AppHost
         pomodoro.Start();
         keepAwake.Start();
         clipboard.Start();
+        _ = account.RestoreAsync();
         calendar.Start();
         hub.Start();
         if (LaunchOptions.Current.FakeAgents)

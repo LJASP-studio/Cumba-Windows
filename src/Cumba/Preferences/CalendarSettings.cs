@@ -8,9 +8,9 @@ using Microsoft.UI.Xaml.Controls;
 namespace Cumba.Preferences;
 
 /// <summary>
-/// Settings > Widgets > Calendar: the published calendar's secret address (pasted once, kept
-/// in Windows' Credential Locker, shown nowhere afterwards), the meeting reminder and what
-/// goes out.
+/// Settings > Calendar: the Microsoft account for the Outlook calendars, the published
+/// calendars' secret addresses (each pasted once, kept in Windows' Credential Locker, shown
+/// nowhere afterwards, each in its own color), the meeting reminder and what goes out.
 /// </summary>
 internal static class CalendarSettings
 {
@@ -20,9 +20,28 @@ internal static class CalendarSettings
         {
             yield break;
         }
-        if (feed.HasAddress)
+        yield return AccountCards.Build(c.Model, [Account.GraphApp.Scopes.Calendar], () => feed.SetOutlook(true), c.Rebuild);
+        if (feed.UsesOutlook && feed.OutlookFailed && !feed.IsLoading)
         {
-            yield return Saved(c, feed);
+            yield return SettingsUi.Secondary(c.L("win-calendar-unavailable"));
+        }
+        var sources = feed.Sources;
+        foreach (var source in sources)
+        {
+            yield return Saved(c, feed, sources, source);
+        }
+        if (sources.Count == 0)
+        {
+            var help = SettingsUi.Secondary(c.L("win-calendar-ics-help"));
+            help.Margin = new Thickness(1, 8, 0, 4);
+            yield return help;
+        }
+        if (sources.Count < IcsSources.Max)
+        {
+            yield return Address(c, feed, sources.Count == 0 ? c.L("win-calendar-ics-field") : c.L("win-calendar-add-address"));
+        }
+        if (feed.HasSource)
+        {
             var minutes = (int)c.Model.Settings.GetNumber(CalendarFeed.ReminderKey, 0);
             var choices = CalendarDays.ReminderChoices;
             var labels = choices.Select(m => m == 0 ? c.L("Off") : c.Model.Strings.Format("%lld min before", m));
@@ -30,20 +49,17 @@ internal static class CalendarSettings
             yield return SettingsUi.Card(c.L("Meeting reminder"), SettingsUi.Combo(labels, selected, index =>
                 c.Edit(() => c.Model.Update(s => s.WithValue(CalendarFeed.ReminderKey, (double)choices[index]), ModelChange.Widgets))));
         }
-        else
-        {
-            var help = SettingsUi.Secondary(c.L("win-calendar-ics-help"));
-            help.Margin = new Thickness(1, 0, 0, 4);
-            yield return help;
-            yield return Address(c, feed);
-        }
         var note = SettingsUi.Secondary(c.L("win-calendar-ics-privacy"));
         note.Margin = new Thickness(1, 4, 0, 0);
         yield return note;
+        if (feed.UsesOutlook)
+        {
+            yield return AccountCards.Privacy(c.Model);
+        }
     }
 
     /// <summary>The field to paste the address into, and Save.</summary>
-    private static Border Address(WidgetSettingsContext c, CalendarFeed feed)
+    private static Border Address(WidgetSettingsContext c, CalendarFeed feed, string title)
     {
         var field = new PasswordBox { PlaceholderText = "https://…", Width = 280, MaxLength = IcsAddress.MaxLength };
         AutomationProperties.SetName(field, c.L("win-calendar-ics-field"));
@@ -64,7 +80,7 @@ internal static class CalendarSettings
             string? problem = null;
             try
             {
-                if (!await feed.SaveAddressAsync(field.Password))
+                if (!await feed.AddAddressAsync(field.Password))
                 {
                     problem = c.L("win-calendar-ics-invalid");
                 }
@@ -82,7 +98,7 @@ internal static class CalendarSettings
                 return;
             }
             field.Password = "";
-            c.Rebuild("calendar-remove");
+            c.Rebuild("calendar-field");
         }
         save.Click += (_, _) => Save();
         field.KeyDown += (_, e) =>
@@ -96,27 +112,29 @@ internal static class CalendarSettings
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         row.Children.Add(field);
         row.Children.Add(save);
-        var card = SettingsUi.Card(c.L("win-calendar-ics-field"), row);
+        var card = SettingsUi.Card(title, row);
         var stack = new StackPanel { Spacing = 6 };
         stack.Children.Add(card);
         stack.Children.Add(error);
         return new Border { Child = stack };
     }
 
-    /// <summary>The address is saved: how the calendar is doing, and Remove.</summary>
-    private static Border Saved(WidgetSettingsContext c, CalendarFeed feed)
+    /// <summary>A saved address: its name once read (or that it couldn't be), its color, and Remove.</summary>
+    private static Border Saved(WidgetSettingsContext c, CalendarFeed feed, IReadOnlyList<IcsSource> sources, IcsSource source)
     {
-        var status = SettingsUi.Secondary(Status(c, feed));
+        var status = SettingsUi.Secondary(Status(c, feed, source.Id));
         status.VerticalAlignment = VerticalAlignment.Center;
-        status.MaxWidth = 260;
+        status.MaxWidth = 200;
+        var color = SettingsUi.ColorButton(IcsSources.ColorOf(sources, source), picked => c.Edit(() => feed.SetColor(source.Id, picked)));
+        AutomationProperties.SetName(color, c.L("win-calendar-color"));
         var remove = new Button { Content = c.L("Remove") };
-        AutomationProperties.SetAutomationId(remove, "calendar-remove");
+        AutomationProperties.SetAutomationId(remove, "calendar-remove-" + source.Id);
         remove.Click += async (_, _) =>
         {
             remove.IsEnabled = false;
             try
             {
-                await feed.RemoveAddressAsync();
+                await feed.RemoveAddressAsync(source.Id);
             }
             catch (Exception e)
             {
@@ -126,15 +144,16 @@ internal static class CalendarSettings
         };
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         row.Children.Add(status);
+        row.Children.Add(color);
         row.Children.Add(remove);
-        var card = SettingsUi.Card(c.L("win-calendar-ics-connected"), row);
+        var card = SettingsUi.Card(feed.NameOf(source.Id) ?? c.L("win-calendar-ics-connected"), row);
         // The status follows the feed while the page is open.
-        void Update() => status.Text = Status(c, feed);
+        void Update() => status.Text = Status(c, feed, source.Id);
         card.Loaded += (_, _) => feed.Changed += Update;
         card.Unloaded += (_, _) => feed.Changed -= Update;
         return card;
     }
 
-    private static string Status(WidgetSettingsContext c, CalendarFeed feed) =>
-        feed.Failed && !feed.IsLoading ? c.L("win-calendar-unavailable") : feed.Calendar?.Name ?? "";
+    private static string Status(WidgetSettingsContext c, CalendarFeed feed, string id) =>
+        feed.FailedToRead(id) && !feed.IsLoading ? c.L("win-calendar-unavailable") : "";
 }

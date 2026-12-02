@@ -29,7 +29,7 @@ internal sealed class CalendarWidget : PanelWidget
     private int pickRun;
 
     /// <summary>Settings at the Calendar section: the secret address field, or Remove once one is saved.</summary>
-    private const string SettingsTarget = "widget.calendar/calendar-field,calendar-remove";
+    private const string SettingsTarget = "widget.calendar/account-connect,calendar-field";
 
     public static WidgetInfo Info { get; } = new(
         "calendar", "Calendar", "Today's and tomorrow's events", "calendar",
@@ -112,7 +112,7 @@ internal sealed class CalendarWidget : PanelWidget
         }
         Children.Clear();
         refresh.Cancel();
-        if (!feed.HasAddress || feed.Calendar is null)
+        if (!feed.HasSource || !feed.HasData)
         {
             Children.Add(Setup(look));
             return;
@@ -122,7 +122,7 @@ internal sealed class CalendarWidget : PanelWidget
             ? feed.Upcoming.Where(e => e.End > now || (e.End <= e.Start && e.Start >= now)).ToList()
             : pickedEvents.ToList();
         var shown = pickedDay ?? Today;
-        var parts = new CalendarParts(look, strings, now, feed.Calendar.Color);
+        var parts = new CalendarParts(look, strings, now);
         Children.Add(IsDetailed ? Detailed(parts, shown, events) : Compact(parts, shown, events));
         if (IsOnScreen)
         {
@@ -183,7 +183,7 @@ internal sealed class CalendarWidget : PanelWidget
     {
         var stack = new StackPanel { Spacing = 6 };
         stack.Children.Add(FeedWidgetParts.Header(look, SymbolMap.Glyph("calendar", filled: true), strings["Calendar"], ThemeLook.SystemRed.ToColor()));
-        if (!feed.HasAddress)
+        if (!feed.HasSource)
         {
             stack.Children.Add(FeedWidgetParts.Note(look, strings["See today's and tomorrow's events here."]));
             stack.Children.Add(FeedWidgetParts.TextButton(look, strings["win-calendar-connect"], prominent: true, () => context.OpenSettings(SettingsTarget)));

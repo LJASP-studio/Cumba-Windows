@@ -1,3 +1,4 @@
+using Cumba.Account;
 using Cumba.Core.Ics;
 using Cumba.Live;
 using Cumba.Shell;
@@ -6,18 +7,20 @@ using Microsoft.UI.Dispatching;
 namespace Cumba.Widgets;
 
 /// <summary>
-/// The calendar behind the Calendar widget, on the UI thread: a published calendar's secret
-/// ICS address (Outlook.com or Google, no account), read at most every 15 minutes while the
-/// widget is on screen, and once at start when it's in a tab. The last good copy stays in
-/// memory, so other days and the meeting reminder need no request. Nothing goes out while
-/// the widget isn't in a tab. --fake-calendar uses a built-in sample instead.
+/// The calendars behind the Calendar widget, on the UI thread, shown together as the Mac
+/// shows all of its calendars: the connected Microsoft account's Outlook calendars, and any
+/// published calendars' secret ICS addresses (Google, iCloud, Outlook.com), each in its own
+/// color. They're read at most every 15 minutes while the widget is on screen, and once at
+/// start when it's in a tab; the last good copies stay in memory, so other days and the
+/// meeting reminder need no request. Nothing goes out while the widget isn't in a tab.
+/// --fake-calendar uses a built-in sample instead.
 /// </summary>
-internal sealed class CalendarFeed
+internal sealed partial class CalendarFeed
 {
     public const string Kind = "calendar";
-    /// <summary>Only whether an address is saved; the address itself is in the Credential Locker.</summary>
-    public const string AddressSetKey = "calendar.icsAddressSet";
     public const string ReminderKey = "calendar.reminderMinutes";
+    /// <summary>The Outlook calendars are shown (set when the account is connected from the calendar's settings).</summary>
+    public const string OutlookKey = "calendar.outlook";
 
     private const int MaxBytes = 10 * 1024 * 1024;
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(15);
@@ -27,6 +30,10 @@ internal sealed class CalendarFeed
     private readonly CalendarReminder reminder;
     private readonly HashSet<object> viewers = [];
     private readonly bool fake = LaunchOptions.Current.FakeCalendar;
+    private readonly Dictionary<string, IcsCalendar> ics = [];
+    private readonly HashSet<string> failedSources = [];
+    private readonly OutlookCalendar outlook = new();
+    private bool outlookLoaded;
     private DateTimeOffset? fetchedAt;
     private DateTimeOffset? failedAt;
     private DateOnly upcomingDay;
@@ -53,18 +60,41 @@ internal sealed class CalendarFeed
     /// <summary>Anything shown changed; on the UI thread.</summary>
     public event Action? Changed;
 
-    public bool HasAddress => fake || model.Settings.GetFlag(AddressSetKey, false);
+    /// <summary>The saved ICS addresses (ids and colors; the addresses are in the Credential Locker).</summary>
+    public IReadOnlyList<IcsSource> Sources =>
+        IcsSources.Read(model.Settings.GetNode(IcsSources.Key), model.Settings.GetFlag(IcsSources.OldFlagKey, false));
 
-    /// <summary>The last calendar read well; null before the first.</summary>
-    public IcsCalendar? Calendar { get; private set; }
+    /// <summary>What's read: the saved addresses, or the sample with --fake-calendar.</summary>
+    private IReadOnlyList<IcsSource> ReadSources => fake ? [new IcsSource(SampleId, null)] : Sources;
 
-    /// <summary>Today's and tomorrow's events from the last calendar, as of when they were worked out.</summary>
+    private const string SampleId = "ics";
+
+    /// <summary>The Outlook calendars are on and the account allows reading them.</summary>
+    public bool UsesOutlook =>
+        model.Settings.GetFlag(OutlookKey, false) && MicrosoftAccount.Shared is { State: AccountState.SignedIn } account
+        && account.Has(GraphApp.Scopes.Calendar);
+
+    /// <summary>A calendar to read: the account's, an address, or the sample.</summary>
+    public bool HasSource => fake || UsesOutlook || Sources.Count > 0;
+
+    /// <summary>At least one calendar was read well.</summary>
+    public bool HasData => ics.Count > 0 || outlookLoaded;
+
+    /// <summary>Today's and tomorrow's events from every calendar, as of when they were worked out.</summary>
     public IReadOnlyList<CalendarOccurrence> Upcoming { get; private set; } = [];
 
     public bool IsLoading => fetching;
 
-    /// <summary>The last request failed (the calendar shown, if any, is older).</summary>
-    public bool Failed { get; private set; }
+    /// <summary>The last read of some calendar failed (what's shown of it, if anything, is older).</summary>
+    public bool Failed => failedSources.Count > 0;
+
+    /// <summary>The name an ICS feed gives itself, once read.</summary>
+    public string? NameOf(string sourceId) => ics.GetValueOrDefault(sourceId)?.Name;
+
+    public bool FailedToRead(string sourceId) => failedSources.Contains(sourceId);
+
+    /// <summary>The Outlook calendars' last read failed.</summary>
+    public bool OutlookFailed => failedSources.Contains(OutlookId);
 
     /// <summary>Minutes before a meeting to count down beside the notch; 0 is off.</summary>
     public int ReminderMinutes
@@ -76,12 +106,18 @@ internal sealed class CalendarFeed
         }
     }
 
+    private const string OutlookId = "outlook";
+
     private bool InTab => model.Layout.Tabs.Any(t => t.Widgets.Contains(Kind));
 
-    /// <summary>Once at start: read the calendar if the widget is in a tab and an address is saved.</summary>
+    /// <summary>Once at start: read the calendars if the widget is in a tab and has some.</summary>
     public void Start()
     {
-        if (InTab && HasAddress)
+        if (MicrosoftAccount.Shared is { } account)
+        {
+            account.Changed += OnAccountChanged;
+        }
+        if (InTab && HasSource)
         {
             Fetch();
         }
@@ -94,7 +130,7 @@ internal sealed class CalendarFeed
             return;
         }
         var now = DateTimeOffset.Now;
-        if (HasAddress && !fetching && !(fetchedAt is { } at && now - at < RefreshInterval && now >= at)
+        if (HasSource && !fetching && !(fetchedAt is { } at && now - at < RefreshInterval && now >= at)
             && !(failedAt is { } failed && now - failed < RetryAfterFailure && now >= failed))
         {
             Fetch();
@@ -105,65 +141,72 @@ internal sealed class CalendarFeed
         }
     }
 
-    /// <summary>Every event of one day, ended ones too, from the calendar in memory.</summary>
-    public Task<IReadOnlyList<CalendarOccurrence>> DayAsync(DateOnly day)
+    /// <summary>Every event of one day, ended ones too: from memory, or for Outlook read now if that day isn't loaded.</summary>
+    public async Task<IReadOnlyList<CalendarOccurrence>> DayAsync(DateOnly day)
     {
-        if (Calendar is not { } calendar)
-        {
-            return Task.FromResult<IReadOnlyList<CalendarOccurrence>>([]);
-        }
         var local = TimeZoneInfo.Local;
-        return Task.Run(() =>
+        var (from, to) = CalendarDays.Window(day, local);
+        if (UsesOutlook && outlookLoaded && !outlook.Covers(from, to))
         {
-            var (from, to) = CalendarDays.Window(day, local);
-            return calendar.Occurrences(from, to, local);
-        });
+            // The whole month around it, so the next days the strip shows are there too.
+            var month = new DateOnly(day.Year, day.Month, 1);
+            var (monthFrom, _) = CalendarDays.Window(month, local);
+            var (_, monthTo) = CalendarDays.Window(month.AddMonths(1).AddDays(-1), local);
+            try
+            {
+                await outlook.LoadAsync(monthFrom, monthTo, local);
+            }
+            catch (Exception e)
+            {
+                Log.Write($"outlook day failed: {e.GetType().Name}");
+            }
+        }
+        var calendars = ics.ToList();
+        var sources = ReadSources;
+        var outlookEvents = UsesOutlook && outlook.Covers(from, to) ? outlook.Events(from, to).ToList() : [];
+        return await Task.Run(() => CalendarDays.Merge(
+            calendars.Select(c => Colored(c.Value.Occurrences(from, to, local), sources, c.Key)).Append(outlookEvents)));
     }
 
     /// <summary>The list again if the day turned since it was worked out (the widget asks at its timer).</summary>
     public void Touch()
     {
-        if (Calendar is not null && upcomingDay != DateOnly.FromDateTime(DateTime.Now))
+        if (HasData && upcomingDay != DateOnly.FromDateTime(DateTime.Now))
         {
             RefreshUpcoming();
         }
     }
 
-    /// <summary>From Settings: checks and keeps a new address, then reads it. False when it isn't an https or webcal address.</summary>
-    public async Task<bool> SaveAddressAsync(string text)
-    {
-        if (IcsAddress.Normalize(text) is not { } address)
-        {
-            return false;
-        }
-        await CalendarSecret.SaveAsync(address);
-        Forget();
-        model.Update(s => s.WithValue(AddressSetKey, true), ModelChange.Widgets);
-        Log.Write($"calendar address saved");
-        Fetch();
-        return true;
-    }
-
-    public async Task RemoveAddressAsync()
-    {
-        await CalendarSecret.RemoveAsync();
-        Forget();
-        model.Update(s => s.WithValue(AddressSetKey, false), ModelChange.Widgets);
-        Log.Write($"calendar address removed");
-        Changed?.Invoke();
-    }
-
-    /// <summary>Drops the calendar in memory and anything on its way in.</summary>
+    /// <summary>Drops every calendar in memory and anything on its way in.</summary>
     private void Forget()
     {
         generation++;
         fetching = false;
-        Calendar = null;
+        ics.Clear();
+        outlook.Clear();
+        outlookLoaded = false;
+        failedSources.Clear();
         Upcoming = [];
         fetchedAt = null;
         failedAt = null;
-        Failed = false;
         reminder.Update(null, 0);
+    }
+
+    private void OnAccountChanged()
+    {
+        if (!UsesOutlook && outlookLoaded)
+        {
+            // Disconnected: the account's events go with it.
+            outlook.Clear();
+            outlookLoaded = false;
+            failedSources.Remove(OutlookId);
+            RefreshUpcoming();
+            Changed?.Invoke();
+        }
+        else if (UsesOutlook && !outlookLoaded && InTab)
+        {
+            Fetch();
+        }
     }
 
     private void OnModelChanged(ModelChange what)
@@ -171,7 +214,7 @@ internal sealed class CalendarFeed
         if ((what & ModelChange.Tabs) != 0)
         {
             var inTab = InTab;
-            if (inTab && !wasInTab && HasAddress)
+            if (inTab && !wasInTab && HasSource)
             {
                 // Added to a tab: read once, as at start.
                 Fetch();
@@ -186,91 +229,18 @@ internal sealed class CalendarFeed
         }
         if ((what & ModelChange.Widgets) != 0)
         {
-            reminder.Update(Calendar is null ? null : Upcoming, ReminderMinutes);
+            reminder.Update(HasData ? Upcoming : null, ReminderMinutes);
         }
     }
 
-    private async void Fetch()
+    private static IEnumerable<CalendarOccurrence> Colored(IEnumerable<CalendarOccurrence> events, IReadOnlyList<IcsSource> sources, string id)
     {
-        if (fetching || !InTab)
+        var source = sources.FirstOrDefault(s => s.Id == id);
+        if (source is null)
         {
-            return;
+            return [];
         }
-        fetching = true;
-        var run = ++generation;
-        Changed?.Invoke();
-        try
-        {
-            var now = DateTimeOffset.Now;
-            var local = TimeZoneInfo.Local;
-            var address = fake ? null : await CalendarSecret.ReadAsync();
-            if (!fake && address is null)
-            {
-                throw new InvalidOperationException("No saved address.");
-            }
-            var (calendar, upcoming) = await Task.Run(async () =>
-            {
-                var text = fake ? CalendarSample.Feed(now, local) : await FeedHttp.GetStringAsync(address!, MaxBytes);
-                if (!IcsAddress.LooksLikeCalendar(text))
-                {
-                    throw new InvalidDataException("Not a calendar.");
-                }
-                // A year back is enough for any day the widget can show.
-                var read = IcsCalendar.Parse(text, now.AddYears(-1), local);
-                return (read, CalendarDays.Upcoming(read, now, local));
-            });
-            if (run != generation)
-            {
-                return;
-            }
-            Calendar = calendar;
-            Upcoming = upcoming;
-            upcomingDay = DateOnly.FromDateTime(now.LocalDateTime);
-            fetchedAt = now;
-            failedAt = null;
-            Failed = false;
-            Log.Write($"calendar read: {calendar.EventCount} events");
-        }
-        catch (Exception e)
-        {
-            if (run != generation)
-            {
-                return;
-            }
-            Failed = true;
-            failedAt = DateTimeOffset.Now;
-            Log.Write($"calendar request failed: {FeedHttp.Describe(e)}");
-        }
-        fetching = false;
-        reminder.Update(Calendar is null ? null : Upcoming, ReminderMinutes);
-        Changed?.Invoke();
-    }
-
-    /// <summary>Works out today's and tomorrow's events again from the calendar in memory.</summary>
-    private async void RefreshUpcoming()
-    {
-        if (Calendar is not { } calendar)
-        {
-            return;
-        }
-        var run = generation;
-        var now = DateTimeOffset.Now;
-        var local = TimeZoneInfo.Local;
-        try
-        {
-            var upcoming = await Task.Run(() => CalendarDays.Upcoming(calendar, now, local));
-            if (run != generation || Calendar != calendar)
-            {
-                return;
-            }
-            Upcoming = upcoming;
-            upcomingDay = DateOnly.FromDateTime(now.LocalDateTime);
-            reminder.Update(Upcoming, ReminderMinutes);
-            Changed?.Invoke();
-        }
-        catch (Exception e)
-        {
-            Log.Write($"calendar events failed: {e.GetType().Name}");
-        }
+        var color = IcsSources.ColorOf(sources, source);
+        return events.Select(e => e with { Color = color, Id = id + "/" + e.Id });
     }
 }
