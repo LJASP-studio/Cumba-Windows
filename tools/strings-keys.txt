@@ -436,3 +436,7 @@ disableAllHooks is on in settings.json, so Claude Code ignores every hook.
 Context and Limits
 Status line
 Claude Code tells only its status line how full the context is and how much of your plan's limits you've used. Installing adds a small command to the status line that passes these to Cumba and then runs your own status line command, so it looks as before. Terminal sessions only; limits show for Claude subscriptions.
+Scripts
+Let scripts show activities in the notch
+Copy Token
+Copy Example Command

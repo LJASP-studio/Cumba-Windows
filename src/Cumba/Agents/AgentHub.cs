@@ -21,7 +21,8 @@ internal enum PipeState
 /// agents on the UI thread and sends back what they answer. A permission request keeps its
 /// hook waiting until the user decides; if the hook goes away first (the agent timed out or
 /// was closed), the request is cancelled. Event bodies stay in memory and are never logged.
-/// As on the Mac, the pipe is open only while some agent has Cumba's hooks installed.
+/// Scripts' activities (<c>Cumba.exe --activity</c>) come the same way. As on the Mac, the
+/// pipe is open only while some agent has Cumba's hooks installed or scripts are on.
 /// </summary>
 internal sealed class AgentHub
 {
@@ -33,14 +34,21 @@ internal sealed class AgentHub
     private readonly DispatcherQueue queue;
     private readonly Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive;
     private readonly Action<string> statusLine;
+    private readonly Func<string?, byte[], int> activity;
     private CancellationTokenSource? running;
+    private bool hooksInstalled;
+    private bool scriptsEnabled;
 
     /// <param name="statusLine">Gets the input of Claude Code's status line (the bridge), on the UI thread.</param>
-    public AgentHub(DispatcherQueue queue, Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive, Action<string> statusLine)
+    /// <param name="activity">Gets a script's token and activity on the UI thread and answers with its exit code.</param>
+    public AgentHub(
+        DispatcherQueue queue, Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive,
+        Action<string> statusLine, Func<string?, byte[], int> activity)
     {
         this.queue = queue;
         this.receive = receive;
         this.statusLine = statusLine;
+        this.activity = activity;
         Shared = this;
     }
 
@@ -52,10 +60,23 @@ internal sealed class AgentHub
     /// <summary><see cref="State"/> changed; on the UI thread.</summary>
     public event Action? StateChanged;
 
-    /// <summary>Opens the pipe when hooks are installed for either agent, closes it when none are.</summary>
+    /// <summary>Hooks are installed for either agent, or for none.</summary>
     public void SetHooksInstalled(bool installed)
     {
-        if (installed)
+        hooksInstalled = installed;
+        Update();
+    }
+
+    /// <summary>Settings > Connections > Scripts was turned on or off.</summary>
+    public void SetScriptsEnabled(bool enabled)
+    {
+        scriptsEnabled = enabled;
+        Update();
+    }
+
+    private void Update()
+    {
+        if (hooksInstalled || scriptsEnabled)
         {
             Start();
         }
@@ -74,7 +95,7 @@ internal sealed class AgentHub
         running.Cancel();
         running.Dispose();
         running = null;
-        Log.Write($"agent hooks stopped");
+        Log.Write($"pipe stopped");
         SetState(PipeState.Stopped);
     }
 
@@ -107,7 +128,7 @@ internal sealed class AgentHub
             return;
         }
         State = state;
-        Log.Write($"agent hooks {state}");
+        Log.Write($"pipe {state}");
         StateChanged?.Invoke();
     }
 
@@ -164,7 +185,13 @@ internal sealed class AgentHub
                 {
                     return;
                 }
-                if (request.IsStatusLine)
+                if (request.Kind == RequestKind.Activity)
+                {
+                    var code = await OnUiThread(() => activity(request.Token, body));
+                    await HookPipe.WriteFrameAsync(pipe, HookPipe.Utf8.GetBytes(code.ToString(System.Globalization.CultureInfo.InvariantCulture)), stopping);
+                    return;
+                }
+                if (request.Kind == RequestKind.StatusLine)
                 {
                     // Nothing to answer: the status line goes on with the user's own command.
                     var input = HookPipe.Utf8.GetString(body);
@@ -175,7 +202,7 @@ internal sealed class AgentHub
                 using var gone = CancellationTokenSource.CreateLinkedTokenSource(stopping);
                 // The hook sends nothing more; a read that ends means it went away.
                 _ = WatchAsync(pipe, gone);
-                var answer = await OnUiThread(request.Agent, HookPipe.Utf8.GetString(body), request.Origin, gone.Token);
+                var answer = await OnUiThread(request.Agent!.Value, HookPipe.Utf8.GetString(body), request.Origin, gone.Token);
                 await HookPipe.WriteFrameAsync(pipe, HookPipe.Utf8.GetBytes(answer), stopping);
             }
             catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException)
@@ -230,21 +257,61 @@ internal sealed class AgentHub
         return done.Task;
     }
 
-    private static (AgentKind Agent, AgentOrigin Origin, bool IsStatusLine)? Parse(byte[] header)
+    private enum RequestKind
+    {
+        Hook,
+        StatusLine,
+        Activity,
+    }
+
+    /// <param name="Agent">Null only for a script's activity.</param>
+    private sealed record Request(RequestKind Kind, AgentKind? Agent, AgentOrigin Origin, string? Token);
+
+    private static Request? Parse(byte[] header)
     {
         try
         {
-            if (JsonNode.Parse(header) is not JsonObject obj || AgentKinds.FromKey((string?)obj["agent"]) is not { } agent)
+            if (JsonNode.Parse(header) is not JsonObject obj)
+            {
+                return null;
+            }
+            var kind = obj["kind"] is JsonValue k && k.TryGetValue<string>(out var text) ? text : null;
+            if (kind == "activity")
+            {
+                var token = obj["token"] is JsonValue t && t.TryGetValue<string>(out var value) ? value : null;
+                return new Request(RequestKind.Activity, null, new AgentOrigin(0, null), token);
+            }
+            if (AgentKinds.FromKey((string?)obj["agent"]) is not { } agent)
             {
                 return null;
             }
             var window = obj["window"] is JsonValue w && w.TryGetValue<long>(out var handle) ? (nint)handle : 0;
             var app = obj["app"] is JsonValue a && a.TryGetValue<string>(out var name) && name.Length <= 64 ? name : null;
-            return (agent, new AgentOrigin(window, app), (string?)obj["kind"] == "status");
+            return new Request(kind == "status" ? RequestKind.StatusLine : RequestKind.Hook, agent, new AgentOrigin(window, app), null);
         }
         catch (Exception)
         {
             return null;
         }
+    }
+
+    private Task<T> OnUiThread<T>(Func<T> work)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!queue.TryEnqueue(() =>
+        {
+            try
+            {
+                done.TrySetResult(work());
+            }
+            catch (Exception e)
+            {
+                done.TrySetException(e);
+            }
+        }))
+        {
+            done.TrySetCanceled();
+        }
+        return done.Task;
     }
 }

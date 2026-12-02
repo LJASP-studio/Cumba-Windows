@@ -77,7 +77,9 @@ internal sealed class AppHost
         var todos = services.Add(new Widgets.Todos.TodoFeed(queue, model));
         var notes = services.Add(new Widgets.Notes.NotesFeed(queue, model));
         services.Add(new Widgets.LyricsFeed(media));
-        hub = new Agents.AgentHub(queue, agents.ReceiveAsync, agents.ReceiveStatusLine);
+        var scripts = new Scripts.ScriptService(model, live);
+        hub = new Agents.AgentHub(queue, agents.ReceiveAsync, agents.ReceiveStatusLine, scripts.Receive);
+        scripts.EnabledChanged += hub.SetScriptsEnabled;
         notch = new NotchWindow(model, live, services, media, ShowSettings);
         notch.MenuRequested += ShowMenu;
         tray.MenuRequested += (x, y) => ShowMenu(x, y, null);
@@ -118,6 +120,7 @@ internal sealed class AppHost
             Greet();
         }
         _ = CheckHooksAsync();
+        _ = scripts.StartAsync();
     }
 
     /// <summary>

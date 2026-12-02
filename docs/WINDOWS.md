@@ -43,6 +43,14 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 - Open brings forward the window the session runs in: the console's own window, or the Windows Terminal window that holds it (found through the console the agent writes to, so the right one of several). In Windows Terminal it also selects the session's tab through UI Automation when exactly one tab's title holds the session's title. In VS Code, other editors and the Claude desktop app only the window comes forward.
 - Context and limits, as on the Mac: Settings > Agents installs a status line bridge in Claude Code's settings after the same review. `statusLine.command` becomes `Cumba.exe --status-line --then <Base64 of the previous command>` (forward slashes, a path without spaces). It opens no window: it hands the input to Cumba over the pipe and runs the previous command with the same input in the shell that ran it (Git Bash, or PowerShell, which doesn't wait for a windowed program and has usually exited by then), passing its output through as it is. It always exits with 0. Remove puts the previous command back.
 
+## Scripts
+
+- Settings > Connections > Scripts, off by default, as on the Mac. The Mac's `POST /activity` on its socket is `Cumba.exe --activity` here, with the same fields as arguments (`--id`, `--title`, `--symbol`, `--progress`, `--duration`, `--remove`) or the Mac's JSON on its input. It reaches Cumba over the agents' pipe, which only programs running as you can open, and needs the scripts' own token (`--token` or `CUMBA_SCRIPT_TOKEN`). The token is kept in Windows' Credential Locker ("Cumba Scripts").
+- The rules are the Mac's: an id of 1 to 40 letters, digits, dots, underscores or hyphens; the title cleaned and cut at 60 characters; progress from 0 to 1 shows a bar instead of the title; 1 to 3600 seconds, 10 by default. The exit code stands for the Mac's answer: 0 shown, renewed or removed (also when Cumba isn't running), 2 a bad request, 3 a wrong token, 4 scripts are off.
+- Symbols are SF Symbol names, drawn with the closest Segoe Fluent icon for the common ones; any other is the terminal, as an unknown name is on the Mac.
+- Copy Token and Copy Example Command keep the copy out of Windows' clipboard history and cloud sync and clear it after 60 seconds. The example is a PowerShell line. PowerShell doesn't wait for a windowed program, so a script that needs the exit code runs `Start-Process -Wait -PassThru` or calls it from a batch file.
+- No YouTube extension: Windows' media controls already show YouTube from any browser.
+
 ## Widgets
 
 - **Not on Windows:** Notes and To-dos. On the Mac they use Apple Notes and Reminders; their Windows counterparts can only be reached by signing in to a Microsoft account, and Cumba asks for no account.

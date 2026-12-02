@@ -14,6 +14,11 @@ public static class Program
         {
             return Agents.HookClient.Run(agent);
         }
+        // A script's activity beside the notch (Settings > Connections > Scripts): no window.
+        if (args is ["--activity", .. var activity])
+        {
+            return Scripts.ActivityClient.Run(activity);
+        }
         // Claude Code's status line, once the bridge is installed: no window either.
         if (args is ["--status-line", ..])
         {

@@ -50,7 +50,7 @@ internal sealed class SettingsWindow : Window
         widgetPages = WidgetRegistry.All.Where(i => i.Settings is not null)
             .Select(i => new WidgetSettingsPage(model, WidgetSettingsPage.Describe(i, model.Strings), i))
             .ToList();
-        List<SettingsPage> features = [new AgentsPage(model, Info("agents"))];
+        List<SettingsPage> features = [new AgentsPage(model, Info("agents")), new ConnectionsPage(model, Info("connections"))];
         pages = [.. main, new WidgetsPage(model, Info("widgets")), .. widgetPages, .. features];
         foreach (var page in pages)
         {
@@ -172,6 +172,8 @@ internal sealed class SettingsWindow : Window
                 strings["Your tabs and the widgets in them, and every widget there is."]),
             "agents" => new PageInfo(key, "\uE99A", Color.FromArgb(255, 0xAF, 0x52, 0xDE), strings["Agents"],
                 strings["Follow Claude Code and Codex in the notch and answer their requests."]),
+            "connections" => new PageInfo(key, "\uE71B", Color.FromArgb(255, 0x32, 0xAD, 0xE6), strings["Connections"],
+                strings["win-connections-summary"]),
             "behavior" => new PageInfo(key, "", Color.FromArgb(255, 0xFF, 0x95, 0x00), strings["Behavior"],
                 strings["How the panel opens and closes."]),
             "displays" => new PageInfo(key, "", Color.FromArgb(255, 0x00, 0x7A, 0xFF), strings["Displays"],

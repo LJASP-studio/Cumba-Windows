@@ -850,6 +850,20 @@
       "es-419": "Copiar diagnóstico",
       "fr": "Copier les diagnostics"
     },
+    "Copy Example Command": {
+      "en": "Copy Example Command",
+      "tr": "Örnek Komutu Kopyala",
+      "es": "Copiar comando de ejemplo",
+      "es-419": "Copiar comando de ejemplo",
+      "fr": "Copier un exemple de commande"
+    },
+    "Copy Token": {
+      "en": "Copy Token",
+      "tr": "Token'ı Kopyala",
+      "es": "Copiar token",
+      "es-419": "Copiar token",
+      "fr": "Copier le jeton"
+    },
     "Copy again": {
       "en": "Copy again",
       "tr": "Yeniden kopyala",
@@ -1276,6 +1290,13 @@
       "es": "Abrir al iniciar sesión",
       "es-419": "Abrir al iniciar sesión",
       "fr": "Ouvrir à la connexion"
+    },
+    "Let scripts show activities in the notch": {
+      "en": "Let scripts show activities in the notch",
+      "tr": "Script'lerin notch'ta etkinlik göstermesine izin ver",
+      "es": "Permitir que los scripts muestren actividades en la muesca",
+      "es-419": "Permitir que los scripts muestren actividades en la muesca",
+      "fr": "Autoriser les scripts à afficher des activités dans l’encoche"
     },
     "Limit": {
       "en": "Limit",
@@ -2018,6 +2039,13 @@
       "es": "Texto",
       "es-419": "Texto",
       "fr": "Texte"
+    },
+    "Scripts": {
+      "en": "Scripts",
+      "tr": "Script'ler",
+      "es": "Scripts",
+      "es-419": "Scripts",
+      "fr": "Scripts"
     },
     "Scroll to the end to allow it.": {
       "en": "Scroll to the end to allow it.",
