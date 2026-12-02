@@ -23,8 +23,21 @@ LANGUAGES = ["en", "tr", "es", "es-419", "fr"]
 SPECIFIER = re.compile(r"%(?:(\d+)\$)?(?:ll|l|h)?([@dDuUxXoOfFeEgGcCsSp%])")
 
 
-def to_dotnet(text):
-    """Mac format string -> .NET composite format string."""
+PLACEHOLDER = re.compile(r"\{(\d+)\}")
+
+
+def to_dotnet(text, placeholders=False):
+    """Mac format string -> .NET composite format string.
+
+    Windows strings may already hold .NET placeholders ({0}); with placeholders=True those
+    stay as they are and only other braces are escaped.
+    """
+    kept = []
+    if placeholders:
+        def keep(match):
+            kept.append(match.group(0))
+            return "\0%d\0" % (len(kept) - 1)
+        text = PLACEHOLDER.sub(keep, text)
     text = text.replace("{", "{{").replace("}", "}}")
     index = 0
 
@@ -39,7 +52,8 @@ def to_dotnet(text):
         index += 1
         return result
 
-    return SPECIFIER.sub(replace, text)
+    text = SPECIFIER.sub(replace, text)
+    return re.sub(r"\0(\d+)\0", lambda m: kept[int(m.group(1))], text)
 
 
 def unit_value(node):
@@ -105,7 +119,7 @@ def strings():
         missing = [lang for lang in LANGUAGES if lang not in record]
         if missing:
             problems.append(f"{key!r} has no {', '.join(missing)}")
-        out[key] = {lang: to_dotnet(record[lang]) for lang in LANGUAGES if lang in record}
+        out[key] = {lang: to_dotnet(record[lang], placeholders=True) for lang in LANGUAGES if lang in record}
     if problems:
         raise SystemExit("\n".join(problems))
     return {"languages": LANGUAGES, "strings": dict(sorted(out.items()))}

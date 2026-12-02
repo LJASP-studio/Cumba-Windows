@@ -58,6 +58,26 @@ public static partial class LocalizationTests
     }
 
     [Test]
+    public static void FormattedTextsShowNoPlaceholders()
+    {
+        // An escaped placeholder ({{0}}) formats to a literal "{0}" on screen.
+        var strings = Load("en");
+        foreach (var key in strings.Keys)
+        {
+            foreach (var language in Localizer.Languages)
+            {
+                foreach (var text in Texts(strings.Raw(key, language)))
+                {
+                    var shown = string.Format(text, "a", "b", "c");
+                    Expect.False(Placeholder().IsMatch(shown), $"{key} ({language}): {shown}");
+                }
+            }
+        }
+        Expect.Equal("Bu widget paneldeyken Cumba panonun değiştiğini fark eder ve son 20 kopyanızı",
+            Load("tr").Format("win-clipboard-help", 20)[..77]);
+    }
+
+    [Test]
     public static void FrenchKeepsItsTypography()
     {
         var strings = Load("fr");

@@ -2678,18 +2678,18 @@
       "fr": "Calendrier indisponible."
     },
     "win-clipboard-help": {
-      "en": "While this widget is in the panel, Cumba notices when the clipboard changes and keeps your last {{0}} copies (text, links, images and files) in memory. Passwords and other items apps mark as private are skipped, and nothing is saved to disk.",
-      "tr": "Bu widget paneldeyken Cumba panonun değiştiğini fark eder ve son {{0}} kopyanızı (metin, bağlantı, görsel ve dosya) bellekte tutar. Parolalar ve uygulamaların özel olarak işaretlediği öğeler alınmaz, diske hiçbir şey kaydedilmez.",
-      "es": "Mientras este widget está en el panel, Cumba detecta cuándo cambia el portapapeles y guarda en memoria tus últimas {{0}} copias (texto, enlaces, imágenes y archivos). Se omiten las contraseñas y otros elementos que las apps marcan como privados, y no se guarda nada en el disco.",
-      "es-419": "Mientras este widget está en el panel, Cumba detecta cuándo cambia el portapapeles y guarda en memoria tus últimas {{0}} copias (texto, enlaces, imágenes y archivos). Se omiten las contraseñas y otros elementos que las apps marcan como privados, y no se guarda nada en el disco.",
-      "fr": "Tant que ce widget est dans le panneau, Cumba remarque quand le presse-papiers change et garde en mémoire vos {{0}} dernières copies (texte, liens, images et fichiers). Les mots de passe et les autres éléments que les apps marquent comme privés sont ignorés, et rien n’est enregistré sur le disque."
+      "en": "While this widget is in the panel, Cumba notices when the clipboard changes and keeps your last {0} copies (text, links, images and files) in memory. Passwords and other items apps mark as private are skipped, and nothing is saved to disk.",
+      "tr": "Bu widget paneldeyken Cumba panonun değiştiğini fark eder ve son {0} kopyanızı (metin, bağlantı, görsel ve dosya) bellekte tutar. Parolalar ve uygulamaların özel olarak işaretlediği öğeler alınmaz, diske hiçbir şey kaydedilmez.",
+      "es": "Mientras este widget está en el panel, Cumba detecta cuándo cambia el portapapeles y guarda en memoria tus últimas {0} copias (texto, enlaces, imágenes y archivos). Se omiten las contraseñas y otros elementos que las apps marcan como privados, y no se guarda nada en el disco.",
+      "es-419": "Mientras este widget está en el panel, Cumba detecta cuándo cambia el portapapeles y guarda en memoria tus últimas {0} copias (texto, enlaces, imágenes y archivos). Se omiten las contraseñas y otros elementos que las apps marcan como privados, y no se guarda nada en el disco.",
+      "fr": "Tant que ce widget est dans le panneau, Cumba remarque quand le presse-papiers change et garde en mémoire vos {0} dernières copies (texte, liens, images et fichiers). Les mots de passe et les autres éléments que les apps marquent comme privés sont ignorés, et rien n’est enregistré sur le disque."
     },
     "win-clipboard-screenshots-help": {
-      "en": "Screenshots saved to {{0}} are added as they appear; only their location is kept.",
-      "tr": "{{0}} klasörüne kaydedilen ekran resimleri oluştukça eklenir; yalnızca konumları saklanır.",
-      "es": "Las capturas de pantalla guardadas en {{0}} se añaden en cuanto aparecen; solo se guarda su ubicación.",
-      "es-419": "Las capturas de pantalla guardadas en {{0}} se agregan en cuanto aparecen; solo se guarda su ubicación.",
-      "fr": "Les captures d’écran enregistrées dans {{0}} sont ajoutées dès qu’elles apparaissent ; seul leur emplacement est conservé."
+      "en": "Screenshots saved to {0} are added as they appear; only their location is kept.",
+      "tr": "{0} klasörüne kaydedilen ekran resimleri oluştukça eklenir; yalnızca konumları saklanır.",
+      "es": "Las capturas de pantalla guardadas en {0} se añaden en cuanto aparecen; solo se guarda su ubicación.",
+      "es-419": "Las capturas de pantalla guardadas en {0} se agregan en cuanto aparecen; solo se guarda su ubicación.",
+      "fr": "Les captures d’écran enregistrées dans {0} sont ajoutées dès qu’elles apparaissent ; seul leur emplacement est conservé."
     },
     "win-clipboard-screenshots-unavailable": {
       "en": "Cumba can't read that folder.",
