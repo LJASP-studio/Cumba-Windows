@@ -165,4 +165,14 @@ public static class AgentTextTests
         Expect.Equal("Renamed", CodexIndex.TitleInIndex("abc-123", index));
         Expect.Equal<string?>(null, CodexIndex.TitleInIndex("zzz", index));
     }
+
+    [Test]
+    public static void CodexFilesComeFromCodexHomeWhenItIsSet()
+    {
+        Expect.Equal(@"C:\Users\me\.codex", CodexHome.Folder(@"C:\Users\me", null));
+        Expect.Equal(@"C:\Users\me\.codex", CodexHome.Folder(@"C:\Users\me", "  "));
+        Expect.Equal(@"D:\tools\codex", CodexHome.Folder(@"C:\Users\me", @"D:\tools\codex"));
+        Expect.Equal(@"D:\tools\codex\sessions", CodexRollout.Root(@"D:\tools\codex"));
+        Expect.Equal(@"D:\tools\codex\session_index.jsonl", CodexIndex.FilePath(@"D:\tools\codex"));
+    }
 }

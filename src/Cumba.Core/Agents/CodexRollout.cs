@@ -3,8 +3,31 @@ using System.Text.Json;
 
 namespace Cumba.Core.Agents;
 
+/// <summary>Codex's own folder: %CODEX_HOME% when it's set, as Codex reads it, otherwise %USERPROFILE%\.codex.</summary>
+public static class CodexHome
+{
+    public static string Folder(string userProfile, string? codexHome)
+    {
+        if (!string.IsNullOrWhiteSpace(codexHome))
+        {
+            try
+            {
+                return Path.GetFullPath(codexHome.Trim());
+            }
+            catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+            }
+        }
+        return Path.Combine(userProfile, ".codex");
+    }
+
+    /// <summary>The folder for this user, from the environment Cumba runs in.</summary>
+    public static string Current => Folder(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.GetEnvironmentVariable("CODEX_HOME"));
+}
+
 /// <summary>
-/// Codex writes each session to %USERPROFILE%\.codex\sessions\YYYY\MM\DD\rollout-…-&lt;id&gt;.jsonl.
+/// Codex writes each session to &lt;Codex's folder&gt;\sessions\YYYY\MM\DD\rollout-…-&lt;id&gt;.jsonl.
 /// After every answer it adds a token_count event with the context's size and the account's
 /// limits. Only the end of the file is read, off the UI thread, and nothing is written.
 /// </summary>
@@ -14,15 +37,16 @@ public static class CodexRollout
 
     private const int TailSize = 256 * 1024;
 
-    public static string Root(string home) => Path.Combine(home, ".codex", "sessions");
+    /// <param name="codexFolder">Codex's own folder (<see cref="CodexHome"/>).</param>
+    public static string Root(string codexFolder) => Path.Combine(codexFolder, "sessions");
 
     /// <summary>
     /// The session's file: the hook's transcript_path when it's under .codex\sessions, otherwise
     /// a file named after the session in the last three days' folders. Touches the disk.
     /// </summary>
-    public static string? Find(string id, string? path, string home, DateTime today)
+    public static string? Find(string id, string? path, string codexFolder, DateTime today)
     {
-        var root = Root(home);
+        var root = Root(codexFolder);
         if (FileTail.Allowed(path, root, ".jsonl") is { } file)
         {
             return file;
@@ -119,7 +143,7 @@ public static class CodexRollout
 }
 
 /// <summary>
-/// Codex keeps the name of each thread in %USERPROFILE%\.codex\session_index.jsonl, one JSON
+/// Codex keeps the name of each thread in session_index.jsonl in its folder, one JSON
 /// line per rename: {"id", "thread_name", "updated_at"}, with the session's ID as id. Only the
 /// end of the file is read, off the UI thread, and nothing is written to it.
 /// </summary>
@@ -127,11 +151,11 @@ public static class CodexIndex
 {
     private const int TailSize = 128 * 1024;
 
-    public static string FilePath(string home) => Path.Combine(home, ".codex", "session_index.jsonl");
+    public static string FilePath(string codexFolder) => Path.Combine(codexFolder, "session_index.jsonl");
 
     /// <summary>The latest name Codex gave session <paramref name="id"/>. Touches the disk.</summary>
-    public static string? Title(string id, string home) =>
-        FileTail.Allowed(FilePath(home), Path.Combine(home, ".codex"), ".jsonl") is { } file && FileTail.Read(file, TailSize) is { } text
+    public static string? Title(string id, string codexFolder) =>
+        FileTail.Allowed(FilePath(codexFolder), codexFolder, ".jsonl") is { } file && FileTail.Read(file, TailSize) is { } text
             ? TitleInIndex(id, text)
             : null;
 

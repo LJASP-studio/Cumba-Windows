@@ -36,9 +36,12 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 ## Agents
 
 - Claude Code and Codex run `Cumba.exe --hook claude` (or `codex`) for each event. In that mode Cumba opens no window: it reads the event, passes it to the running Cumba over a named pipe that only your user account can open, prints the answer and exits. When Cumba isn't running it exits at once, so the agent carries on as if there were no hook. There is no port and no token.
-- Claude Code's hook runs Cumba.exe directly, without a shell, so it works with or without Git Bash. Codex's command line names the program without spaces (the short 8.3 path when needed), so it works in cmd and PowerShell alike.
-- Settings > Agents shows every change to `%USERPROFILE%\.claude\settings.json` or `.codex\hooks.json` before saving, keeps a backup next to the file and removes only Cumba's entries. If the Cumba folder moves, the hooks point at the old copy; Settings > Agents opens on the next start and one click updates them.
-- Not on Windows yet: the context and limits bar (the Mac's status line bridge) and jumping to the exact terminal tab. Open brings the terminal or editor window forward.
+- Claude Code's hook runs Cumba.exe directly, without a shell, so it works with or without Git Bash. This needs Claude Code 2.1.139 or later (the first with `args` in command hooks); an older one runs the bare Cumba.exe, which then exits quietly instead of opening Settings. Codex's command line names the program without spaces (the short 8.3 path when needed), so it works in cmd and PowerShell alike.
+- As on the Mac, the pipe is open only while Claude Code or Codex has Cumba's hooks. Settings > Agents shows its state (the Mac's socket line).
+- Settings > Agents shows every change to `%USERPROFILE%\.claude\settings.json` or Codex's `hooks.json` before saving (only the changed lines, two lines around each), keeps a backup next to the file and removes only Cumba's entries. A file that is a symbolic link is written where the link points. A file with comments or trailing commas is left alone, as on the Mac. If the Cumba folder moves, the hooks point at the old copy; Settings > Agents opens on the next start and one click updates them. "Set up by hand" opens a short text next to Cumba.exe.
+- Codex's files (hooks, session names, context and limits) are read from `%CODEX_HOME%` when it's set, otherwise from `%USERPROFILE%\.codex`.
+- Open brings forward the window the session runs in: the console's own window, or the Windows Terminal window that holds it (found through the console the agent writes to, so the right one of several). In Windows Terminal it also selects the session's tab through UI Automation when exactly one tab's title holds the session's title. In VS Code, other editors and the Claude desktop app only the window comes forward.
+- Not on Windows yet: the context and limits bar (the Mac's status line bridge).
 
 ## Widgets
 

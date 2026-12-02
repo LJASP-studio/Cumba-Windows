@@ -6,7 +6,7 @@ namespace Cumba.Agents;
 /// <summary>
 /// What the agents' own files add, read off the UI thread and never logged: a Claude Code
 /// session's title and context from its transcript (%USERPROFILE%\.claude\projects), a Codex
-/// session's name, context and limits (%USERPROFILE%\.codex), and a turn that ended without a
+/// session's name, context and limits (%USERPROFILE%\.codex, or %CODEX_HOME%), and a turn that ended without a
 /// hook (interrupted, or silent for half an hour).
 /// </summary>
 internal sealed partial class AgentService
@@ -80,8 +80,9 @@ internal sealed partial class AgentService
         {
             var (name, usage) = await Task.Run(() =>
             {
-                var title = CodexIndex.Title(id, Home);
-                var rollout = CodexRollout.Find(id, path, Home, DateTime.Now) is { } file ? CodexRollout.Read(file) : null;
+                var folder = CodexHome.Current;
+                var title = CodexIndex.Title(id, folder);
+                var rollout = CodexRollout.Find(id, path, folder, DateTime.Now) is { } file ? CodexRollout.Read(file) : null;
                 return (title, rollout);
             });
             var changed = store.SetTitle(id, name is null ? null : AgentText.CleanTitle(name), TitleSource.Generated);

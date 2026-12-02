@@ -14,6 +14,10 @@ public static class Program
         {
             return Agents.HookClient.Run(agent);
         }
+        if (args.Length == 0 && Agents.HookClient.IsBareHookCall())
+        {
+            return 0;
+        }
         var options = LaunchOptions.Parse(args);
         AppPaths.UseDataFolder(options.DataFolder);
         using var instance = SingleInstance.TryClaim();

@@ -35,8 +35,7 @@ internal static class HookFiles
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (agent == AgentKind.Codex)
         {
-            var codexHome = Environment.GetEnvironmentVariable("CODEX_HOME");
-            return System.IO.Path.Combine(string.IsNullOrWhiteSpace(codexHome) ? System.IO.Path.Combine(home, ".codex") : codexHome, "hooks.json");
+            return System.IO.Path.Combine(CodexHome.Current, "hooks.json");
         }
         return System.IO.Path.Combine(home, ".claude", "settings.json");
     }

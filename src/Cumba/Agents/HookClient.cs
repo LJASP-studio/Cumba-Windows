@@ -44,6 +44,46 @@ internal static class HookClient
         return 0;
     }
 
+    /// <summary>
+    /// A Claude Code older than 2.1.139 doesn't know a hook's "args" and runs the bare
+    /// Cumba.exe with the event on stdin. That isn't the user starting Cumba, so it must not
+    /// bring Settings forward: true when stdin is a pipe or file that holds a hook event.
+    /// Started from Explorer or a shortcut, Cumba has no stdin and nothing is read.
+    /// </summary>
+    public static bool IsBareHookCall()
+    {
+        try
+        {
+            var handle = GetStdHandle(StdInput);
+            if (handle == 0 || handle == -1 || GetFileType(handle) is not (FileTypeDisk or FileTypePipe))
+            {
+                return false;
+            }
+            // The agent writes the event at once and closes the pipe; a stdin that stays open
+            // and silent isn't a hook.
+            var read = Task.Run(ReadInput);
+            if (!read.Wait(TimeSpan.FromMilliseconds(500)) || read.Result is not { Length: > 0 } body)
+            {
+                return false;
+            }
+            return JsonNode.Parse(body) is JsonObject obj && obj["hook_event_name"] is JsonValue;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private const int StdInput = -10;
+    private const uint FileTypeDisk = 1;
+    private const uint FileTypePipe = 3;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern nint GetStdHandle(int kind);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint GetFileType(nint handle);
+
     /// <summary>The event JSON from stdin; null when it's bigger than any real event.</summary>
     private static byte[]? ReadInput()
     {
