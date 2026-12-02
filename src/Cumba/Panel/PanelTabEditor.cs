@@ -163,9 +163,6 @@ internal sealed partial class PanelTabEditor : Grid
                 e.Handled = true;
                 CommitName();
                 KeyboardDone?.Invoke();
-                // Out of the field too, so it looks done (a disabled field loses focus).
-                name.IsEnabled = false;
-                name.IsEnabled = true;
             }
         };
         // The notch never takes focus by itself; typing a name needs it.

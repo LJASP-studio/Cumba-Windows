@@ -281,8 +281,8 @@ internal sealed partial class NotchWindow : Window
                     return handled;
                 }
                 break;
-            case Native.WM_ACTIVATE when (wParam.ToInt64() & 0xFFFF) == Native.WA_INACTIVE:
-                KeyboardLost();
+            case Native.WM_ACTIVATE:
+                OnActivate((wParam.ToInt64() & 0xFFFF) != Native.WA_INACTIVE, lParam);
                 break;
             case FullScreenWatcher.AppBarCallback:
                 fullScreen?.OnAppBarMessage(wParam, lParam);

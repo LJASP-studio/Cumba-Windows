@@ -12,6 +12,8 @@ internal sealed partial class NotchWindow
 {
     private bool hasKeyboard;
     private IntPtr keyboardOwner;
+    /// <summary>The window that was active before the notch last became active.</summary>
+    private IntPtr activatedFrom;
 
     private void TakeKeyboard()
     {
@@ -19,8 +21,10 @@ internal sealed partial class NotchWindow
         {
             return;
         }
+        // A click into the field can already have brought the notch forward when Cumba's own
+        // Settings window was in front (same thread); then the keyboard goes back there.
         var foreground = Native.GetForegroundWindow();
-        keyboardOwner = foreground == hwnd ? IntPtr.Zero : foreground;
+        keyboardOwner = foreground == hwnd ? activatedFrom : foreground;
         hasKeyboard = true;
         SetActivatable(true);
         // Allowed: the click on the name field was the last input, and it was ours.
@@ -36,12 +40,22 @@ internal sealed partial class NotchWindow
         }
         hasKeyboard = false;
         SetActivatable(false);
-        if (Native.GetForegroundWindow() == hwnd && keyboardOwner != IntPtr.Zero)
-        {
-            Native.SetForegroundWindow(keyboardOwner);
-        }
+        var given = Native.GetForegroundWindow() == hwnd && keyboardOwner != IntPtr.Zero
+            && Native.SetForegroundWindow(keyboardOwner);
         keyboardOwner = IntPtr.Zero;
-        Log.Write($"keyboard returned");
+        Log.Write($"keyboard returned given={given}");
+    }
+
+    private void OnActivate(bool active, IntPtr other)
+    {
+        if (active)
+        {
+            activatedFrom = other;
+        }
+        else
+        {
+            KeyboardLost();
+        }
     }
 
     /// <summary>Another window took the keyboard (a click elsewhere): nothing to give back.</summary>
