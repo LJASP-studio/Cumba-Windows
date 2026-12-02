@@ -112,8 +112,13 @@ internal abstract class SettingsPage : UserControl
             void Go()
             {
                 target.Focus(FocusState.Programmatic);
-                target.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.3, AnimationDesired = false });
+                Scroll();
+                // Once more after the page has settled: a page just switched to can still grow.
+                DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, Scroll);
             }
+
+            void Scroll() =>
+                target.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.3, AnimationDesired = false });
         });
     }
 
