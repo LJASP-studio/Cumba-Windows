@@ -33,6 +33,8 @@ internal sealed class WeatherCard
     private readonly bool detailed;
     private readonly DateOnly? picked;
     private readonly Action<DateOnly?> pick;
+    /// <summary>The card's color behind the rows, set as the card is built.</summary>
+    private Windows.UI.Color rowSky;
 
     private WeatherCard(PanelLook look, Localizer strings, WeatherPlace place, WeatherForecast forecast, bool isCurrentLocation,
         bool detailed, DateOnly? picked, Action<DateOnly?> pick)
@@ -61,6 +63,7 @@ internal sealed class WeatherCard
         var isDay = day is null ? forecast.IsDay : true;
         var condition = WeatherRules.Condition(code, isDay);
         var (top, bottom) = WeatherRules.Sky(code, isDay);
+        rowSky = Mix(top.ToColor(), bottom.ToColor(), 0.85);
 
         // Name and arrow in one line that ends in "…" when the column is short, like the Mac's
         // lineLimit(1); a plain row of the two was cut off mid-letter instead.
@@ -77,13 +80,24 @@ internal sealed class WeatherCard
         }
         var temperature = Label(WeatherRules.Degrees(day?.High ?? forecast.Temperature), 34, FontWeights.Light);
         temperature.TextTrimming = TextTrimming.None;
-        var left = new StackPanel();
+        // Shrinks rather than cuts off in a narrow column, like the Mac's minimum scale factor,
+        // and in a short panel, so the day row below always shows its temperatures.
+        var left = new Grid();
+        left.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        left.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         left.Children.Add(title);
-        // Shrinks rather than cuts off in a narrow column, like the Mac's minimum scale factor.
-        left.Children.Add(new Viewbox { Child = temperature, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
+        var big = new Viewbox
+        {
+            Child = temperature,
+            StretchDirection = StretchDirection.DownOnly,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+        Grid.SetRow(big, 1);
+        left.Children.Add(big);
 
         var right = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right };
-        var icon = WeatherGlyphs.Icon(condition, look.Size(PanelLook.Title3));
+        var icon = WeatherGlyphs.Icon(condition, look.Size(PanelLook.Title3) * 1.2, Mix(top.ToColor(), bottom.ToColor(), 0.15));
         icon.HorizontalAlignment = HorizontalAlignment.Right;
         right.Children.Add(icon);
         var conditionText = Label(strings[condition.TextKey], PanelLook.Caption, FontWeights.Medium);
@@ -112,16 +126,26 @@ internal sealed class WeatherCard
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         head.Children.Add(left);
-        Grid.SetColumn(right, 1);
-        head.Children.Add(right);
+        // In a short panel the symbol, condition and range shrink together rather than lose the range.
+        var rightBox = new Viewbox
+        {
+            Child = right,
+            StretchDirection = StretchDirection.DownOnly,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+        Grid.SetColumn(rightBox, 1);
+        head.Children.Add(rightBox);
 
-        var body = new Grid { RowSpacing = 6 };
-        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        // The Mac's 6 above and below a flexible spacer: at least 12 between the head and the
+        // rows. The head takes what the rows leave.
+        var body = new Grid { RowSpacing = 12 };
         body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        head.VerticalAlignment = VerticalAlignment.Stretch;
         body.Children.Add(head);
         var rows = detailed ? HoursAndDays() : DayRow();
-        Grid.SetRow(rows, 2);
+        Grid.SetRow(rows, 1);
         body.Children.Add(rows);
 
         var card = new Border
@@ -140,7 +164,11 @@ internal sealed class WeatherCard
                 },
             },
         };
-        AutomationProperties.SetName(card, $"{place.Name}, {WeatherRules.Degrees(forecast.Temperature)}, {strings[WeatherRules.Condition(forecast.Code, forecast.IsDay).TextKey]}");
+        // The place (and the arrow's "Current location"), then the day shown: now, or the picked day.
+        var where = isCurrentLocation ? $"{place.Name}, {strings["Current location"]}" : place.Name;
+        AutomationProperties.SetName(card, day is null
+            ? $"{where}, {WeatherRules.Degrees(forecast.Temperature)}, {strings[condition.TextKey]}"
+            : $"{where}, {Culture.DateTimeFormat.GetDayName(day.Date.DayOfWeek)}, {temperature.Text}, {strings[condition.TextKey]}");
         return card;
     }
 
@@ -168,12 +196,14 @@ internal sealed class WeatherCard
             ? forecast.Hours.Where(h => DateOnly.FromDateTime(h.Time.DateTime) == day).ToList()
             : forecast.Hours.Take(24).ToList();
         var format = Culture.DateTimeFormat.ShortTimePattern.Contains('H') ? "HH" : "hh tt";
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        var names = new List<TextBlock>();
+        // Comes to rest on a column, as the Mac's view-aligned scrolling.
+        var row = new StackPanel { Orientation = Orientation.Horizontal, AreScrollSnapPointsRegular = true };
         for (var i = 0; i < hours.Count; i++)
         {
             var hour = hours[i];
             var label = i == 0 && picked is null ? strings["Now"] : hour.Time.DateTime.ToString(format, Culture);
-            row.Children.Add(Column(label, WeatherRules.Condition(hour.Code, hour.IsDay), WeatherRules.Degrees(hour.Temperature)));
+            row.Children.Add(Column(label, WeatherRules.Condition(hour.Code, hour.IsDay), WeatherRules.Degrees(hour.Temperature), rowSky, names));
         }
         var scroll = new ScrollViewer
         {
@@ -183,13 +213,17 @@ internal sealed class WeatherCard
             VerticalScrollMode = ScrollMode.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalAlignment = VerticalAlignment.Bottom,
+            HorizontalSnapPointsType = SnapPointsType.Mandatory,
+            HorizontalSnapPointsAlignment = Microsoft.UI.Xaml.Controls.Primitives.SnapPointsAlignment.Near,
         };
         scroll.SizeChanged += (_, e) =>
         {
+            var width = Math.Max(1, e.NewSize.Width / 6);
             foreach (var column in row.Children.OfType<FrameworkElement>())
             {
-                column.Width = Math.Max(1, e.NewSize.Width / 6);
+                column.Width = width;
             }
+            FitNames(names, width - 2);
         };
         // The wheel moves the hours sideways, one column a notch.
         scroll.AddHandler(UIElement.PointerWheelChangedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
@@ -218,12 +252,22 @@ internal sealed class WeatherCard
             var column = Column(
                 Culture.DateTimeFormat.GetAbbreviatedDayName(day.Date.DayOfWeek),
                 WeatherRules.Condition(day.Code, true),
-                day.High is { } high ? WeatherRules.Degrees(high) : "–");
+                day.High is { } high ? WeatherRules.Degrees(high) : "–",
+                isPicked ? Mix(rowSky, Microsoft.UI.Colors.White, 0.2) : rowSky);
             column.Padding = new Thickness(0, 2, 0, 2);
             var back = new Grid();
             back.Children.Add(new Border { CornerRadius = new CornerRadius(8), Background = isPicked ? PanelLook.White(0.2) : PanelLook.Clear });
             back.Children.Add(column);
-            var button = new PanelButton(back) { Label = Culture.DateTimeFormat.GetDayName(day.Date.DayOfWeek), HorizontalAlignment = HorizontalAlignment.Stretch };
+            // Narrator hears the picked day as selected, as VoiceOver does on the Mac.
+            var button = new PanelButton(back)
+            {
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Role = PanelRole.Choice,
+                ShowsSelection = false,
+                IsSelected = isPicked,
+            };
+            // A name without a tooltip: the column already shows the day, as on the Mac.
+            AutomationProperties.SetName(button, Culture.DateTimeFormat.GetDayName(day.Date.DayOfWeek));
             // PanelButton centers its content; the picked day's fill spans the column.
             back.HorizontalAlignment = HorizontalAlignment.Stretch;
             back.VerticalAlignment = VerticalAlignment.Stretch;
@@ -236,15 +280,16 @@ internal sealed class WeatherCard
     }
 
     /// <summary>One hour or day: its name, the condition's symbol and a temperature.</summary>
-    private StackPanel Column(string label, WeatherCondition condition, string value)
+    /// <param name="names">Collects the name labels, for <see cref="FitNames"/>.</param>
+    private StackPanel Column(string label, WeatherCondition condition, string value, Windows.UI.Color sky, List<TextBlock>? names = null)
     {
         var column = new StackPanel { Spacing = 3 };
         var name = Label(label, 9, FontWeights.Medium);
         name.Opacity = 0.85;
         name.HorizontalAlignment = HorizontalAlignment.Center;
+        names?.Add(name);
         column.Children.Add(name);
-        var icon = WeatherGlyphs.Icon(condition, look.Size(PanelLook.Caption));
-        icon.Height = look.Size(14);
+        var icon = WeatherGlyphs.Icon(condition, look.Size(14), sky);
         icon.HorizontalAlignment = HorizontalAlignment.Center;
         column.Children.Add(icon);
         var temperature = Label(value, PanelLook.Caption, FontWeights.Medium);
@@ -254,45 +299,48 @@ internal sealed class WeatherCard
         return column;
     }
 
+    /// <summary>
+    /// The hours' names all shrink alike until the widest fits its column, down to 70 % (the
+    /// Mac's minimum scale factor), past which it ends in "…". The line keeps its height.
+    /// </summary>
+    private void FitNames(List<TextBlock> names, double room)
+    {
+        if (names.Count == 0 || room <= 0)
+        {
+            return;
+        }
+        var size = look.Size(9);
+        var unlimited = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        var widest = 0.0;
+        foreach (var name in names)
+        {
+            name.FontSize = size;
+            name.Measure(unlimited);
+            widest = Math.Max(widest, name.DesiredSize.Width);
+        }
+        if (widest <= room)
+        {
+            return;
+        }
+        var fitted = Math.Max(size * 0.7, size * room / widest);
+        foreach (var name in names)
+        {
+            name.FontSize = fitted;
+        }
+    }
+
     private TextBlock Label(string text, double points, Windows.UI.Text.FontWeight weight)
     {
         var label = FeedWidgetParts.Label(look, text, points, White, weight);
+        // Lines as tall as the Mac's (1.2 em): Windows fonts' taller default lines pushed the
+        // day row's temperatures out of the card.
+        label.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        label.LineHeight = Math.Ceiling(label.FontSize * 1.2);
         AutomationProperties.SetAccessibilityView(label, AccessibilityView.Raw);
         return label;
     }
-}
 
-/// <summary>Colored weather symbols from Windows' emoji font, standing in for the Mac's multicolor SF Symbols.</summary>
-internal static class WeatherGlyphs
-{
-    public const string Font = "Segoe UI Emoji";
-
-    public static string For(WeatherCondition condition) => condition.Kind switch
-    {
-        WeatherKind.Clear => condition.IsDay ? "☀️" : "\U0001F319",
-        WeatherKind.PartlyCloudy => condition.IsDay ? "⛅" : "☁️",
-        WeatherKind.Cloudy => "☁️",
-        WeatherKind.Fog => "\U0001F32B️",
-        WeatherKind.Drizzle or WeatherKind.Rain => "\U0001F327️",
-        WeatherKind.HeavyRain => "☔",
-        WeatherKind.Snow => "\U0001F328️",
-        WeatherKind.Showers => "\U0001F326️",
-        WeatherKind.Thunderstorm => "⛈️",
-        _ => "\U0001F321️",
-    };
-
-    public static TextBlock Icon(WeatherCondition condition, double size)
-    {
-        var icon = new TextBlock
-        {
-            Text = For(condition),
-            FontFamily = new FontFamily(Font),
-            FontSize = size,
-            IsColorFontEnabled = true,
-            TextLineBounds = TextLineBounds.Tight,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
-        return icon;
-    }
+    /// <summary>A blend of two colors, t of the way from a to b.</summary>
+    private static Windows.UI.Color Mix(Windows.UI.Color a, Windows.UI.Color b, double t) => Windows.UI.Color.FromArgb(255,
+        (byte)Math.Round(a.R + (b.R - a.R) * t), (byte)Math.Round(a.G + (b.G - a.G) * t), (byte)Math.Round(a.B + (b.B - a.B) * t));
 }
