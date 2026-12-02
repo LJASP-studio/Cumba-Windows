@@ -24,7 +24,7 @@ internal sealed partial class NotchWindow
     {
         var settings = model.Settings;
         var baseWidth = settings.PanelSize.Normalized().Width;
-        var screen = ScreenWidth();
+        var (screen, screenHeight) = ScreenSize();
         var maxWidth = PanelWidths.MaximumWidth(screen);
         model.TabCapacity = PanelWidths.Capacity(baseWidth, screen);
         tabWidths = model.Layout.Tabs.Select(t => PanelWidths.ForTab(PanelWidths.Units(t), baseWidth, maxWidth)).ToList();
@@ -32,21 +32,36 @@ internal sealed partial class NotchWindow
         var open = panel is { ShowsTab: false } || index >= tabWidths.Count ? baseWidth : tabWidths[index];
         open = Math.Max(open, heldWidth ?? 0);
         var largest = tabWidths.Append(baseWidth).Append(open).Max();
-        return new NotchGeometry(settings.PanelSize, settings.TabBarStyle, model.Layout.Tabs.Count, open, largest);
+
+        // As on the Mac, a widget that needs more room makes the panel taller, up to 60% of the screen.
+        var plain = new NotchGeometry(settings.PanelSize, settings.TabBarStyle, model.Layout.Tabs.Count, open, largest);
+        double Height(double? needed) => PanelHeights.ForTab(plain.BaseOpenHeight, plain.ContentChrome, needed, screenHeight);
+        var heights = tabWidths.Select((width, i) =>
+            Height(panel?.PreferredContentHeight(i, Math.Max(1, (i == index ? open : width) - PanelWidths.Padding)))).ToList();
+        var openHeight = panel switch
+        {
+            { ShowsBanner: true } => Height(panel.BannerHeight(Math.Max(1, open - PanelWidths.Padding))),
+            { ShowsTab: false } => plain.BaseOpenHeight,
+            _ when index < heights.Count => heights[index],
+            _ => plain.BaseOpenHeight,
+        };
+        var tallest = heights.Append(openHeight).Append(plain.BaseOpenHeight).Max();
+        return new NotchGeometry(settings.PanelSize, settings.TabBarStyle, model.Layout.Tabs.Count, open, largest, openHeight, tallest);
     }
 
     /// <summary>Each tab's page width; the open tab's follows the panel's width now.</summary>
     private List<double> PageWidths() =>
         tabWidths.Select((width, i) => Math.Max(1, (i == tabs.Index ? geometry.OpenWidth : width) - PanelWidths.Padding)).ToList();
 
-    /// <summary>The primary screen's width in DIPs, where the notch sits.</summary>
-    private static double ScreenWidth()
+    /// <summary>The primary screen's size in DIPs, where the notch sits.</summary>
+    private static (double Width, double Height) ScreenSize()
     {
         var primary = Native.MonitorFromPoint(default, Native.MONITOR_DEFAULTTOPRIMARY);
         var info = new Native.MONITORINFO { cbSize = Marshal.SizeOf<Native.MONITORINFO>() };
         Native.GetMonitorInfo(primary, ref info);
         Native.GetDpiForMonitor(primary, Native.MDT_EFFECTIVE_DPI, out var dpi, out _);
-        return info.rcMonitor.Width / (Math.Max(dpi, 96u) / 96.0);
+        var scale = Math.Max(dpi, 96u) / 96.0;
+        return (info.rcMonitor.Width / scale, info.rcMonitor.Height / scale);
     }
 
     /// <summary>

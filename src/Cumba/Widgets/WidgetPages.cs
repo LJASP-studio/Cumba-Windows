@@ -42,6 +42,31 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
         return pages;
     }
 
+    /// <summary>Raised when a widget's preferred height may have changed.</summary>
+    public event Action? HeightsChanged;
+
+    /// <summary>The tallest height a widget of the tab needs at its share of a page this wide; null when none asks.</summary>
+    public double? PreferredContentHeight(PanelTab tab, double pageWidth)
+    {
+        var kinds = tab.Widgets.Where(k => WidgetCatalog.Find(k) is not null).ToList();
+        var units = kinds.Sum(WidgetCatalog.UnitsOf);
+        if (units == 0)
+        {
+            return null;
+        }
+        var unitWidth = (pageWidth - Spacing * (kinds.Count - 1)) / units;
+        double? tallest = null;
+        foreach (var kind in kinds)
+        {
+            if (widgets.TryGetValue(Key(tab, kind), out var widget)
+                && widget.PreferredContentHeight(unitWidth * WidgetCatalog.UnitsOf(kind)) is { } height)
+            {
+                tallest = Math.Max(tallest ?? 0, height);
+            }
+        }
+        return tallest;
+    }
+
     /// <summary>
     /// Which widgets are on screen: those of the shown tab while the panel is open. Clocks,
     /// the camera and capture hiding run only then, as on the Mac.
@@ -95,6 +120,7 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
         if (!widgets.TryGetValue(Key(tab, kind), out var widget))
         {
             widget = WidgetRegistry.Find(kind)?.Create(context) ?? throw new ArgumentException($"no widget {kind}");
+            widget.PreferredHeightChanged += () => HeightsChanged?.Invoke();
             widgets[Key(tab, kind)] = widget;
         }
         return widget;

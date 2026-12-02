@@ -42,6 +42,9 @@ internal sealed class AgentsWidget : PanelWidget
 
     public override void Close() => service.Changed -= OnChanged;
 
+    /// <summary>As the Mac's: a long session list or reply makes the panel taller, up to its limit.</summary>
+    public override double? PreferredContentHeight(double width) => NaturalHeight(width);
+
     private void OnChanged()
     {
         if (!IsOnScreen)
@@ -50,6 +53,7 @@ internal sealed class AgentsWidget : PanelWidget
             return;
         }
         Render();
+        PreferredHeightMayHaveChanged();
     }
 
     protected override void OnScreenChanged()

@@ -88,18 +88,39 @@ public sealed record NotchGeometry
 
     /// <param name="openWidth">The open panel's width for the open tab (PanelWidths.ForTab); the panel size's width when null.</param>
     /// <param name="largestOpenWidth">The widest the open panel gets for any tab, so the window fits it and keeps its size between tabs.</param>
-    public NotchGeometry(PanelSize size, TabBarStyle tabBarStyle, int tabCount, double? openWidth = null, double? largestOpenWidth = null)
+    /// <param name="openHeight">A taller open panel a widget asked for (PanelHeights.ForTab); never below the panel size's.</param>
+    /// <param name="largestOpenHeight">The tallest the open panel gets for any tab, so the window fits it.</param>
+    public NotchGeometry(
+        PanelSize size, TabBarStyle tabBarStyle, int tabCount, double? openWidth = null, double? largestOpenWidth = null,
+        double? openHeight = null, double? largestOpenHeight = null)
     {
         Size = size.Normalized();
         TabBarStyle = tabBarStyle;
         TabCount = tabCount;
         OpenWidth = Math.Max(openWidth ?? Size.Width, BaseNotch.Width);
         LargestOpenWidth = Math.Max(largestOpenWidth ?? OpenWidth, OpenWidth);
+        OpenHeight = Math.Max(openHeight ?? 0, BaseOpenHeight);
+        LargestOpenHeight = Math.Max(largestOpenHeight ?? OpenHeight, OpenHeight);
     }
 
     public double OpenWidth { get; }
 
     public double LargestOpenWidth { get; }
+
+    public double OpenHeight { get; }
+
+    public double LargestOpenHeight { get; }
+
+    /// <summary>The open panel's height for the panel size, before any widget asks for more.</summary>
+    public double BaseOpenHeight =>
+        Math.Max(Size.Height, BaseNotch.Height) + (ShowsTabBar && TabBarStyle == TabBarStyle.InPanel ? BottomTabBarHeight : 0);
+
+    /// <summary>
+    /// The open panel's height around its widgets, as the Mac's: the band beside the notch,
+    /// the gap above the widgets, and the bottom padding or the tab bar inside the panel.
+    /// </summary>
+    public double ContentChrome =>
+        ClosedSize.Height + 8 + (ShowsTabBar && TabBarStyle == TabBarStyle.InPanel ? 4 + BottomTabBarHeight : 14);
 
     public PanelSize Size { get; }
     public TabBarStyle TabBarStyle { get; }
@@ -121,9 +142,7 @@ public sealed record NotchGeometry
 
     public DipSize PeekSize => new(BaseNotch.Width + PeekSideWidth * 2, ClosedSize.Height);
 
-    public DipSize OpenSize => new(
-        OpenWidth,
-        Math.Max(Size.Height, BaseNotch.Height) + (ShowsTabBar && TabBarStyle == TabBarStyle.InPanel ? BottomTabBarHeight : 0));
+    public DipSize OpenSize => new(OpenWidth, OpenHeight);
 
     public DipSize ShapeSize(NotchState state) => state switch
     {
@@ -141,7 +160,7 @@ public sealed record NotchGeometry
         get
         {
             var width = Math.Max(Math.Max(LargestOpenWidth, PeekSize.Width), ClosedSize.Width) + ShadowMargin * 2;
-            var height = OpenSize.Height + Math.Max(ShadowMargin, TabBarRoom);
+            var height = LargestOpenHeight + Math.Max(ShadowMargin, TabBarRoom);
             return new DipSize(width, height);
         }
     }

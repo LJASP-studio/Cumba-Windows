@@ -56,6 +56,9 @@ internal sealed class PomodoroWidget : PanelWidget
 
     protected override void OnScreenChanged() => Update();
 
+    /// <summary>As the Mac's: a long translation of the count below makes the panel taller.</summary>
+    public override double? PreferredContentHeight(double width) => NaturalHeight(width);
+
     protected override void Render()
     {
         if (Look is null)

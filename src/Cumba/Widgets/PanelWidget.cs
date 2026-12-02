@@ -68,6 +68,24 @@ internal abstract class PanelWidget : Grid
     /// <summary>Builds or updates the view for <see cref="Look"/> and <see cref="IsDetailed"/>.</summary>
     protected abstract void Render();
 
+    /// <summary>
+    /// The height this widget needs at a width, padding included, when the panel's own height
+    /// may be too short (the Mac's preferredContentHeight); null takes the panel's.
+    /// </summary>
+    public virtual double? PreferredContentHeight(double width) => null;
+
+    /// <summary>Raised when <see cref="PreferredContentHeight"/> may give another answer.</summary>
+    public event Action? PreferredHeightChanged;
+
+    protected void PreferredHeightMayHaveChanged() => PreferredHeightChanged?.Invoke();
+
+    /// <summary>The widget's natural height at a width: what its content takes, unlimited.</summary>
+    protected double NaturalHeight(double width)
+    {
+        Measure(new Windows.Foundation.Size(Math.Max(1, width), double.PositiveInfinity));
+        return DesiredSize.Height;
+    }
+
     protected virtual void OnScreenChanged()
     {
     }

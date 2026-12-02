@@ -163,6 +163,28 @@ internal sealed partial class PanelView : Grid
         UpdateBanner();
     }
 
+    /// <summary>Raised when a widget's preferred height may have changed.</summary>
+    public event Action? HeightsChanged
+    {
+        add => pages.HeightsChanged += value;
+        remove => pages.HeightsChanged -= value;
+    }
+
+    /// <summary>The tallest a widget of a tab needs at a page width; null when none asks.</summary>
+    public double? PreferredContentHeight(int tabIndex, double pageWidth) =>
+        tabIndex >= 0 && tabIndex < tabs.Tabs.Count ? pages.PreferredContentHeight(tabs.Tabs[tabIndex], pageWidth) : null;
+
+    /// <summary>A request's natural height at a page width, below the gap over it; null without one.</summary>
+    public double? BannerHeight(double pageWidth)
+    {
+        if (banner.Child is null)
+        {
+            return null;
+        }
+        banner.Measure(new Windows.Foundation.Size(Math.Max(1, pageWidth), double.PositiveInfinity));
+        return banner.DesiredSize.Height - banner.Margin.Top;
+    }
+
     /// <summary>Whether a request covers the tab; swipes between tabs stop while it does.</summary>
     public bool ShowsBanner => banner.Child is not null;
 
@@ -179,6 +201,7 @@ internal sealed partial class PanelView : Grid
     public void Resize(NotchGeometry geometry, IReadOnlyList<double> widths, bool animated)
     {
         Width = geometry.OpenSize.Width;
+        Height = geometry.OpenSize.Height;
         pageWidths = widths;
         for (var i = 0; i < pageElements.Count && i < widths.Count; i++)
         {

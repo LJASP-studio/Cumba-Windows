@@ -89,6 +89,7 @@ internal sealed partial class NotchWindow : Window
             Resize(animate: true);
         };
         panel.ShowsTabChanged += () => Resize(animate: true);
+        panel.HeightsChanged += () => Resize(animate: true);
         tabBar = new FloatingTabBar(tabs);
         root.Children.Add(peekRow);
         root.Children.Add(panel);
