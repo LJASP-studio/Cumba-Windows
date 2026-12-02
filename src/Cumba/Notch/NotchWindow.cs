@@ -45,6 +45,7 @@ internal sealed partial class NotchWindow : Window
     private NotchGeometry geometry;
     private double scale = 1;
     private bool isHidden;
+    private bool keptOpenForWidget;
     private bool topmostRepairQueued;
 
     public NotchWindow(AppModel model, LiveActivities live, WidgetServices services, MediaService media, Action<string?> openSettings)
@@ -57,6 +58,24 @@ internal sealed partial class NotchWindow : Window
         driver = new NotchDriver(new UiTimer(DispatcherQueue));
 
         var widgets = new WidgetContext(model, services, media, openSettings, ShowWidgetMenu);
+        // As the Mac: a widget keeps the panel open by pinning it, and unpins only what it pinned.
+        widgets.Panel.KeepOpen = keep =>
+        {
+            if (keep && driver.State == NotchState.Expanded)
+            {
+                keptOpenForWidget = true;
+                driver.Send(NotchEvent.PinToggled);
+            }
+            else if (!keep && keptOpenForWidget)
+            {
+                keptOpenForWidget = false;
+                if (driver.State == NotchState.Pinned)
+                {
+                    driver.Send(NotchEvent.PinToggled);
+                }
+            }
+        };
+        widgets.Panel.Close = () => driver.Send(NotchEvent.Reset);
         panel = new PanelView(model, tabs, widgets) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         panel.PinToggled += () => driver.Send(NotchEvent.PinToggled);
         panel.KeyboardWanted += TakeKeyboard;
@@ -97,7 +116,15 @@ internal sealed partial class NotchWindow : Window
         tabBarVisual = ElementCompositionPreview.GetElementVisual(tabBar);
         SetUpPeek(compositor);
 
-        driver.StateChanged += (_, _) => ShowState(animate: true);
+        driver.StateChanged += (_, state) =>
+        {
+            if (state != NotchState.Pinned)
+            {
+                // Unpinned by hand or closed: the widget's hold is gone.
+                keptOpenForWidget = false;
+            }
+            ShowState(animate: true);
+        };
         fullScreen = new FullScreenWatcher(hwnd);
         fullScreen.Changed += _ => UpdateVisibility();
         swipeEnd = DispatcherQueue.CreateTimer();

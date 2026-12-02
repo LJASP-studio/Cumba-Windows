@@ -219,6 +219,8 @@ internal sealed class TeleprompterWidget : PanelWidget
 
     private void UpdatePlay()
     {
+        // While the script runs the panel stays open, as on the Mac.
+        context.Panel.KeepOpen(clock.IsRunning);
         if (play is null || playIcon is null)
         {
             return;

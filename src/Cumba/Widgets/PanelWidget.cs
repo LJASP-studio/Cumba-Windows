@@ -11,6 +11,19 @@ internal sealed record WidgetContext(
     AppModel Model, WidgetServices Services, MediaService Media, Action<string?> OpenSettings, Action<IReadOnlyList<MenuEntry>> ShowMenu)
 {
     public Cumba.Core.Localization.Localizer Strings => Model.Strings;
+
+    /// <summary>What a widget may ask of the panel itself; the notch fills it in.</summary>
+    public PanelControl Panel { get; } = new();
+}
+
+/// <summary>What a widget may ask of the panel, as the Mac's PanelControl.</summary>
+internal sealed class PanelControl
+{
+    /// <summary>Keeps the panel open while true, e.g. while the teleprompter runs; false lets it close again.</summary>
+    public Action<bool> KeepOpen { get; set; } = _ => { };
+
+    /// <summary>Closes the panel, e.g. on Escape in a text field.</summary>
+    public Action Close { get; set; } = () => { };
 }
 
 /// <summary>
