@@ -40,3 +40,14 @@ public static class PanelScreenTests
         Expect.Equal(PanelScreen.BuiltIn, PanelScreens.Parse("other"));
     }
 }
+
+public static class WidgetStyleTests
+{
+    [Test]
+    public static void LinesUnlessCardsWereChosen()
+    {
+        Expect.Equal(Cumba.Core.Widgets.WidgetStyle.Lines, Cumba.Core.Widgets.WidgetStyles.Parse(null));
+        Expect.Equal(Cumba.Core.Widgets.WidgetStyle.Cards, Cumba.Core.Widgets.WidgetStyles.Parse("cards"));
+        Expect.Equal("cards", Cumba.Core.Widgets.WidgetStyles.RawValue(Cumba.Core.Widgets.WidgetStyle.Cards));
+    }
+}

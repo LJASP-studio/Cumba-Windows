@@ -10,7 +10,8 @@ namespace Cumba.Widgets;
 
 /// <summary>
 /// The panel's pages, one per tab: the tab's widgets side by side, each as wide as its units
-/// (the Mac's WidgetRow), with a faint line between them; an empty tab offers to add widgets.
+/// (the Mac's WidgetRow), with a faint line between them or each on a card (Appearance >
+/// Widgets); an empty tab offers to add widgets.
 /// A widget can be in several tabs (as on the Mac), each with its own view; a view lives as
 /// long as its tab holds it, so a new layout moves it rather than building it again.
 /// </summary>
@@ -21,6 +22,8 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
     private readonly Dictionary<string, PanelWidget> widgets = [];
     /// <summary>The pages built last time; emptied before widgets go into new ones.</summary>
     private readonly List<Panel> built = [];
+    /// <summary>The cards the widgets are on with the Cards style; they let go of them too.</summary>
+    private readonly List<WidgetCardFrame> frames = [];
 
     /// <summary>Builds one page per tab, each as wide as the panel is for that tab.</summary>
     public List<FrameworkElement> Build(IReadOnlyList<PanelTab> tabs, PanelLook look, IReadOnlyList<double> pageWidths)
@@ -32,6 +35,11 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
             widgets.Remove(gone);
         }
         // FrameworkElement.Parent doesn't always say where a widget is, so the old pages let go of them.
+        foreach (var frame in frames)
+        {
+            frame.Release();
+        }
+        frames.Clear();
         foreach (var page in built)
         {
             page.Children.Clear();
@@ -87,15 +95,24 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
         {
             return EmptyPage(look, pageWidth);
         }
+        var cards = WidgetStyles.Parse(context.Model.Settings.GetText(WidgetStyles.Key)) == WidgetStyle.Cards;
         var page = new Grid { Width = pageWidth, ColumnSpacing = Spacing };
         for (var i = 0; i < kinds.Count; i++)
         {
             page.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(WidgetCatalog.UnitsOf(kinds[i]), GridUnitType.Star) });
             var widget = Widget(tab, kinds[i]);
             widget.Apply(look, detailed: kinds.Count == 1);
-            Grid.SetColumn(widget, i);
-            page.Children.Add(widget);
-            if (i > 0)
+            FrameworkElement cell = widget;
+            Grid.SetColumn(widget, 0);
+            if (cards)
+            {
+                var frame = new WidgetCardFrame(widget, context.Model.Look.AnimationsEnabled);
+                frames.Add(frame);
+                cell = frame;
+            }
+            Grid.SetColumn(cell, i);
+            page.Children.Add(cell);
+            if (i > 0 && !cards)
             {
                 // A faint line in the gap before every widget but the first.
                 var line = new Border

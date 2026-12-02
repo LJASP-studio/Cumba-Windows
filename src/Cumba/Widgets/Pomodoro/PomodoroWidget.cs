@@ -1,6 +1,7 @@
 using Cumba.Core.Localization;
 using Cumba.Core.Pomodoro;
 using Cumba.Core.Timers;
+using Cumba.Notch;
 using Cumba.NotchPanel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -130,6 +131,10 @@ internal sealed class PomodoroWidget : PanelWidget
         }
     }
 
+    /// <summary>A break glows green on the card, as on the Mac.</summary>
+    public override Windows.UI.Color? CardTint =>
+        PomodoroRounds.IsBreak(pomodoro.Round) ? Cumba.Core.Themes.ThemeLook.SystemGreen.ToColor() : null;
+
     /// <summary>Fills the views from the rounds without building them again.</summary>
     private void Update()
     {
@@ -138,6 +143,7 @@ internal sealed class PomodoroWidget : PanelWidget
             return;
         }
         var round = pomodoro.Round;
+        CardTintMayHaveChanged();
         roundIcon.Glyph = PomodoroService.Glyph(round);
         roundName.Text = strings[PomodoroService.NameKey(round)];
         for (var i = 0; i < dots.Count; i++)

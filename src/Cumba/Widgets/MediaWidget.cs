@@ -51,8 +51,12 @@ internal sealed class MediaWidget : PanelWidget
 
     public override void Close() => context.Media.Changed -= OnMediaChanged;
 
+    /// <summary>The album art's color glows on the card, as on the Mac.</summary>
+    public override Windows.UI.Color? CardTint => context.Media.Glow is { } glow ? glow.ToColor() : null;
+
     private void OnMediaChanged()
     {
+        CardTintMayHaveChanged();
         if ((context.Media.Current is not null) != showsTrack)
         {
             Render();

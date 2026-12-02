@@ -79,6 +79,17 @@ internal abstract class PanelWidget : Grid
 
     protected void PreferredHeightMayHaveChanged() => PreferredHeightChanged?.Invoke();
 
+    /// <summary>
+    /// With the Cards style, a color that glows from the card's top left (the Mac's
+    /// WidgetCard tint): the album art's for Media, green on a Pomodoro break.
+    /// </summary>
+    public virtual Windows.UI.Color? CardTint => null;
+
+    /// <summary>Raised when <see cref="CardTint"/> may give another answer.</summary>
+    public event Action? CardTintChanged;
+
+    protected void CardTintMayHaveChanged() => CardTintChanged?.Invoke();
+
     /// <summary>The widget's natural height at a width: what its content takes, unlimited.</summary>
     protected double NaturalHeight(double width)
     {

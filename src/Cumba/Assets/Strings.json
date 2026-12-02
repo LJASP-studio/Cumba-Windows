@@ -605,6 +605,13 @@
       "es-419": "Cancelar",
       "fr": "Annuler"
     },
+    "Cards": {
+      "en": "Cards",
+      "tr": "Kartlar",
+      "es": "Tarjetas",
+      "es-419": "Tarjetas",
+      "fr": "Cartes"
+    },
     "Charge level, charging and time left": {
       "en": "Charge level, charging and time left",
       "tr": "Şarj düzeyi, şarj durumu ve kalan süre",
@@ -1137,6 +1144,13 @@
       "es-419": "Cómo se abre y se cierra el panel.",
       "fr": "Comment le panneau s’ouvre et se ferme."
     },
+    "How widgets side by side are set apart.": {
+      "en": "How widgets side by side are set apart.",
+      "tr": "Yan yana widget'ların birbirinden nasıl ayrılacağı.",
+      "es": "Cómo se separan los widgets que están uno al lado del otro.",
+      "es-419": "Cómo se separan los widgets que están uno al lado del otro.",
+      "fr": "Comment séparer les widgets placés côte à côte."
+    },
     "Image": {
       "en": "Image",
       "tr": "Görsel",
@@ -1248,6 +1262,13 @@
       "es": "Límites: {0}",
       "es-419": "Límites: {0}",
       "fr": "Limites : {0}"
+    },
+    "Lines": {
+      "en": "Lines",
+      "tr": "Çizgiler",
+      "es": "Líneas",
+      "es-419": "Líneas",
+      "fr": "Lignes"
     },
     "Link": {
       "en": "Link",

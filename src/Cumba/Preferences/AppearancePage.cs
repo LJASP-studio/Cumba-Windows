@@ -30,6 +30,7 @@ internal sealed partial class AppearancePage(AppModel model, PageInfo info, Func
     {
         BuildThemes(column);
         BuildTabs(column);
+        BuildWidgetStyle(column);
         BuildSize(column);
         BuildEditor(column);
     }
