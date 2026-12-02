@@ -21,6 +21,8 @@ internal sealed class MediaWidget : PanelWidget
 {
     private readonly WidgetContext context;
     private readonly Localizer strings;
+    public const string Kind = "media";
+
     private readonly Artwork artwork = new();
     private readonly MediaProgress progress;
     private TextBlock? title;
@@ -37,7 +39,7 @@ internal sealed class MediaWidget : PanelWidget
     private Panel? progressHost;
 
     public static WidgetInfo Info { get; } = new(
-        "media", "Media", "win-media-summary", "music.note", WidgetRegistry.Rgb(0xFF, 0x37, 0x5F),
+        Kind, "Media", "win-media-summary", "music.note", WidgetRegistry.Rgb(0xFF, 0x37, 0x5F),
         c => new MediaWidget(c, c.Strings), Preferences.MediaSettings.Build);
 
     public MediaWidget(WidgetContext context, Localizer strings)
@@ -241,6 +243,7 @@ internal sealed class MediaWidget : PanelWidget
         subtitle.Text = IsDetailed
             ? string.Join(" — ", new[] { n.Artist, n.Album }.Where(t => !string.IsNullOrEmpty(t)))
             : n.Artist ?? sourceName;
+        artwork.Animates = context.Model.Look.AnimationsEnabled;
         artwork.Set(n.Source, context.Media.Image);
         progress.Set(n);
         var players = context.Media.Available;
@@ -251,7 +254,16 @@ internal sealed class MediaWidget : PanelWidget
         }
         if (playPause is not null && playPauseIcon is not null)
         {
-            playPauseIcon.Glyph = n.IsPlaying ? "\uF8AE" : "\uF5B0";
+            var glyph = n.IsPlaying ? "\uF8AE" : "\uF5B0";
+            if (playPauseIcon.Glyph != glyph)
+            {
+                var replaced = playPauseIcon.Glyph.Length > 0 && playPauseIcon.IsLoaded;
+                playPauseIcon.Glyph = glyph;
+                if (replaced && (context.Model.Look.AnimationsEnabled))
+                {
+                    SymbolMotion.Replaced(playPauseIcon);
+                }
+            }
             playPause.Label = strings[n.IsPlaying ? "Pause" : "Play"];
             playPause.IsActive = n.CanPlayPause;
         }
@@ -265,12 +277,7 @@ internal sealed class MediaWidget : PanelWidget
         }
     }
 
-    private string SourceName(MediaSource source) => source switch
-    {
-        MediaSource.Spotify => "Spotify",
-        MediaSource.Browser => strings["Browsers"],
-        _ => strings["Other Apps"],
-    };
+    private string SourceName(MediaSource source) => MediaService.SourceName(source, strings);
 
     /// <summary>"Switch Player": every player with something to show, by its app's name.</summary>
     private void ShowPlayers()

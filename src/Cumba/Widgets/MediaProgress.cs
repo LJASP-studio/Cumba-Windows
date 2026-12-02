@@ -11,12 +11,14 @@ namespace Cumba.Widgets;
 
 /// <summary>
 /// The thin progress bar under a track, with its two times; a click moves the position when
-/// the player allows it. The fill steps forward once a second on the compositor from the
-/// last known position, and the times change with it, only while the panel is open.
+/// the player allows it, with the hand pointer. A player that can't seek gets a faded bar
+/// instead of a click that does nothing. The fill steps forward once a second on the
+/// compositor from the last known position, and the times change with it, only while the
+/// panel is open.
 /// </summary>
-internal sealed class MediaProgress : StackPanel
+internal sealed partial class MediaProgress : StackPanel
 {
-    private readonly Grid bar = new() { Height = 4, Background = PanelLook.Clear };
+    private readonly SeekBar bar = new() { Height = 4, Background = PanelLook.Clear };
     private readonly Microsoft.UI.Xaml.Controls.Border track = new() { CornerRadius = new CornerRadius(2), Background = PanelLook.White(0.2) };
     private readonly Microsoft.UI.Xaml.Controls.Border fill = new() { CornerRadius = new CornerRadius(2) };
     private readonly TextBlock elapsed = new();
@@ -66,6 +68,9 @@ internal sealed class MediaProgress : StackPanel
     {
         nowPlaying = next;
         Visibility = next?.Duration is { } d && d > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
+        var seeks = next is { CanSeek: true };
+        bar.Opacity = seeks ? 1 : 0.45;
+        bar.Seeks = seeks;
         Restart();
     }
 
@@ -131,5 +136,14 @@ internal sealed class MediaProgress : StackPanel
         e.Handled = true;
         var x = e.GetCurrentPoint(bar).Position.X;
         Seek?.Invoke(duration * Math.Clamp(x / bar.ActualWidth, 0, 1));
+    }
+
+    /// <summary>The bar, with the hand pointer only where a click seeks.</summary>
+    private sealed partial class SeekBar : Grid
+    {
+        public bool Seeks
+        {
+            set => ProtectedCursor = value ? Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Hand) : null;
+        }
     }
 }

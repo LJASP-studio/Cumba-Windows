@@ -126,13 +126,25 @@ internal static class SettingsUi
     public static TextBlock Secondary(string text) => new() { Text = text, Style = Style("CumbaSecondary") };
 
     /// <summary>A card: the name (and a line under it) on the left, the control on the right.</summary>
-    public static Border Card(string title, UIElement? control, string? description = null)
+    /// <param name="glyph">A Segoe Fluent Icons symbol before the title, as the Mac's labels with an image.</param>
+    public static Border Card(string title, UIElement? control, string? description = null, string? glyph = null)
     {
         var grid = new Grid { ColumnSpacing = 16 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 2 };
-        text.Children.Add(new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap });
+        var titleText = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap };
+        if (glyph is null)
+        {
+            text.Children.Add(titleText);
+        }
+        else
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+            row.Children.Add(new FontIcon { FontFamily = new FontFamily(NotchPanel.SymbolMap.FontFamily), Glyph = glyph, FontSize = 16 });
+            row.Children.Add(titleText);
+            text.Children.Add(row);
+        }
         if (description is not null)
         {
             text.Children.Add(Secondary(description));

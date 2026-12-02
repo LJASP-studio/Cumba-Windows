@@ -44,6 +44,7 @@ internal sealed class MediaPeek : PeekContent
     public override void Apply(PeekStyle newStyle)
     {
         style = newStyle;
+        artwork.Animates = !newStyle.ReducesMotion;
         artwork.Resize(Math.Max(18, newStyle.Height - 10), 6);
         var size = Math.Max(13, newStyle.Height * 0.5);
         var width = Math.Max(2, Math.Round(size * 0.1));
@@ -111,39 +112,104 @@ internal sealed class MediaPeek : PeekContent
     }
 }
 
-/// <summary>Album art with rounded corners, or the source's symbol on a faint square.</summary>
+/// <summary>
+/// Album art with rounded corners, or the source's symbol on a faint square. As on the Mac,
+/// the art fades in over 0.2 s, and a large one (over 30) casts a soft shadow.
+/// </summary>
 internal sealed class Artwork : Grid
 {
+    private readonly Grid shadowHost = new();
     private readonly Border image = new();
     private readonly Border placeholder = new() { Background = PanelLook.White(0.12) };
     private readonly FontIcon symbol = new() { FontFamily = new FontFamily(SymbolMap.FontFamily) };
+    private ImageSource? picture;
+    private SpriteVisual? shadow;
+    private ShapeVisual? shadowShape;
+    private CompositionRoundedRectangleGeometry? shadowGeometry;
+    private CompositionVisualSurface? shadowSurface;
 
     public Artwork()
     {
         placeholder.Child = symbol;
+        Children.Add(shadowHost);
         Children.Add(placeholder);
         Children.Add(image);
         AutomationProperties.SetAccessibilityView(this, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
     }
 
+    /// <summary>The Mac's source symbols, in Segoe Fluent Icons.</summary>
     public static string SourceGlyph(MediaSource source) => source switch
     {
-        MediaSource.Spotify => "",
-        MediaSource.Browser => "",
-        _ => "",
+        MediaSource.Spotify => "\uE93E",
+        MediaSource.Music => "\uEC4F",
+        MediaSource.YouTube => "\uE714",
+        MediaSource.YouTubeMusic => "\uE8D6",
+        MediaSource.Browser => "\uE774",
+        _ => "\uE768",
     };
+
+    /// <summary>False while Windows' animation effects are off: the art appears at once.</summary>
+    public bool Animates { get; set; } = true;
 
     public void Resize(double size, double cornerRadius)
     {
         Width = Height = size;
         image.CornerRadius = placeholder.CornerRadius = new CornerRadius(cornerRadius);
         symbol.FontSize = Math.Max(8, size * 0.45);
+        UpdateShadow(size, cornerRadius);
     }
 
-    public void Set(MediaSource source, ImageSource? picture)
+    public void Set(MediaSource source, ImageSource? newPicture)
     {
         symbol.Glyph = SourceGlyph(source);
-        image.Background = picture is null ? null : new ImageBrush { ImageSource = picture, Stretch = Stretch.UniformToFill };
-        placeholder.Visibility = picture is null ? Visibility.Visible : Visibility.Collapsed;
+        var arrived = newPicture is not null && newPicture != picture;
+        picture = newPicture;
+        image.Background = newPicture is null ? null : new ImageBrush { ImageSource = newPicture, Stretch = Stretch.UniformToFill };
+        placeholder.Visibility = newPicture is null ? Visibility.Visible : Visibility.Collapsed;
+        if (arrived && Animates)
+        {
+            SymbolMotion.FadeIn(image);
+        }
+    }
+
+    /// <summary>The Mac's shadow (black, 35 %, radius 6, 3 down) in the art's own rounded shape.</summary>
+    private void UpdateShadow(double size, double cornerRadius)
+    {
+        if (size <= 30)
+        {
+            if (shadow is not null)
+            {
+                shadow.IsVisible = false;
+            }
+            return;
+        }
+        if (shadow is null)
+        {
+            var compositor = ElementCompositionPreview.GetElementVisual(shadowHost).Compositor;
+            shadowGeometry = compositor.CreateRoundedRectangleGeometry();
+            var shape = compositor.CreateSpriteShape(shadowGeometry);
+            shape.FillBrush = compositor.CreateColorBrush(Microsoft.UI.Colors.Black);
+            shadowShape = compositor.CreateShapeVisual();
+            shadowShape.Shapes.Add(shape);
+            shadowSurface = compositor.CreateVisualSurface();
+            shadowSurface.SourceVisual = shadowShape;
+            var drop = compositor.CreateDropShadow();
+            drop.Color = Microsoft.UI.Colors.Black;
+            drop.Opacity = 0.35f;
+            drop.BlurRadius = 9;
+            drop.Offset = new Vector3(0, 3, 0);
+            drop.Mask = compositor.CreateSurfaceBrush(shadowSurface);
+            shadow = compositor.CreateSpriteVisual();
+            shadow.Brush = compositor.CreateColorBrush(Microsoft.UI.Colors.Transparent);
+            shadow.Shadow = drop;
+            ElementCompositionPreview.SetElementChildVisual(shadowHost, shadow);
+        }
+        var area = new Vector2((float)size);
+        shadowGeometry!.Size = area;
+        shadowGeometry.CornerRadius = new Vector2((float)cornerRadius);
+        shadowShape!.Size = area;
+        shadowSurface!.SourceSize = area;
+        shadow.Size = area;
+        shadow.IsVisible = true;
     }
 }

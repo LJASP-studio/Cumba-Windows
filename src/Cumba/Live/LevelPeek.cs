@@ -21,7 +21,6 @@ internal sealed class LevelPeek : PeekContent
 {
     private const float BarHeight = 7;
     private static readonly TimeSpan Slide = TimeSpan.FromSeconds(0.12);
-    private static readonly TimeSpan Replace = TimeSpan.FromSeconds(0.22);
 
     private readonly CultureInfo culture;
     private readonly FontIcon icon = new() { FontFamily = new FontFamily(SymbolMap.FontFamily) };
@@ -71,7 +70,7 @@ internal sealed class LevelPeek : PeekContent
         UpdateFill(animate: Moves);
         if (replaced && Moves)
         {
-            ReplaceSymbol();
+            SymbolMotion.Replaced(icon);
         }
     }
 
@@ -120,23 +119,5 @@ internal sealed class LevelPeek : PeekContent
         slide.InsertKeyFrame(1, size, compositor.CreateCubicBezierEasingFunction(new Vector2(0, 0), new Vector2(0.58f, 1)));
         slide.Duration = Slide;
         fillGeometry.StartAnimation("Size", slide);
-    }
-
-    /// <summary>The new symbol grows in from smaller and fades in, like the Mac's symbol replace.</summary>
-    private void ReplaceSymbol()
-    {
-        var visual = ElementCompositionPreview.GetElementVisual(icon);
-        visual.CenterPoint = new Vector3((float)icon.ActualWidth / 2, (float)icon.ActualHeight / 2, 0);
-        var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0.9f), new Vector2(0.3f, 1.1f));
-        var scale = compositor.CreateVector3KeyFrameAnimation();
-        scale.InsertKeyFrame(0, new Vector3(0.6f, 0.6f, 1));
-        scale.InsertKeyFrame(1, Vector3.One, ease);
-        scale.Duration = Replace;
-        var fade = compositor.CreateScalarKeyFrameAnimation();
-        fade.InsertKeyFrame(0, 0.2f);
-        fade.InsertKeyFrame(1, 1);
-        fade.Duration = Replace;
-        visual.StartAnimation("Scale", scale);
-        visual.StartAnimation("Opacity", fade);
     }
 }

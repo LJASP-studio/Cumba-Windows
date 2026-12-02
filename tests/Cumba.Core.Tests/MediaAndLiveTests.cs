@@ -99,7 +99,7 @@ public static class MediaAndLiveTests
         Expect.Near(10.0 / 180, paused.Progress(T0) ?? -1);
         Expect.Equal("0:05", NowPlaying.FormatTime(TimeSpan.FromSeconds(5.9)));
         Expect.Equal("12:34", NowPlaying.FormatTime(TimeSpan.FromSeconds(754)));
-        Expect.Equal("1:02:03", NowPlaying.FormatTime(TimeSpan.FromSeconds(3723)));
+        Expect.Equal("62:03", NowPlaying.FormatTime(TimeSpan.FromSeconds(3723)));
         Expect.True(playing.IsSameTrack(paused));
         Expect.False(playing.IsSameTrack(playing with { Title = "Z" }));
     }
@@ -113,7 +113,12 @@ public static class MediaAndLiveTests
         Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("Chrome.UNQ4JKXZ"));
         Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("308046B0AF4A39CB", "Firefox"));
         Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("TheBrowserCompany.Arc_ttt!Arc"));
-        Expect.Equal(MediaSource.OtherApp, MediaSourceClassifier.Classify("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "Media Player"));
+        Expect.Equal(MediaSource.Music, MediaSourceClassifier.Classify("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "Media Player"));
+        Expect.Equal(MediaSource.Music, MediaSourceClassifier.Classify("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", "Apple Music"));
+        Expect.Equal(MediaSource.YouTube, MediaSourceClassifier.Classify("Chrome._crx_agimnkijcaahngcdmfeangaknmldooml", "YouTube"));
+        Expect.Equal(MediaSource.YouTubeMusic, MediaSourceClassifier.Classify("MSEdge._crx_cinhimbnkkaeohfgghhklpknlkffjgod", "YouTube Music"));
+        // A YouTube tab plays in the browser.
+        Expect.Equal(MediaSource.Browser, MediaSourceClassifier.Classify("MSEdge", "Microsoft Edge"));
         Expect.Equal(MediaSource.OtherApp, MediaSourceClassifier.Classify("VideoLAN.VLC", "Archive Player"));
         Expect.Equal(MediaSource.OtherApp, MediaSourceClassifier.Classify(""));
     }

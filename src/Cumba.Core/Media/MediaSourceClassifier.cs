@@ -1,11 +1,19 @@
 namespace Cumba.Core.Media;
 
 /// <summary>
-/// Tells Spotify, browsers and other apps apart by the app id Windows reports for a player
+/// Tells the Mac's six kinds of players apart by the app id Windows reports for a player
 /// and the app's name. Both are split into words, so "Arc" doesn't match "Archive".
+/// YouTube and YouTube Music count as their own only when installed as apps, whose name is
+/// theirs; in a browser tab they play in the browser.
 /// </summary>
 public static class MediaSourceClassifier
 {
+    /// <summary>Windows' Media Player (once Groove Music) and Apple Music for Windows, by their app ids.</summary>
+    private static readonly HashSet<string> MusicWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "zunemusic", "applemusicwin", "itunes",
+    };
+
     private static readonly HashSet<string> BrowserWords = new(StringComparer.OrdinalIgnoreCase)
     {
         "msedge", "edge", "chrome", "chromium", "firefox", "brave", "opera", "vivaldi", "arc",
@@ -21,6 +29,19 @@ public static class MediaSourceClassifier
             || w.StartsWith("spotifyab", StringComparison.OrdinalIgnoreCase)))
         {
             return MediaSource.Spotify;
+        }
+        var name = appName?.Trim();
+        if (string.Equals(name, "YouTube Music", StringComparison.OrdinalIgnoreCase))
+        {
+            return MediaSource.YouTubeMusic;
+        }
+        if (string.Equals(name, "YouTube", StringComparison.OrdinalIgnoreCase))
+        {
+            return MediaSource.YouTube;
+        }
+        if (words.Any(MusicWords.Contains))
+        {
+            return MediaSource.Music;
         }
         return words.Any(BrowserWords.Contains) ? MediaSource.Browser : MediaSource.OtherApp;
     }

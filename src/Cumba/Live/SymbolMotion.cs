@@ -1,0 +1,42 @@
+using System.Numerics;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Hosting;
+
+namespace Cumba.Live;
+
+/// <summary>Short compositor moves shared by the notch's and the panel's symbols.</summary>
+internal static class SymbolMotion
+{
+    private static readonly TimeSpan Replace = TimeSpan.FromSeconds(0.22);
+
+    /// <summary>A new symbol grows in from smaller and fades in, like the Mac's symbol replace.</summary>
+    public static void Replaced(FrameworkElement icon)
+    {
+        var visual = ElementCompositionPreview.GetElementVisual(icon);
+        var compositor = visual.Compositor;
+        visual.CenterPoint = new Vector3((float)icon.ActualWidth / 2, (float)icon.ActualHeight / 2, 0);
+        var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0.9f), new Vector2(0.3f, 1.1f));
+        var scale = compositor.CreateVector3KeyFrameAnimation();
+        scale.InsertKeyFrame(0, new Vector3(0.6f, 0.6f, 1));
+        scale.InsertKeyFrame(1, Vector3.One, ease);
+        scale.Duration = Replace;
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0, 0.2f);
+        fade.InsertKeyFrame(1, 1);
+        fade.Duration = Replace;
+        visual.StartAnimation("Scale", scale);
+        visual.StartAnimation("Opacity", fade);
+    }
+
+    /// <summary>Fades in over 0.2 s, easing out, as the Mac's artwork.</summary>
+    public static void FadeIn(UIElement element)
+    {
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        var compositor = visual.Compositor;
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0, 0);
+        fade.InsertKeyFrame(1, 1, compositor.CreateCubicBezierEasingFunction(new Vector2(0, 0), new Vector2(0.58f, 1)));
+        fade.Duration = TimeSpan.FromSeconds(0.2);
+        visual.StartAnimation("Opacity", fade);
+    }
+}

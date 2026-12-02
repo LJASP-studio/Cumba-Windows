@@ -63,15 +63,20 @@ internal sealed class MediaService
     /// <summary>The artwork's glow color for the card, or null.</summary>
     public HexColor? Glow => Current is { } c ? artwork.Glow(c.Key, c.NowPlaying) : null;
 
+    /// <summary>Windows' media controls couldn't be read; Settings > Media says so.</summary>
+    public static bool IsUnavailable { get; private set; }
+
     public async void Start()
     {
         try
         {
             await sessions.StartAsync();
+            IsUnavailable = false;
             Log.Write($"media sessions started");
         }
         catch (Exception e)
         {
+            IsUnavailable = true;
             Log.Write($"media sessions unavailable: {e.Message}");
         }
     }
@@ -142,16 +147,35 @@ internal sealed class MediaService
 
     private bool IsDisabled(MediaSource source) => disabled.Contains(SourceKey(source));
 
+    /// <summary>A kind's name in Settings and the player menu; "Music apps" where the Mac says "Music".</summary>
+    public static string SourceName(MediaSource source, Core.Localization.Localizer strings) => source switch
+    {
+        MediaSource.Spotify => "Spotify",
+        MediaSource.Music => strings["win-media-source-music"],
+        MediaSource.YouTube => "YouTube",
+        MediaSource.YouTubeMusic => "YouTube Music",
+        MediaSource.Browser => strings["Browsers"],
+        _ => strings["Other Apps"],
+    };
+
     /// <summary>The Mac's raw names in settings.json.</summary>
     public static string SourceKey(MediaSource source) => source switch
     {
         MediaSource.Spotify => "spotify",
+        MediaSource.Music => "appleMusic",
+        MediaSource.YouTube => "youtube",
+        MediaSource.YouTubeMusic => "youtubeMusic",
         MediaSource.Browser => "browser",
         _ => "otherApp",
     };
 
     private void OnModelChanged(ModelChange what)
     {
+        if ((what & ModelChange.Tabs) != 0)
+        {
+            // The activity beside the notch comes and goes with the Media widget.
+            Publish();
+        }
         var next = model.Settings.DisabledMediaSources;
         if (next.SequenceEqual(disabled))
         {
@@ -180,7 +204,8 @@ internal sealed class MediaService
         {
             expiry.Cancel();
         }
-        if (Current is { NowPlaying.IsPlaying: true } playing)
+        // As on the Mac, only while the Media widget is in a tab, like the battery's charging bolt.
+        if (Current is { NowPlaying.IsPlaying: true } playing && model.Layout.Contains(Widgets.MediaWidget.Kind))
         {
             peek.Set(playing.NowPlaying, Image);
             live.Show(IndicatorMath.MediaId, LivePriority.Media, peek);

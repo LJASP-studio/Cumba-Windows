@@ -4,6 +4,12 @@ namespace Cumba.Core.Media;
 public enum MediaSource
 {
     Spotify,
+    /// <summary>Music apps: Windows' Media Player and Apple Music (the Mac's Music).</summary>
+    Music,
+    /// <summary>YouTube installed as an app from Chrome or Edge.</summary>
+    YouTube,
+    /// <summary>YouTube Music installed as an app from Chrome or Edge.</summary>
+    YouTubeMusic,
     /// <summary>Any browser.</summary>
     Browser,
     /// <summary>Any other app that tells Windows what it plays.</summary>
@@ -51,11 +57,10 @@ public sealed record NowPlaying(
         other is not null && Source == other.Source && Title == other.Title && Artist == other.Artist && Album == other.Album;
 
     /// <summary>"1:05", or "1:02:03" past an hour, like the Mac's time labels.</summary>
+    /// <summary>Minutes and seconds, as the Mac's minuteSecond pattern: an hour and two minutes is "62:03".</summary>
     public static string FormatTime(TimeSpan time)
     {
         var seconds = (long)Math.Max(0, time.TotalSeconds);
-        return seconds >= 3600
-            ? $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}"
-            : $"{seconds / 60}:{seconds % 60:00}";
+        return $"{seconds / 60}:{seconds % 60:00}";
     }
 }
