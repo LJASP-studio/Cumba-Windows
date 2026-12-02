@@ -35,10 +35,13 @@ internal sealed class UiTimer : IOneShotTimer
     public static void Resumed()
     {
         var now = DateTimeOffset.UtcNow;
+        var count = 0;
         foreach (var armed in Armed.ToList())
         {
             armed.Arm(armed.dueAt - now);
+            count++;
         }
+        Log.Write($"resumed, {count} timers measured again");
     }
 
     public void Start(TimeSpan delay, Action elapsed)
