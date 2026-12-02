@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Windows.Security.Authorization.AppCapabilityAccess;
 
 namespace Cumba.Preferences;
 
@@ -70,18 +69,7 @@ internal sealed class PermissionsPage(AppModel model, PageInfo info) : SettingsP
         return OpenSettings(MirrorWidget.OpenPrivacySettings);
     }
 
-    internal static bool CameraAllowed()
-    {
-        try
-        {
-            return AppCapability.Create("webcam").CheckAccess() == AppCapabilityAccessStatus.Allowed;
-        }
-        catch (Exception e)
-        {
-            Log.Write($"camera access check unavailable: {e.GetType().Name}");
-            return false;
-        }
-    }
+    internal static bool CameraAllowed() => CameraAccess.Status == Windows.Devices.Enumeration.DeviceAccessStatus.Allowed;
 
     /// <summary>The Mac's green "Allowed" with its check mark.</summary>
     private StackPanel Granted()
@@ -95,7 +83,8 @@ internal sealed class PermissionsPage(AppModel model, PageInfo info) : SettingsP
 
     private Button OpenSettings(Action open)
     {
-        var button = new Button { Content = L("Open Privacy Settings") };
+        // The Mac's "Open System Settings".
+        var button = new Button { Content = L("win-open-windows-settings") };
         button.Click += (_, _) => open();
         return button;
     }

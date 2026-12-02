@@ -584,6 +584,13 @@
       "es-419": "Cámara",
       "fr": "Caméra"
     },
+    "Camera access granted": {
+      "en": "Camera access granted",
+      "tr": "Kamera erişimine izin verildi",
+      "es": "Acceso a la cámara concedido",
+      "es-419": "Acceso a la cámara concedido",
+      "fr": "Accès à la caméra autorisé"
+    },
     "Camera in use": {
       "en": "Camera in use",
       "tr": "Kamera kullanılıyor",
