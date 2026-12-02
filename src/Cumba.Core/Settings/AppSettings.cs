@@ -117,6 +117,23 @@ public sealed record AppSettings
         PanelSize = PanelSize.Normalized(),
     };
 
+    /// <summary>While Claude Code or Codex works, the panel opens on the agents' tab (the Mac's key, on by default).</summary>
+    public const string OpensAgentTabKey = "opensAgentTab";
+
+    /// <summary>
+    /// The tab to show when the closed panel opens: the one with the AI Agents widget while
+    /// an agent works (if wanted), else the chosen or last one.
+    /// </summary>
+    public string? TabToOpen(IReadOnlyList<Layout.PanelTab> tabs, bool agentWorks)
+    {
+        if (agentWorks && GetFlag(OpensAgentTabKey, true)
+            && tabs.FirstOrDefault(t => t.Widgets.Contains("claude-code")) is { } agents)
+        {
+            return agents.Id;
+        }
+        return TabToOpen(tabs.Select(t => t.Id).ToList());
+    }
+
     /// <summary>The tab to show when the closed panel opens, given the tabs there are now.</summary>
     public string? TabToOpen(IReadOnlyList<string> tabIds)
     {

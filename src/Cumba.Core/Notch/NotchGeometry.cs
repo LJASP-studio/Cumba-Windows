@@ -140,7 +140,19 @@ public sealed record NotchGeometry
     /// <summary>Width of each side of the peek; never narrower than the closed notch.</summary>
     public double PeekSideWidth => Math.Max(Size.IndicatorWidth, Size.ClosedWidth);
 
-    public DipSize PeekSize => new(BaseNotch.Width + PeekSideWidth * 2, ClosedSize.Height);
+    /// <summary>The Mac's notification under the notch: the peek grows to this width at least, and this much taller.</summary>
+    public const double NotificationWidth = 440;
+    public const double NotificationHeight = 62;
+
+    /// <summary>A notification is open under the peek (an agent is done, asks or waits).</summary>
+    public bool ShowsNotification { get; init; }
+
+    /// <summary>The peek's row beside the notch, without a notification under it.</summary>
+    public DipSize PeekRowSize => new(BaseNotch.Width + PeekSideWidth * 2, ClosedSize.Height);
+
+    public DipSize PeekSize => ShowsNotification
+        ? new(Math.Max(PeekRowSize.Width, NotificationWidth), PeekRowSize.Height + NotificationHeight)
+        : PeekRowSize;
 
     public DipSize OpenSize => new(OpenWidth, OpenHeight);
 
@@ -159,8 +171,10 @@ public sealed record NotchGeometry
     {
         get
         {
-            var width = Math.Max(Math.Max(LargestOpenWidth, PeekSize.Width), ClosedSize.Width) + ShadowMargin * 2;
-            var height = LargestOpenHeight + Math.Max(ShadowMargin, TabBarRoom);
+            // Room for a notification always, so one coming or going never sizes the window again.
+            var peek = PeekRowSize.Width;
+            var width = Math.Max(Math.Max(LargestOpenWidth, Math.Max(peek, NotificationWidth)), ClosedSize.Width) + ShadowMargin * 2;
+            var height = Math.Max(LargestOpenHeight, PeekRowSize.Height + NotificationHeight) + Math.Max(ShadowMargin, TabBarRoom);
             return new DipSize(width, height);
         }
     }

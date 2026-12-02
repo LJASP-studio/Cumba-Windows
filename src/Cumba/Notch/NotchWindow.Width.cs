@@ -46,7 +46,10 @@ internal sealed partial class NotchWindow
             _ => plain.BaseOpenHeight,
         };
         var tallest = heights.Append(openHeight).Append(plain.BaseOpenHeight).Max();
-        return new NotchGeometry(settings.PanelSize, settings.TabBarStyle, model.Layout.Tabs.Count, open, largest, openHeight, tallest);
+        return new NotchGeometry(settings.PanelSize, settings.TabBarStyle, model.Layout.Tabs.Count, open, largest, openHeight, tallest)
+        {
+            ShowsNotification = noticeShown is not null,
+        };
     }
 
     /// <summary>Each tab's page width; the open tab's follows the panel's width now.</summary>

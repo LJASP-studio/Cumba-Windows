@@ -33,6 +33,7 @@ internal sealed partial class NotchWindow : Window
     private readonly PointerDisplayWatcher pointerDisplay = new();
     private readonly NotchDriver driver;
     private readonly TabState tabs;
+    private readonly Agents.AgentService? agents;
     private readonly Grid root = new() { Background = PanelLook.Clear };
     private readonly NotchDecor decor = new();
     private readonly PanelView panel;
@@ -63,6 +64,7 @@ internal sealed partial class NotchWindow : Window
         Title = "Cumba";
         driver = new NotchDriver(new UiTimer(DispatcherQueue));
 
+        agents = services.Find<Agents.AgentService>();
         var widgets = new WidgetContext(model, services, media, openSettings, ShowWidgetMenu);
         // As the Mac: a widget keeps the panel open by pinning it, and unpins only what it pinned.
         widgets.Panel.KeepOpen = keep =>
@@ -101,6 +103,7 @@ internal sealed partial class NotchWindow : Window
         panel.HeightsChanged += () => Resize(animate: true);
         tabBar = new FloatingTabBar(tabs);
         root.Children.Add(peekRow);
+        root.Children.Add(noticeLayer);
         root.Children.Add(panel);
         root.Children.Add(tabBar);
         root.RequestedTheme = ElementTheme.Dark;

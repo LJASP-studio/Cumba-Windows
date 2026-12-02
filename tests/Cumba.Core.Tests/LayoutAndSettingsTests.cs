@@ -97,6 +97,17 @@ public static class LayoutAndSettingsTests
     }
 
     [Test]
+    public static void WhileAnAgentWorksThePanelOpensOnItsTab()
+    {
+        PanelTab[] tabs = [new("home", "Home", "house", ["media"]), new("ai", "Agents", "terminal", ["claude-code"])];
+        var settings = new AppSettings { OpeningTab = "home" };
+        Expect.Equal("ai", settings.TabToOpen(tabs, agentWorks: true));
+        Expect.Equal("home", settings.TabToOpen(tabs, agentWorks: false));
+        Expect.Equal("home", settings.WithValue(AppSettings.OpensAgentTabKey, false).TabToOpen(tabs, agentWorks: true));
+        Expect.Equal("home", settings.TabToOpen([tabs[0]], agentWorks: true));
+    }
+
+    [Test]
     public static void IndicatorsDefaultLikeTheMacAndListsCompareByValue()
     {
         var d = AppSettings.Parse(null);

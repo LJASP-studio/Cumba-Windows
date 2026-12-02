@@ -136,7 +136,8 @@ internal sealed partial class NotchWindow
         {
             // The opening spring below takes the shape to this tab's width.
             opening = true;
-            tabs.Select(model.Settings.TabToOpen(tabs.Tabs.Select(t => t.Id).ToList()), animated: false);
+            var agentWorks = agents?.Sessions.Any(s => s.IsActive) == true;
+            tabs.Select(model.Settings.TabToOpen(tabs.Tabs, agentWorks), animated: false);
             opening = false;
         }
         MoveShape(ThemeLook.SpringFor(model.Theme, target.IsOpen()), jump: !animate);
@@ -307,6 +308,7 @@ internal sealed partial class NotchWindow
             return;
         }
         pointerInside = inside;
+        live.IsPointerOver = inside;
         driver.Send(inside ? NotchEvent.PointerEntered : NotchEvent.PointerExited);
     }
 

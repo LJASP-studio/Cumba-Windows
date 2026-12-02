@@ -1648,6 +1648,13 @@
       "es-419": "Abrir en",
       "fr": "Ouvrir sur"
     },
+    "Open on the agents' tab while one works": {
+      "en": "Open on the agents' tab while one works",
+      "tr": "Bir ajan çalışırken ajanların olduğu sekmede aç",
+      "es": "Abrir en la pestaña de agentes si alguno está trabajando",
+      "es-419": "Abrir en la pestaña de agentes si alguno está trabajando",
+      "fr": "Ouvrir sur l’onglet des agents quand l’un d’eux travaille"
+    },
     "Open the panel": {
       "en": "Open the panel",
       "tr": "Paneli aç",
@@ -1906,6 +1913,13 @@
       "es": "Reanudar",
       "es-419": "Reanudar",
       "fr": "Reprendre"
+    },
+    "Review": {
+      "en": "Review",
+      "tr": "İncele",
+      "es": "Revisar",
+      "es-419": "Revisar",
+      "fr": "Voir"
     },
     "Review changes to ~/.claude/settings.json": {
       "en": "Review changes to ~/.claude/settings.json",
@@ -2746,6 +2760,13 @@
       "es": "Dónde están las pestañas del panel abierto y qué aspecto tienen.",
       "es-419": "Dónde están las pestañas del panel abierto y qué aspecto tienen.",
       "fr": "L’emplacement et l’apparence des onglets du panneau ouvert."
+    },
+    "While Claude Code or Codex works, the panel opens on the tab with the AI Agents widget instead.": {
+      "en": "While Claude Code or Codex works, the panel opens on the tab with the AI Agents widget instead.",
+      "tr": "Claude Code ya da Codex çalışırken panel, Yapay Zeka Ajanları widget'ının olduğu sekmede açılır.",
+      "es": "Mientras Claude Code o Codex trabajan, el panel se abre en la pestaña del widget Agentes de IA.",
+      "es-419": "Mientras Claude Code o Codex trabajan, el panel se abre en la pestaña del widget Agentes de IA.",
+      "fr": "Quand Claude Code ou Codex travaille, le panneau s’ouvre plutôt sur l’onglet du widget Agents IA."
     },
     "White": {
       "en": "White",

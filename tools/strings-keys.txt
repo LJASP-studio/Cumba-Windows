@@ -427,3 +427,6 @@ New Note
 No notes yet.
 The first line becomes the title.
 Try Again
+Open on the agents' tab while one works
+While Claude Code or Codex works, the panel opens on the tab with the AI Agents widget instead.
+Review

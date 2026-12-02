@@ -1,4 +1,5 @@
 using Cumba.Core.Notch;
+using Cumba.Core.Themes;
 using Cumba.Live;
 using Cumba.Shell;
 using Microsoft.UI.Composition;
@@ -10,7 +11,9 @@ namespace Cumba.Notch;
 
 /// <summary>
 /// The live activity beside the closed notch: one view on each side of the notch's middle,
-/// clipped to the shape so it grows out with it, shown only in the peek state.
+/// clipped to the shape so it grows out with it, shown only in the peek state. A
+/// notification (an agent is done, asks or waits) opens under it, as on the Mac, and folds
+/// after a few seconds; resting on it doesn't open the panel, so its button can be clicked.
 /// </summary>
 internal sealed partial class NotchWindow
 {
@@ -20,6 +23,14 @@ internal sealed partial class NotchWindow
         VerticalAlignment = VerticalAlignment.Top,
         IsHitTestVisible = false,
     };
+    /// <summary>The notification's card under the peek row, across the canvas like the row.</summary>
+    private readonly Grid noticeLayer = new()
+    {
+        HorizontalAlignment = HorizontalAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Top,
+    };
+    private Visual? noticeVisual;
+    private LiveNotification? noticeShown;
     private readonly Border leadingSlot = new();
     private readonly Border trailingSlot = new();
     private Visual? peekVisual;
@@ -40,6 +51,10 @@ internal sealed partial class NotchWindow
         peekVisual = ElementCompositionPreview.GetElementVisual(peekRow);
         peekVisual.Clip = compositor.CreateGeometricClip(motion.Body("0"));
         peekVisual.Opacity = 0;
+        noticeVisual = ElementCompositionPreview.GetElementVisual(noticeLayer);
+        noticeVisual.Clip = compositor.CreateGeometricClip(motion.Body("0"));
+        noticeVisual.Opacity = 0;
+        noticeLayer.Visibility = Visibility.Collapsed;
         live.Changed += OnLiveChanged;
     }
 
@@ -48,6 +63,8 @@ internal sealed partial class NotchWindow
     {
         peekRow.Width = geometry.CanvasSize.Width;
         peekRow.Height = geometry.ClosedSize.Height;
+        noticeLayer.Width = geometry.CanvasSize.Width;
+        noticeLayer.Padding = new Thickness(0, geometry.ClosedSize.Height, 0, 0);
         leadingSlot.Width = trailingSlot.Width = geometry.PeekSideWidth;
         ApplyPeekStyle();
     }
@@ -59,7 +76,41 @@ internal sealed partial class NotchWindow
     {
         driver.Send(live.Current is null ? NotchEvent.LiveActivityEnded : NotchEvent.LiveActivityStarted);
         RefreshPeek();
+        RefreshNotice();
         UpdatePeek(animate: true);
+    }
+
+    /// <summary>A notification came, changed or folded: the peek grows or shrinks around it.</summary>
+    private void RefreshNotice()
+    {
+        var notification = model.Preview == PanelPreview.Peek ? null : live.CurrentNotification;
+        driver.IsShowingNotification = notification is not null;
+        if (notification != noticeShown)
+        {
+            noticeShown = notification;
+            noticeLayer.Children.Clear();
+            if (notification is not null)
+            {
+                var card = NotificationCard.Build(notification, () => driver.Send(NotchEvent.Clicked));
+                card.Width = Core.Notch.NotchGeometry.NotificationWidth;
+                card.HorizontalAlignment = HorizontalAlignment.Center;
+                noticeLayer.Children.Add(card);
+                Log.Write($"notification shown");
+            }
+        }
+        var showsNotice = notification is not null;
+        if (geometry.ShowsNotification != showsNotice)
+        {
+            geometry = geometry with { ShowsNotification = showsNotice };
+            if (shown == NotchState.Peek)
+            {
+                MoveShape(ThemeLook.SpringFor(model.Theme, opening: false), jump: !model.Look.AnimationsEnabled);
+            }
+            else
+            {
+                UpdateRegion();
+            }
+        }
     }
 
     /// <summary>What shows beside the notch: a sample level while Settings previews it, else the live activity.</summary>
@@ -103,6 +154,7 @@ internal sealed partial class NotchWindow
             return;
         }
         var visible = shown == NotchState.Peek && PeekToShow is not null;
+        UpdateNotice(animate);
         if (visible == peekVisible && animate)
         {
             return;
@@ -117,5 +169,28 @@ internal sealed partial class NotchWindow
         }
         peekVisual.StartAnimation("Opacity", visible ? motion.Ease(1, 0.2, delay: 0.08) : EaseIn(0, 0.1));
         Log.Write($"peek {(visible ? "shown" : "hidden")}");
+    }
+
+    /// <summary>The card fades in under the grown peek, and out as the notch moves on.</summary>
+    private void UpdateNotice(bool animate)
+    {
+        if (noticeVisual is null)
+        {
+            return;
+        }
+        var visible = shown == NotchState.Peek && noticeShown is not null;
+        noticeLayer.IsHitTestVisible = visible;
+        if (visible)
+        {
+            noticeLayer.Visibility = Visibility.Visible;
+        }
+        noticeVisual.StopAnimation("Opacity");
+        if (!animate || !model.Look.AnimationsEnabled)
+        {
+            noticeVisual.Opacity = visible ? 1 : 0;
+            noticeLayer.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            return;
+        }
+        noticeVisual.StartAnimation("Opacity", visible ? motion.Ease(1, 0.25, delay: 0.12) : EaseIn(0, 0.1));
     }
 }

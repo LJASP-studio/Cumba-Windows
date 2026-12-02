@@ -43,6 +43,11 @@ internal sealed class BehaviorPage(AppModel model, PageInfo info) : SettingsPage
         var opening = SettingsUi.Combo([L("The tab it was left on"), .. tabs.Select(t => t.Title)], selected, choice =>
             Edit(() => Model.Update(s => s with { OpeningTab = choice == 0 ? null : tabs[choice - 1].Id }, ModelChange.None)));
         column.Children.Add(SettingsUi.Section(L("Opening Tab")));
-        column.Children.Add(SettingsUi.Stack(SettingsUi.Card(L("Open on"), opening, L("The tab the panel shows each time it opens."))));
+        var agentTab = SettingsUi.Toggle(Model.Settings.GetFlag(AppSettings.OpensAgentTabKey, true), on =>
+            Edit(() => Model.Update(s => s.WithValue(AppSettings.OpensAgentTabKey, on), ModelChange.None)));
+        column.Children.Add(SettingsUi.Stack(
+            SettingsUi.Card(L("Open on"), opening, L("The tab the panel shows each time it opens.")),
+            SettingsUi.Card(L("Open on the agents' tab while one works"), agentTab,
+                L("While Claude Code or Codex works, the panel opens on the tab with the AI Agents widget instead."))));
     }
 }
