@@ -11,7 +11,8 @@ namespace Cumba.Preferences;
 
 /// <summary>
 /// The Shortcuts widget's settings: the Mac's "pick up to six" list, filled on Windows with
-/// apps, files, folders and web addresses instead of Shortcuts, each removable.
+/// apps, files, folders, web addresses and Power Automate flows instead of Shortcuts, each
+/// removable; then the Start menu's apps, each with a switch, as the Mac lists its Shortcuts.
 /// </summary>
 internal static class ShortcutsSettings
 {
@@ -26,28 +27,39 @@ internal static class ShortcutsSettings
         help.Margin = new Thickness(1, 0, 0, 4);
         yield return help;
 
+        var names = Names(c);
         for (var i = 0; i < favorites.Count; i++)
         {
             var target = favorites[i];
             var index = i;
             var remove = new Button { Content = c.L("Remove") };
             AutomationProperties.SetAutomationId(remove, $"shortcut-{i}");
+            var name = ShortcutFavorites.DisplayName(target, names);
             remove.Click += (_, _) =>
             {
                 Save(c, ShortcutFavorites.Remove(Current(c), target));
                 // Focus moves to the favorite above, or to adding one when none are left.
                 c.Rebuild(favorites.Count > 1 ? $"shortcut-{Math.Max(0, index - 1)}" : AddFileId);
             };
-            var card = SettingsUi.Card(ShortcutFavorites.DisplayName(target), remove, target);
+            var card = SettingsUi.Card(name, remove, ShortcutFavorites.IsApp(target) ? null : target);
             // The card names its control after itself; this one says what it removes.
-            AutomationProperties.SetName(remove, $"{c.L("Remove")} {ShortcutFavorites.DisplayName(target)}");
+            AutomationProperties.SetName(remove, $"{c.L("Remove")} {name}");
             yield return card;
         }
 
-        if (favorites.Count >= ShortcutFavorites.MaxFavorites)
+        if (favorites.Count < ShortcutFavorites.MaxFavorites)
         {
-            yield break;
+            foreach (var adding in Adding(c))
+            {
+                yield return adding;
+            }
         }
+        yield return Apps(c, favorites);
+    }
+
+    /// <summary>Adding a file, a folder, or a web or flow address.</summary>
+    private static IEnumerable<UIElement> Adding(WidgetSettingsContext c)
+    {
         var file = new Button { Content = c.L("win-shortcuts-add-file") };
         AutomationProperties.SetAutomationId(file, AddFileId);
         file.Click += (_, _) => Pick(c, file, folder: false, AddFileId);
@@ -103,15 +115,75 @@ internal static class ShortcutsSettings
         row.Children.Add(field);
         Grid.SetColumn(add, 1);
         row.Children.Add(add);
+        var help = SettingsUi.Secondary(c.L("win-shortcuts-flow-help"));
+        help.TextWrapping = TextWrapping.Wrap;
         var stack = new StackPanel { Spacing = 8 };
         stack.Children.Add(new TextBlock { Text = c.L("win-shortcuts-web-address") });
         stack.Children.Add(row);
+        stack.Children.Add(help);
         return SettingsUi.Box(stack);
+    }
+
+    /// <summary>
+    /// The Start menu's apps, each with a switch; read once the page is up, and switches off
+    /// while six are picked.
+    /// </summary>
+    private static StackPanel Apps(WidgetSettingsContext c, IReadOnlyList<string> favorites)
+    {
+        var section = new StackPanel { Spacing = 4 };
+        section.Children.Add(SettingsUi.Section(c.L("win-shortcuts-apps")));
+        var loading = new ProgressRing { IsActive = true, Width = 20, Height = 20, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(1, 4, 0, 4) };
+        AutomationProperties.SetName(loading, c.L("win-shortcuts-apps"));
+        void Fill(IReadOnlyList<InstalledApps.App> apps)
+        {
+            section.Children.Remove(loading);
+            section.Visibility = apps.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            var full = favorites.Count >= ShortcutFavorites.MaxFavorites;
+            for (var i = 0; i < apps.Count; i++)
+            {
+                var app = apps[i];
+                var target = ShortcutFavorites.AppPrefix + app.Id;
+                var on = favorites.Contains(target, StringComparer.OrdinalIgnoreCase);
+                var id = $"shortcuts-app-{i}";
+                var toggle = SettingsUi.Toggle(on, now =>
+                {
+                    var names = new Dictionary<string, string>(Names(c), StringComparer.OrdinalIgnoreCase) { [target] = app.Name };
+                    Save(c, now ? ShortcutFavorites.Add(Current(c), target) : ShortcutFavorites.Remove(Current(c), target), names);
+                    c.Rebuild(id);
+                });
+                toggle.IsEnabled = on || !full;
+                AutomationProperties.SetAutomationId(toggle, id);
+                section.Children.Add(SettingsUi.Card(app.Name, toggle));
+            }
+        }
+        async void Load()
+        {
+            Fill(await InstalledApps.ListAsync(c.Model.Strings.Culture));
+        }
+        if (InstalledApps.Cached is { } cached)
+        {
+            Fill(cached);
+        }
+        else
+        {
+            section.Children.Add(loading);
+            Load();
+        }
+        return section;
     }
 
     private static IReadOnlyList<string> Current(WidgetSettingsContext c) =>
         ShortcutFavorites.Clean(c.Model.Settings.GetList(ShortcutFavorites.Key));
 
-    private static void Save(WidgetSettingsContext c, IReadOnlyList<string> favorites) =>
-        c.Edit(() => c.Model.Update(s => s.WithValue(ShortcutFavorites.Key, favorites), ModelChange.Widgets));
+    private static IReadOnlyDictionary<string, string> Names(WidgetSettingsContext c) =>
+        ShortcutFavorites.ReadNames(c.Model.Settings.GetNode(ShortcutFavorites.NamesKey));
+
+    /// <summary>The favorites, with the names of those that are apps.</summary>
+    private static void Save(WidgetSettingsContext c, IReadOnlyList<string> favorites, IReadOnlyDictionary<string, string>? names = null)
+    {
+        var known = names ?? Names(c);
+        c.Edit(() => c.Model.Update(s => s
+            .WithValue(ShortcutFavorites.Key, favorites)
+            .WithValue(ShortcutFavorites.NamesKey, ShortcutFavorites.WriteNames(favorites, known)), ModelChange.Widgets));
+    }
 }

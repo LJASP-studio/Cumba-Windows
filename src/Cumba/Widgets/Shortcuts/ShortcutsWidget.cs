@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Cumba.Core.Localization;
 using Cumba.Core.Shortcuts;
 using Cumba.Interop;
@@ -11,13 +12,15 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Windows.System;
 
 namespace Cumba.Widgets.Shortcuts;
 
 /// <summary>
 /// The Mac's Shortcuts widget: up to six favorites as buttons. Windows has no Shortcuts app,
-/// so a favorite is an app, file, folder or web address picked in Settings. Each opens with
-/// the shell, as a double click in File Explorer would, never through a command line.
+/// so a favorite is an app, file, folder, web address or Power Automate flow picked in
+/// Settings. Each opens with the shell, as a double click in File Explorer would, never
+/// through a command line; a flow goes to Power Automate, which asks before it runs one.
 /// </summary>
 internal sealed class ShortcutsWidget : PanelWidget
 {
@@ -41,6 +44,8 @@ internal sealed class ShortcutsWidget : PanelWidget
     }
 
     private IReadOnlyList<string> Favorites => ShortcutFavorites.Clean(context.Model.Settings.GetList(ShortcutFavorites.Key));
+
+    private IReadOnlyDictionary<string, string> Names => ShortcutFavorites.ReadNames(context.Model.Settings.GetNode(ShortcutFavorites.NamesKey));
 
     public override void Close() => context.Model.Changed -= OnModelChanged;
 
@@ -69,9 +74,10 @@ internal sealed class ShortcutsWidget : PanelWidget
         else
         {
             var grid = new ChoiceGrid { MinItemWidth = 80, ColumnSpacing = 6, RowSpacing = 6 };
+            var names = Names;
             foreach (var target in shown)
             {
-                grid.Children.Add(FavoriteButton(look, target));
+                grid.Children.Add(FavoriteButton(look, target, ShortcutFavorites.DisplayName(target, names)));
             }
             stack.Children.Add(grid);
         }
@@ -94,9 +100,8 @@ internal sealed class ShortcutsWidget : PanelWidget
     }
 
     /// <summary>The Mac's favorite button: its name on a faint rounded plate, red after a failed run.</summary>
-    private ClickArea FavoriteButton(PanelLook look, string target)
+    private ClickArea FavoriteButton(PanelLook look, string target, string name)
     {
-        var name = ShortcutFavorites.DisplayName(target);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
         if (running.Contains(target))
         {
@@ -124,7 +129,8 @@ internal sealed class ShortcutsWidget : PanelWidget
         plate.PointerExited += (_, _) => plate.Background = rest;
         var button = new ClickArea(plate);
         AutomationProperties.SetName(button, name);
-        ToolTipService.SetToolTip(button, target);
+        // A path or address says where it goes; an app's ID says nothing more than its name.
+        ToolTipService.SetToolTip(button, ShortcutFavorites.IsApp(target) ? name : target);
         button.Click += () => Run(target);
         return button;
     }
@@ -139,13 +145,37 @@ internal sealed class ShortcutsWidget : PanelWidget
         Render();
         // The click came to Cumba, so it may hand the foreground on to what it opens.
         ShortcutsNative.AllowSetForegroundWindow(ShortcutsNative.ASFW_ANY);
-        var ok = await Task.Run(() => Open(target));
+        var ok = ShortcutFavorites.IsFlow(target) ? await RunFlowAsync(target) : await Task.Run(() => Open(target));
         running.Remove(target);
         failed = ok ? null : target;
         Render();
     }
 
-    /// <summary>Opens a favorite with the shell; false when it's gone or Windows can't open it.</summary>
+    /// <summary>Hands a flow to Power Automate; false when it isn't installed, so nothing opens.</summary>
+    private static async Task<bool> RunFlowAsync(string target)
+    {
+        try
+        {
+            var uri = new Uri(target);
+            var support = await Launcher.QueryUriSupportAsync(uri, LaunchQuerySupportType.Uri);
+            if (support != LaunchQuerySupportStatus.Available)
+            {
+                Log.Write($"flow not runnable: {support}");
+                return false;
+            }
+            return await Launcher.LaunchUriAsync(uri);
+        }
+        catch (Exception e) when (e is COMException or UriFormatException or ArgumentException or UnauthorizedAccessException)
+        {
+            Log.Write($"flow failed to start: {e.GetType().Name} {e.HResult:X8}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Opens a favorite with the shell (an app by its place in the Apps folder); false when
+    /// it's gone or Windows can't open it.
+    /// </summary>
     private static bool Open(string target)
     {
         var start = new ProcessStartInfo { FileName = target, UseShellExecute = true };

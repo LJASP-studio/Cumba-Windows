@@ -56,4 +56,39 @@ public static class ShortcutsTests
         Expect.Equal("D:", ShortcutFavorites.DisplayName(@"D:\"));
         Expect.Equal("example.com", ShortcutFavorites.DisplayName("https://www.example.com/a"));
     }
+
+    [Test]
+    public static void FlowsRunByTheirRunAddress()
+    {
+        Expect.True(ShortcutFavorites.IsRunnable("ms-powerautomate:/console/flow/run?workflowName=Daily%20report"));
+        Expect.True(ShortcutFavorites.IsRunnable("ms-powerautomate:/console/flow/run?environmentid=a1&workflowid=b2&source=Other"));
+        Expect.False(ShortcutFavorites.IsRunnable("ms-powerautomate:/console/flow/run"));
+        Expect.False(ShortcutFavorites.IsRunnable("ms-powerautomate:/console/flow/edit?workflowName=x"));
+        Expect.False(ShortcutFavorites.IsRunnable("ms-powerautomate:/console/flow/run?workflowName=a b"));
+        Expect.Equal("ms-powerautomate:/console/flow/run?workflowName=Daily%20report",
+            ShortcutFavorites.WebAddress(" ms-powerautomate:/console/flow/run?workflowName=Daily report "));
+        Expect.Equal<string?>(null, ShortcutFavorites.WebAddress("ms-powerautomate:/console/settings"));
+        Expect.Equal("Daily report", ShortcutFavorites.DisplayName("ms-powerautomate:/console/flow/run?workflowName=Daily%20report"));
+        Expect.Equal("Power Automate", ShortcutFavorites.DisplayName("ms-powerautomate:/console/flow/run?workflowid=b2"));
+    }
+
+    [Test]
+    public static void StartMenuAppsKeepTheirNames()
+    {
+        const string calculator = @"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App";
+        const string notepad = @"shell:AppsFolder\{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\notepad.exe";
+        Expect.True(ShortcutFavorites.IsRunnable(calculator));
+        Expect.True(ShortcutFavorites.IsRunnable(notepad));
+        Expect.False(ShortcutFavorites.IsRunnable(@"shell:AppsFolder\"));
+        Expect.False(ShortcutFavorites.IsRunnable(@"shell:AppsFolder\a"" b"));
+        Expect.False(ShortcutFavorites.IsRunnable(@"shell:Startup"));
+        var names = ShortcutFavorites.ReadNames(new System.Text.Json.Nodes.JsonObject { [calculator] = "Calculator", ["C:\\x"] = "no", [notepad] = 3 });
+        Expect.Equal(1, names.Count);
+        Expect.Equal("Calculator", ShortcutFavorites.DisplayName(calculator, names));
+        Expect.Equal("notepad", ShortcutFavorites.DisplayName(notepad, names));
+        Expect.Equal("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", ShortcutFavorites.DisplayName(calculator));
+        var saved = ShortcutFavorites.WriteNames([notepad, "https://example.com/"], new Dictionary<string, string> { [calculator] = "Calculator", [notepad] = "Notepad" });
+        Expect.Equal(1, saved.Count);
+        Expect.Equal("Notepad", (string?)saved[notepad]);
+    }
 }

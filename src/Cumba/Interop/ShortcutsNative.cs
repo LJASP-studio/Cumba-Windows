@@ -5,7 +5,8 @@ namespace Cumba.Interop;
 /// <summary>
 /// The Common Item Dialog (IFileOpenDialog), for picking a Shortcuts favorite: a file or app
 /// (shortcuts kept as .lnk, not followed) or a folder. Runs in process, so it also works when
-/// the app runs elevated, where the WinRT pickers fail. Method order follows shobjidl_core.h.
+/// the app runs elevated, where the WinRT pickers fail. Also the Apps folder's items, for the
+/// Start menu's apps. Method order follows shobjidl_core.h.
 /// </summary>
 internal static class ShortcutsNative
 {
@@ -72,6 +73,27 @@ internal static class ShortcutsNative
         void GetAttributes(uint mask, out uint attributes);
         void Compare(IShellItem other, uint hint, out int order);
     }
+
+    public const uint SIGDN_NORMALDISPLAY = 0x00000000;
+    public const uint SIGDN_PARSINGNAME = 0x80018001;
+    /// <summary>FOLDERID_AppsFolder: the Start menu's list of apps.</summary>
+    public static readonly Guid AppsFolderId = new("1e87508d-89c2-42f0-8a7e-645a0f50ca58");
+    public static readonly Guid EnumItemsHandler = new("94f60519-2850-4924-aa5a-d15e84868039");
+    public static readonly Guid EnumShellItemsId = new("70629033-e363-4a28-a567-0db78006e6d7");
+
+    [ComImport, Guid("70629033-e363-4a28-a567-0db78006e6d7"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IEnumShellItems
+    {
+        [PreserveSig]
+        int Next(uint count, [MarshalAs(UnmanagedType.Interface)] out IShellItem item, out uint fetched);
+        void Skip(uint count);
+        void Reset();
+        void Clone(out IEnumShellItems copy);
+    }
+
+    [DllImport("shell32.dll", PreserveSig = false)]
+    public static extern void SHGetKnownFolderItem(
+        [In] ref Guid folderId, uint flags, IntPtr token, [In] ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IShellItem item);
 
     /// <summary>Lets any process take the foreground; works only while Cumba could take it itself (it just got the click).</summary>
     public const uint ASFW_ANY = unchecked((uint)-1);
