@@ -83,6 +83,26 @@ public static class HookConfigTests
         Expect.Equal(null, HookConfig.Parse("[1, 2]"));
         Expect.Equal(null, HookConfig.Parse("{ broken"));
         Expect.Equal(0, HookConfig.Parse("")!.Count);
+        // Saving would drop comments and trailing commas: such a file isn't touched, as on the Mac.
+        Expect.Equal(null, HookConfig.Parse("{ // mine\n \"model\": \"opus\" }"));
+        Expect.Equal(null, HookConfig.Parse("{ \"model\": \"opus\", }"));
+    }
+
+    [Test]
+    public static void DisableAllHooksIsNoticed()
+    {
+        Expect.True(HookConfig.HooksDisabled(HookConfig.Parse("{ \"disableAllHooks\": true }")!));
+        Expect.False(HookConfig.HooksDisabled(HookConfig.Parse("{ \"disableAllHooks\": false }")!));
+        Expect.False(HookConfig.HooksDisabled(HookConfig.Parse(UserFile)!));
+    }
+
+    [Test]
+    public static void TwoBackupsInOneSecondGetTheirOwnNames()
+    {
+        var now = new DateTime(2026, 12, 2, 14, 5, 9);
+        Expect.Equal("settings.json.bak-20261202-140509", HookConfig.BackupName("settings.json", now, _ => false));
+        var taken = new HashSet<string> { "settings.json.bak-20261202-140509", "settings.json.bak-20261202-140509-2" };
+        Expect.Equal("settings.json.bak-20261202-140509-3", HookConfig.BackupName("settings.json", now, taken.Contains));
     }
 
     [Test]
@@ -94,5 +114,16 @@ public static class HookConfigTests
         Expect.Equal(new TextDiff.Line(TextDiff.Kind.Removed, "b"), diff[1]);
         Expect.Equal(new TextDiff.Line(TextDiff.Kind.Added, "x"), diff[2]);
         Expect.Equal(3, TextDiff.Lines("", "1\n2\n3").Count(l => l.Kind == TextDiff.Kind.Added));
+    }
+
+    [Test]
+    public static void TheReviewShowsTwoLinesAroundEachChange()
+    {
+        var before = string.Join('\n', Enumerable.Range(1, 12).Select(i => $"line {i}"));
+        var after = before.Replace("line 2", "line two", StringComparison.Ordinal).Replace("line 11", "line eleven", StringComparison.Ordinal);
+        var shown = TextDiff.Around(TextDiff.Lines(before, after));
+        Expect.Equal("line 1,line 2,line two,line 3,line 4,…,line 9,line 10,line 11,line eleven,line 12",
+            string.Join(",", shown.Select(l => l.Text)));
+        Expect.Equal(0, TextDiff.Around(TextDiff.Lines("same", "same")).Count);
     }
 }

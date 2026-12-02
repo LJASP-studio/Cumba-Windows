@@ -103,7 +103,6 @@ internal sealed class AppHost
         calendar.Start();
         todos.Start();
         notes.Start();
-        hub.Start();
         if (LaunchOptions.Current.FakeAgents)
         {
             Agents.AgentSamples.Play(agents, queue);
@@ -118,26 +117,29 @@ internal sealed class AppHost
         {
             Greet();
         }
-        else
-        {
-            _ = OpenAgentsIfOutdatedAsync();
-        }
+        _ = CheckHooksAsync();
     }
 
     /// <summary>
-    /// As on the Mac: hooks that point at another copy of Cumba (the folder was moved) open
+    /// As on the Mac, at every start: the hooks' pipe opens only when some agent has Cumba's
+    /// hooks, and hooks that point at another copy of Cumba (the folder was moved) open
     /// Settings > Agents, where one click updates them.
     /// </summary>
-    private async Task OpenAgentsIfOutdatedAsync()
+    private async Task CheckHooksAsync()
     {
+        var statuses = new List<Core.Agents.HookStatus>();
         foreach (var agent in new[] { Core.Agents.AgentKind.Claude, Core.Agents.AgentKind.Codex })
         {
-            if (await Agents.HookFiles.StatusAsync(agent) == Core.Agents.HookStatus.Outdated)
+            if (await Agents.HookFiles.StatusAsync(agent) is { } status)
             {
-                Log.Write($"{agent} hooks out of date");
-                ShowSettings("agents");
-                return;
+                statuses.Add(status);
             }
+        }
+        hub.SetHooksInstalled(statuses.Any(s => s != Core.Agents.HookStatus.NotInstalled));
+        if (statuses.Contains(Core.Agents.HookStatus.Outdated))
+        {
+            Log.Write($"hooks out of date");
+            ShowSettings("agents");
         }
     }
 

@@ -6,35 +6,111 @@ using Microsoft.UI.Dispatching;
 
 namespace Cumba.Agents;
 
+/// <summary>How the hooks' pipe is doing, for Settings > Agents (the Mac's socket status).</summary>
+internal enum PipeState
+{
+    Stopped,
+    Listening,
+    /// <summary>Another copy of Cumba (the same user in another session) has the pipe.</summary>
+    InUse,
+    Failed,
+}
+
 /// <summary>
 /// The app's end of <see cref="HookPipe"/>: accepts hook processes, hands each event to the
 /// agents on the UI thread and sends back what they answer. A permission request keeps its
 /// hook waiting until the user decides; if the hook goes away first (the agent timed out or
 /// was closed), the request is cancelled. Event bodies stay in memory and are never logged.
+/// As on the Mac, the pipe is open only while some agent has Cumba's hooks installed.
 /// </summary>
-internal sealed class AgentHub(DispatcherQueue queue, Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive)
+internal sealed class AgentHub
 {
     /// <summary>Listeners waiting at once, so a hook never finds the pipe busy.</summary>
     private const int Listeners = 2;
 
     private static readonly TimeSpan ReadLimit = TimeSpan.FromSeconds(5);
 
-    private readonly CancellationTokenSource stopping = new();
+    private readonly DispatcherQueue queue;
+    private readonly Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive;
+    private CancellationTokenSource? running;
 
-    public void Start()
+    public AgentHub(DispatcherQueue queue, Func<AgentKind, string, AgentOrigin, CancellationToken, Task<string>> receive)
     {
-        for (var i = 0; i < Listeners; i++)
-        {
-            _ = Task.Run(ListenAsync);
-        }
-        Log.Write($"agent hooks listening");
+        this.queue = queue;
+        this.receive = receive;
+        Shared = this;
     }
 
-    public void Stop() => stopping.Cancel();
+    /// <summary>The one hub, for Settings > Agents (whose context has no services).</summary>
+    public static AgentHub? Shared { get; private set; }
 
-    private async Task ListenAsync()
+    public PipeState State { get; private set; } = PipeState.Stopped;
+
+    /// <summary><see cref="State"/> changed; on the UI thread.</summary>
+    public event Action? StateChanged;
+
+    /// <summary>Opens the pipe when hooks are installed for either agent, closes it when none are.</summary>
+    public void SetHooksInstalled(bool installed)
     {
-        while (!stopping.IsCancellationRequested)
+        if (installed)
+        {
+            Start();
+        }
+        else
+        {
+            Stop();
+        }
+    }
+
+    public void Stop()
+    {
+        if (running is null)
+        {
+            return;
+        }
+        running.Cancel();
+        running.Dispose();
+        running = null;
+        Log.Write($"agent hooks stopped");
+        SetState(PipeState.Stopped);
+    }
+
+    private void Start()
+    {
+        if (running is not null)
+        {
+            return;
+        }
+        running = new CancellationTokenSource();
+        var token = running.Token;
+        for (var i = 0; i < Listeners; i++)
+        {
+            _ = Task.Run(() => ListenAsync(token));
+        }
+    }
+
+    private void Report(PipeState state, CancellationToken token) => queue.TryEnqueue(() =>
+    {
+        if (!token.IsCancellationRequested)
+        {
+            SetState(state);
+        }
+    });
+
+    private void SetState(PipeState state)
+    {
+        if (state == State)
+        {
+            return;
+        }
+        State = state;
+        Log.Write($"agent hooks {state}");
+        StateChanged?.Invoke();
+    }
+
+    private async Task ListenAsync(CancellationToken token)
+    {
+        while (!token.IsCancellationRequested)
         {
             NamedPipeServerStream? pipe = null;
             try
@@ -42,10 +118,11 @@ internal sealed class AgentHub(DispatcherQueue queue, Func<AgentKind, string, Ag
                 pipe = new NamedPipeServerStream(
                     HookPipe.Name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
                     PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                await pipe.WaitForConnectionAsync(stopping.Token);
+                Report(PipeState.Listening, token);
+                await pipe.WaitForConnectionAsync(token);
                 var connected = pipe;
                 pipe = null;
-                _ = Task.Run(() => ServeAsync(connected));
+                _ = Task.Run(() => ServeAsync(connected, token));
             }
             catch (OperationCanceledException)
             {
@@ -55,19 +132,28 @@ internal sealed class AgentHub(DispatcherQueue queue, Func<AgentKind, string, Ag
             catch (Exception e)
             {
                 pipe?.Dispose();
-                Log.Write($"agent hook listener failed: {e.GetType().Name} {e.Message}");
-                await Task.Delay(TimeSpan.FromSeconds(1));
+                // The name is taken by a pipe this process may not join: another copy has it.
+                var state = e is UnauthorizedAccessException ? PipeState.InUse : PipeState.Failed;
+                Report(state, token);
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(state == PipeState.InUse ? 5 : 1), token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
             }
         }
     }
 
-    private async Task ServeAsync(NamedPipeServerStream pipe)
+    private async Task ServeAsync(NamedPipeServerStream pipe, CancellationToken stopping)
     {
         using (pipe)
         {
             try
             {
-                using var reading = CancellationTokenSource.CreateLinkedTokenSource(stopping.Token);
+                using var reading = CancellationTokenSource.CreateLinkedTokenSource(stopping);
                 reading.CancelAfter(ReadLimit);
                 var header = await HookPipe.ReadFrameAsync(pipe, HookPipe.MaxHeader, reading.Token);
                 var body = header is null ? null : await HookPipe.ReadFrameAsync(pipe, HookPipe.MaxBody, reading.Token);
@@ -75,11 +161,11 @@ internal sealed class AgentHub(DispatcherQueue queue, Func<AgentKind, string, Ag
                 {
                     return;
                 }
-                using var gone = CancellationTokenSource.CreateLinkedTokenSource(stopping.Token);
+                using var gone = CancellationTokenSource.CreateLinkedTokenSource(stopping);
                 // The hook sends nothing more; a read that ends means it went away.
                 _ = WatchAsync(pipe, gone);
                 var answer = await OnUiThread(request.Agent, HookPipe.Utf8.GetString(body), request.Origin, gone.Token);
-                await HookPipe.WriteFrameAsync(pipe, HookPipe.Utf8.GetBytes(answer), stopping.Token);
+                await HookPipe.WriteFrameAsync(pipe, HookPipe.Utf8.GetBytes(answer), stopping);
             }
             catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException)
             {

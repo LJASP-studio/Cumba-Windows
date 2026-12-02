@@ -33,7 +33,11 @@ public static partial class HookConfig
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    /// <summary>The file's JSON object; empty for no file; null when it isn't a JSON object (don't touch it then).</summary>
+    /// <summary>
+    /// The file's JSON object; empty for no file; null when it isn't a plain JSON object (don't
+    /// touch it then). Comments and trailing commas count as not JSON, as on the Mac: saving
+    /// would drop them without a word.
+    /// </summary>
     public static JsonObject? Parse(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -42,12 +46,31 @@ public static partial class HookConfig
         }
         try
         {
-            return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) as JsonObject;
+            return JsonNode.Parse(text) as JsonObject;
         }
         catch (JsonException)
         {
             return null;
         }
+    }
+
+    /// <summary>True when <c>disableAllHooks</c> is on, so Claude Code ignores every hook.</summary>
+    public static bool HooksDisabled(JsonObject settings) =>
+        settings["disableAllHooks"] is JsonValue value && value.TryGetValue<bool>(out var disabled) && disabled;
+
+    /// <summary>
+    /// The backup's file name, <c>&lt;name&gt;.bak-YYYYMMDD-HHMMSS</c>; two saves within a second
+    /// get "-2", "-3" … instead of failing.
+    /// </summary>
+    public static string BackupName(string fileName, DateTime now, Func<string, bool> taken)
+    {
+        var stamp = $"{fileName}.bak-{now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)}";
+        var name = stamp;
+        for (var counter = 2; taken(name); counter++)
+        {
+            name = $"{stamp}-{counter}";
+        }
+        return name;
     }
 
     /// <summary>The file's new text; an emptied file stays a valid, empty JSON object.</summary>

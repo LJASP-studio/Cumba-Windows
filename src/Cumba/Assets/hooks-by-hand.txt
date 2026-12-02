@@ -1,0 +1,40 @@
+Cumba for Windows: setting up the hooks by hand
+
+Settings > Agents > Install writes these entries for you and shows them before saving.
+To write them yourself, use the full path of your Cumba.exe. In JSON every backslash is
+written twice.
+
+
+Claude Code: %USERPROFILE%\.claude\settings.json
+
+Under "hooks", add one entry to each event: UserPromptSubmit, PreToolUse, PostToolUse,
+Notification, Stop and StopFailure with timeout 5, PermissionRequest with timeout 300,
+SessionEnd with timeout 2. For example:
+
+  "Stop": [
+    { "hooks": [ { "type": "command",
+                   "command": "C:\\Tools\\Cumba\\Cumba.exe",
+                   "args": ["--hook", "claude"],
+                   "timeout": 5 } ] }
+  ]
+
+With "args", Claude Code runs Cumba.exe directly, without a shell.
+
+
+Codex: %USERPROFILE%\.codex\hooks.json (or hooks.json in %CODEX_HOME%)
+
+The same events without Notification and StopFailure. Codex runs a command line, so keep
+Cumba in a folder whose path has no spaces:
+
+  "Stop": [
+    { "hooks": [ { "type": "command",
+                   "command": "C:\\Tools\\Cumba\\Cumba.exe --hook codex",
+                   "commandWindows": "C:\\Tools\\Cumba\\Cumba.exe --hook codex",
+                   "timeout": 5 } ] }
+  ]
+
+Then run /hooks in Codex once and trust Cumba's hooks.
+
+
+The hooks reach the running Cumba over a named pipe that only your user account can open.
+When Cumba isn't running, the hook exits at once and the agent carries on as usual.

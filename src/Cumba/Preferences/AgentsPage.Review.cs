@@ -34,12 +34,19 @@ internal sealed partial class AgentsPage
                 PrimaryButtonText = L("Save"),
                 CloseButtonText = L("Cancel"),
                 DefaultButton = ContentDialogButton.Close,
+                // Nothing to save when the file already reads like this.
+                IsPrimaryButtonEnabled = plan.HasChanges,
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary)
             {
                 return;
             }
             var backup = await HookFiles.ApplyAsync(plan);
+            if (backup is not null && install)
+            {
+                // As on the Mac: the AI Agents widget goes into the panel, in the first tab with room.
+                Model.SetLayout(Model.Layout.Place("claude-code", L("More")));
+            }
             messages[agent] = backup switch
             {
                 null => L("settings.json changed while you were reviewing it. Nothing was written; please review again."),
@@ -88,7 +95,10 @@ internal sealed partial class AgentsPage
         }
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(Note(L("A backup of the current file is made before saving.")));
-        panel.Children.Add(Note(L("Saving also rewrites the file in a standard format (keys sorted, two-space indents). Its contents change only as shown below.")));
+        if (plan.Reformats)
+        {
+            panel.Children.Add(Note(L("Saving also rewrites the file in a standard format (keys sorted, two-space indents). Its contents change only as shown below.")));
+        }
         panel.Children.Add(new ScrollViewer
         {
             Content = lines,

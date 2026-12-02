@@ -1298,6 +1298,13 @@
       "es-419": "Lista",
       "fr": "Liste"
     },
+    "Listening": {
+      "en": "Listening",
+      "tr": "Dinliyor",
+      "es": "Escuchando",
+      "es-419": "Escuchando",
+      "fr": "En écoute"
+    },
     "Location": {
       "en": "Location",
       "tr": "Konum",
@@ -2089,6 +2096,13 @@
       "es-419": "Configurar…",
       "fr": "Configurer…"
     },
+    "Set up by hand": {
+      "en": "Set up by hand",
+      "tr": "Elle kurulum",
+      "es": "Configurar a mano",
+      "es-419": "Configurar a mano",
+      "fr": "Configuration manuelle"
+    },
     "Shadow": {
       "en": "Shadow",
       "tr": "Gölge",
@@ -2844,6 +2858,13 @@
       "es": "Tus pestañas, los widgets que contienen y todos los widgets disponibles.",
       "es-419": "Tus pestañas, los widgets que contienen y todos los widgets disponibles.",
       "fr": "Vos onglets, les widgets qu’ils contiennent et tous les widgets disponibles."
+    },
+    "disableAllHooks is on in settings.json, so Claude Code ignores every hook.": {
+      "en": "disableAllHooks is on in settings.json, so Claude Code ignores every hook.",
+      "tr": "settings.json'da disableAllHooks açık; Claude Code tüm hook'ları yok sayıyor.",
+      "es": "disableAllHooks está activado en settings.json, así que Claude Code ignora todos los hooks.",
+      "es-419": "disableAllHooks está activado en settings.json, así que Claude Code ignora todos los hooks.",
+      "fr": "disableAllHooks est activé dans settings.json : Claude Code ignore donc tous les hooks."
     },
     "settings.json changed while you were reviewing it. Nothing was written; please review again.": {
       "en": "settings.json changed while you were reviewing it. Nothing was written; please review again.",

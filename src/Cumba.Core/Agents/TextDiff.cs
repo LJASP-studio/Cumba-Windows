@@ -61,6 +61,31 @@ public static class TextDiff
         return result;
     }
 
+    /// <summary>
+    /// The changed lines with <paramref name="context"/> unchanged lines around each change, as
+    /// the Mac shows them; a longer unchanged run between two changes becomes one "…" line.
+    /// </summary>
+    public static List<Line> Around(IReadOnlyList<Line> lines, int context = 2)
+    {
+        var changed = Enumerable.Range(0, lines.Count).Where(i => lines[i].Kind != Kind.Same).ToList();
+        var result = new List<Line>();
+        var lastShown = -1;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (!changed.Any(c => Math.Abs(c - i) <= context))
+            {
+                continue;
+            }
+            if (lastShown >= 0 && i > lastShown + 1)
+            {
+                result.Add(new Line(Kind.Same, "…"));
+            }
+            result.Add(lines[i]);
+            lastShown = i;
+        }
+        return result;
+    }
+
     private static string[] Split(string text) =>
         text.Length == 0 ? [] : text.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');
 }
