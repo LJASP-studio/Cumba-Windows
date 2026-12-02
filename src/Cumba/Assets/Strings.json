@@ -2922,6 +2922,27 @@
       "es-419": "Desactualizado (Cumba se movió o cambió el formato)",
       "fr": "Obsolète (Cumba a été déplacé ou le format a changé)"
     },
+    "win-agents-pipe": {
+      "en": "Pipe",
+      "tr": "Kanal",
+      "es": "Canalización",
+      "es-419": "Canalización",
+      "fr": "Canal"
+    },
+    "win-agents-pipe-failed": {
+      "en": "The pipe couldn't be opened.",
+      "tr": "Kanal açılamadı.",
+      "es": "No se ha podido abrir la canalización.",
+      "es-419": "No se pudo abrir la canalización.",
+      "fr": "Impossible d’ouvrir le canal."
+    },
+    "win-agents-pipe-in-use": {
+      "en": "Another copy of Cumba is using the pipe. Quit it to use this one.",
+      "tr": "Kanalı başka bir Cumba kopyası kullanıyor. Bunu kullanmak için o kopyadan çıkın.",
+      "es": "Otra copia de Cumba está usando la canalización. Ciérrala para usar esta.",
+      "es-419": "Otra copia de Cumba está usando la canalización. Ciérrala para usar esta.",
+      "fr": "Une autre copie de Cumba utilise le canal. Quittez-la pour utiliser celle-ci."
+    },
     "win-agents-review-codex": {
       "en": "Review changes to ~/.codex/hooks.json",
       "tr": "~/.codex/hooks.json dosyasındaki değişiklikleri gözden geçirin",
@@ -2935,6 +2956,20 @@
       "es": "Este equipo no tiene batería",
       "es-419": "Este equipo no tiene batería",
       "fr": "Pas de batterie"
+    },
+    "win-calendar-add-address": {
+      "en": "Add Another Address",
+      "tr": "Başka Adres Ekle",
+      "es": "Añadir otra dirección",
+      "es-419": "Agregar otra dirección",
+      "fr": "Ajouter une autre adresse"
+    },
+    "win-calendar-color": {
+      "en": "Color",
+      "tr": "Renk",
+      "es": "Color",
+      "es-419": "Color",
+      "fr": "Couleur"
     },
     "win-calendar-connect": {
       "en": "Add Calendar",
@@ -3013,6 +3048,27 @@
       "es-419": "Cumba no puede leer esa carpeta.",
       "fr": "Cumba ne peut pas lire ce dossier."
     },
+    "win-connections-summary": {
+      "en": "Your own scripts and build tools.",
+      "tr": "Kendi script'leriniz ve derleme araçlarınız.",
+      "es": "Tus propios scripts y herramientas de compilación.",
+      "es-419": "Tus propios scripts y herramientas de compilación.",
+      "fr": "Vos propres scripts et outils de compilation."
+    },
+    "win-display-builtin": {
+      "en": "The built-in display",
+      "tr": "Dahili ekran",
+      "es": "La pantalla integrada",
+      "es-419": "La pantalla integrada",
+      "fr": "L’écran intégré"
+    },
+    "win-displays-fallback": {
+      "en": "Without a built-in display, for example with the lid closed, the notch goes to the main display.",
+      "tr": "Dahili ekran yoksa, örneğin kapak kapalıyken, notch ana ekranda gösterilir.",
+      "es": "Si no hay pantalla integrada, por ejemplo con la tapa cerrada, la muesca aparece en la pantalla principal.",
+      "es-419": "Si no hay pantalla integrada, por ejemplo con la tapa cerrada, la muesca aparece en la pantalla principal.",
+      "fr": "Sans écran intégré, par exemple capot fermé, l’encoche s’affiche sur l’écran principal."
+    },
     "win-general-summary": {
       "en": "See how Cumba is doing.",
       "tr": "Cumba'nın durumunu izleyin.",
@@ -3020,12 +3076,33 @@
       "es-419": "Revisa el estado de Cumba.",
       "fr": "Voyez comment Cumba se porte."
     },
+    "win-general-summary-2": {
+      "en": "Start Cumba with Windows and see how it's doing.",
+      "tr": "Cumba'yı Windows'la birlikte başlatın ve durumunu izleyin.",
+      "es": "Abre Cumba al iniciar sesión y consulta su estado.",
+      "es-419": "Abre Cumba al iniciar sesión y revisa su estado.",
+      "fr": "Ouvrez Cumba à la connexion et voyez comment il se porte."
+    },
+    "win-indicators-privacy-dot": {
+      "en": "A dot beside the notch, like the one in the taskbar.",
+      "tr": "Görev çubuğundaki gibi notch'un yanında bir nokta.",
+      "es": "Un punto junto a la muesca, como el de la barra de tareas.",
+      "es-419": "Un punto junto a la muesca, como el de la barra de tareas.",
+      "fr": "Un point à côté de l’encoche, comme celui de la barre des tâches."
+    },
     "win-keepawake-summary": {
       "en": "Stops the PC and its display from sleeping for a while",
       "tr": "Bilgisayarın ve ekranın bir süre uyku moduna geçmesini engeller",
       "es": "Evita durante un rato que el equipo entre en suspensión y que la pantalla se apague",
       "es-419": "Evita durante un rato que el equipo entre en suspensión y que la pantalla se apague",
       "fr": "Empêche le PC et son écran de se mettre en veille pendant un moment"
+    },
+    "win-launch-at-login-help": {
+      "en": "Cumba starts when you sign in to Windows.",
+      "tr": "Windows'ta oturum açtığınızda Cumba başlar.",
+      "es": "Cumba se abre al iniciar sesión en Windows.",
+      "es-419": "Cumba se abre al iniciar sesión en Windows.",
+      "fr": "Cumba s’ouvre quand vous vous connectez à Windows."
     },
     "win-lyrics-instrumental": {
       "en": "Instrumental",
@@ -3076,12 +3153,26 @@
       "es-419": "Muestra lo que suena en cualquier app, como los controles multimedia de la configuración rápida: Edge, Chrome, Firefox, Spotify y más.",
       "fr": "Affiche ce que lit n’importe quelle app, comme les commandes multimédias des paramètres rapides : Edge, Chrome, Firefox, Spotify et plus encore."
     },
+    "win-media-source-music": {
+      "en": "Music apps",
+      "tr": "Müzik uygulamaları",
+      "es": "Apps de música",
+      "es-419": "Apps de música",
+      "fr": "Apps de musique"
+    },
     "win-media-summary": {
       "en": "What any app plays, with artwork and controls",
       "tr": "Hangi uygulama ne çalıyorsa, kapak görseli ve oynatma denetimleriyle",
       "es": "Lo que suena en cualquier app, con carátula y controles",
       "es-419": "Lo que suena en cualquier app, con portada y controles",
       "fr": "Ce que lit n’importe quelle app, avec pochette et commandes"
+    },
+    "win-media-unavailable": {
+      "en": "Windows' media controls can't be read right now.",
+      "tr": "Windows'un medya denetimleri şu anda okunamıyor.",
+      "es": "Ahora mismo no se pueden leer los controles multimedia de Windows.",
+      "es-419": "En este momento no se pueden leer los controles multimedia de Windows.",
+      "fr": "Impossible de lire les commandes multimédias de Windows pour le moment."
     },
     "win-mirror-denied": {
       "en": "Camera access was denied. You can allow it in Windows Settings.",
@@ -3097,12 +3188,40 @@
       "es-419": "No se encontró ninguna cámara.",
       "fr": "Aucune caméra trouvée."
     },
+    "win-open-windows-settings": {
+      "en": "Open Windows Settings",
+      "tr": "Windows Ayarları'nı Aç",
+      "es": "Abrir Configuración de Windows",
+      "es-419": "Abrir Configuración de Windows",
+      "fr": "Ouvrir les Paramètres Windows"
+    },
     "win-panel-size-help": {
       "en": "The same for every theme. Width beside the notch is the room for music and other indicators on both sides of the notch. While you drag it or the closed notch values, the notch shows them.",
       "tr": "Her tema için aynıdır. Notch'un yanındaki genişlik, notch'un iki yanında müzik ve diğer göstergeler için ayrılan alandır. Bunu ya da kapalı notch değerlerini sürüklerken notch bunları gösterir.",
       "es": "Igual para todos los temas. El ancho junto a la muesca es el espacio para la música y otros indicadores a ambos lados de la muesca. Mientras arrastras este control o los de la muesca cerrada, la muesca los muestra.",
       "es-419": "Igual para todos los temas. El ancho junto a la muesca es el espacio para la música y otros indicadores a ambos lados de la muesca. Mientras arrastras este control o los de la muesca cerrada, la muesca los muestra.",
       "fr": "Identique pour tous les thèmes. La largeur à côté de l’encoche est l’espace réservé à la musique et aux autres indicateurs de part et d’autre de l’encoche. Pendant que vous faites glisser ce curseur ou ceux de l’encoche fermée, l’encoche les affiche."
+    },
+    "win-permissions-intro": {
+      "en": "Cumba asks for a permission only when you use the feature that needs it. Everything here can be changed again in Windows Settings.",
+      "tr": "Cumba bir izni yalnızca onu gerektiren özelliği kullandığınızda ister. Buradaki her şeyi daha sonra Windows Ayarları'ndan değiştirebilirsiniz.",
+      "es": "Cumba solo pide un permiso cuando usas la función que lo necesita. Todo lo que hay aquí se puede volver a cambiar en Configuración de Windows.",
+      "es-419": "Cumba solo pide un permiso cuando usas la función que lo necesita. Todo lo que hay aquí se puede volver a cambiar en Configuración de Windows.",
+      "fr": "Cumba ne demande une autorisation que lorsque vous utilisez la fonction qui en a besoin. Vous pourrez toujours modifier ces choix dans les Paramètres Windows."
+    },
+    "win-permissions-summary": {
+      "en": "What Cumba may use, and one click to ask or to open Windows Settings.",
+      "tr": "Cumba'nın neleri kullanabildiği; izin istemek ya da Windows Ayarları'nı açmak için tek tık.",
+      "es": "Lo que Cumba puede usar, con un clic para pedir permiso o abrir Configuración de Windows.",
+      "es-419": "Lo que Cumba puede usar, con un clic para pedir permiso o abrir Configuración de Windows.",
+      "fr": "Ce que Cumba peut utiliser, avec un clic pour demander l’accès ou ouvrir les Paramètres Windows."
+    },
+    "win-scripts-about": {
+      "en": "Your own scripts or build tools can show a short status or progress beside the notch by running Cumba.exe --activity. It reaches Cumba through a private pipe that only programs running as you can open, and it needs this token. Activities are text only; nothing in them can be clicked.",
+      "tr": "Kendi script'leriniz ya da derleme araçlarınız Cumba.exe --activity komutunu çalıştırarak notch'un yanında kısa bir durum ya da ilerleme gösterebilir. Komut Cumba'ya yalnızca sizin hesabınızla çalışan programların açabildiği özel bir kanaldan ulaşır ve bu token'a ihtiyaç duyar. Etkinlikler yalnızca metindir; içlerinde tıklanabilecek bir şey yoktur.",
+      "es": "Tus propios scripts o herramientas de compilación pueden mostrar un estado o un progreso breve junto a la muesca ejecutando Cumba.exe --activity. El comando llega a Cumba a través de una canalización privada que solo pueden abrir los programas que se ejecutan con tu usuario, y necesita este token. Las actividades son solo texto; no tienen nada en lo que se pueda hacer clic.",
+      "es-419": "Tus propios scripts o herramientas de compilación pueden mostrar un estado o un progreso breve junto a la muesca ejecutando Cumba.exe --activity. El comando llega a Cumba a través de una canalización privada que solo pueden abrir los programas que se ejecutan con tu usuario, y necesita este token. Las actividades son solo texto; no tienen nada en lo que se pueda hacer clic.",
+      "fr": "Vos propres scripts ou outils de compilation peuvent afficher un bref état ou une progression à côté de l’encoche en exécutant Cumba.exe --activity. La commande joint Cumba via un canal privé que seuls les programmes exécutés sous votre compte peuvent ouvrir, et elle a besoin de ce jeton. Les activités ne sont que du texte ; rien n’y est cliquable."
     },
     "win-settings-menu": {
       "en": "Settings…",
@@ -3131,6 +3250,20 @@
       "es": "Añadir carpeta…",
       "es-419": "Agregar carpeta…",
       "fr": "Ajouter un dossier…"
+    },
+    "win-shortcuts-apps": {
+      "en": "Apps",
+      "tr": "Uygulamalar",
+      "es": "Apps",
+      "es-419": "Apps",
+      "fr": "Apps"
+    },
+    "win-shortcuts-flow-help": {
+      "en": "To run a Power Automate flow, paste its run URL here. You'll find it in the flow's properties in Power Automate.",
+      "tr": "Bir Power Automate akışını çalıştırmak için çalıştırma URL'sini buraya yapıştırın. URL, Power Automate'te akışın özelliklerinde yer alır.",
+      "es": "Para ejecutar un flujo de Power Automate, pega aquí su URL de ejecución. La encontrarás en las propiedades del flujo en Power Automate.",
+      "es-419": "Para ejecutar un flujo de Power Automate, pega aquí su URL de ejecución. La encontrarás en las propiedades del flujo en Power Automate.",
+      "fr": "Pour exécuter un flux Power Automate, collez ici son URL d’exécution. Vous la trouverez dans les propriétés du flux dans Power Automate."
     },
     "win-shortcuts-summary": {
       "en": "Open your favorite apps, files, folders and websites",
@@ -3194,6 +3327,27 @@
       "es": "Los datos del tiempo proceden de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. Si eliges una ciudad, solo se envían sus coordenadas.",
       "es-419": "Los datos del clima vienen de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. Si eliges una ciudad, solo se envían sus coordenadas.",
       "fr": "Les données météo proviennent d’Open-Meteo. Votre position est arrondie à environ 10 km avant d’être envoyée. Pour une ville choisie, seules ses coordonnées sont envoyées."
+    },
+    "win-weather-privacy-2": {
+      "en": "Weather data comes from Open-Meteo. Your location is rounded to about 10 km before it's sent. The place's name is found on this PC in a list from GeoNames (CC BY 4.0); only its number goes to Open-Meteo, to get the name in your language. For a chosen city, only its coordinates are sent.",
+      "tr": "Hava durumu verileri Open-Meteo'dan gelir. Konumunuz gönderilmeden önce yaklaşık 10 km'ye yuvarlanır. Yerin adı bu bilgisayarda GeoNames'in listesinden (CC BY 4.0) bulunur; adı sizin dilinizde almak için Open-Meteo'ya yalnızca yerin numarası gider. Seçtiğiniz bir şehir için yalnızca onun koordinatları gönderilir.",
+      "es": "Los datos del tiempo proceden de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. El nombre del lugar se busca en este equipo en una lista de GeoNames (CC BY 4.0); a Open-Meteo solo se envía su número, para obtener el nombre en tu idioma. Si eliges una ciudad, solo se envían sus coordenadas.",
+      "es-419": "Los datos del clima vienen de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. El nombre del lugar se busca en este equipo en una lista de GeoNames (CC BY 4.0); a Open-Meteo solo se envía su número, para obtener el nombre en tu idioma. Si eliges una ciudad, solo se envían sus coordenadas.",
+      "fr": "Les données météo proviennent d’Open-Meteo. Votre position est arrondie à environ 10 km avant d’être envoyée. Le nom du lieu est trouvé sur ce PC dans une liste de GeoNames (CC BY 4.0) ; seul son numéro est envoyé à Open-Meteo, pour obtenir le nom dans votre langue. Pour une ville choisie, seules ses coordonnées sont envoyées."
+    },
+    "win-welcome-in-zip": {
+      "en": "Cumba is running from inside the zip. Quit it, extract the zip with Extract All and open Cumba from the extracted folder. Otherwise the Claude Code and Codex hooks will point to a folder that goes away.",
+      "tr": "Cumba zip'in içinden çalışıyor. Uygulamadan çıkın, zip'i Tümünü Ayıkla ile çıkarın ve Cumba'yı çıkardığınız klasörden açın. Aksi hâlde Claude Code ve Codex hook'ları silinip gidecek bir klasörü gösterir.",
+      "es": "Cumba se está ejecutando desde dentro del zip. Ciérralo, extrae el zip con Extraer todo y abre Cumba desde la carpeta extraída. Si no, los hooks de Claude Code y Codex apuntarán a una carpeta que desaparece.",
+      "es-419": "Cumba se está ejecutando desde dentro del zip. Ciérralo, extrae el zip con Extraer todo y abre Cumba desde la carpeta extraída. Si no, los hooks de Claude Code y Codex apuntarán a una carpeta que desaparece.",
+      "fr": "Cumba s’exécute depuis l’intérieur du zip. Quittez-le, décompressez le zip avec Extraire tout, puis ouvrez Cumba depuis le dossier extrait. Sinon, les hooks de Claude Code et Codex pointeront vers un dossier qui disparaît."
+    },
+    "win-welcome-right-click": {
+      "en": "Settings, Pause, Reset Panel and Quit are always there, and in the menu of the icon in the taskbar's corner too.",
+      "tr": "Ayarlar, Duraklat, Paneli Sıfırla ve Çık her zaman oradadır; görev çubuğunun köşesindeki simgenin menüsünde de.",
+      "es": "Configuración, Pausar, Restablecer el panel y Salir siempre están ahí, y también en el menú del icono de la esquina de la barra de tareas.",
+      "es-419": "Configuración, Pausar, Restablecer el panel y Salir siempre están ahí, y también en el menú del ícono de la esquina de la barra de tareas.",
+      "fr": "Paramètres, Pause, Réinitialiser le panneau et Quitter sont toujours là, ainsi que dans le menu de l’icône dans l’angle de la barre des tâches."
     }
   }
 }

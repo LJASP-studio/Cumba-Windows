@@ -1,5 +1,5 @@
 {
-  "_comment": "Strings only the Windows app has. Each one was approved in all five languages before it went in (2026-11-28, 2026-11-30, 2026-11-30 Faz 3-4).",
+  "_comment": "Strings only the Windows app has. Each one was approved in all five languages before it went in (2026-11-28, 2026-11-30, 2026-11-30 Faz 3-4, 2026-12-02 parity).",
   "strings": {
     "win-settings-title": {
       "comment": "Title of the Settings window; Windows's own word for its Settings app",
@@ -336,6 +336,182 @@
       "es": "Las letras proceden de LRCLIB. Mientras este widget está en pantalla, se envían el título, el artista, el álbum y la duración de la canción para buscarlas.",
       "es-419": "Las letras vienen de LRCLIB. Mientras este widget está en pantalla, se envían el título, el artista, el álbum y la duración de la canción para buscarlas.",
       "fr": "Les paroles proviennent de LRCLIB. Tant que ce widget est à l’écran, le titre, l’artiste, l’album et la durée du morceau sont envoyés pour les trouver."
+    },
+    "win-general-summary-2": {
+      "comment": "Genel sayfasının açıklaması; Mac'teki güncelleme kısmı Windows'ta yok, oturum açılışında başlatma geldi. win-general-summary'nin yerine.",
+      "en": "Start Cumba with Windows and see how it's doing.",
+      "tr": "Cumba'yı Windows'la birlikte başlatın ve durumunu izleyin.",
+      "es": "Abre Cumba al iniciar sesión y consulta su estado.",
+      "es-419": "Abre Cumba al iniciar sesión y revisa su estado.",
+      "fr": "Ouvrez Cumba à la connexion et voyez comment il se porte."
+    },
+    "win-launch-at-login-help": {
+      "comment": "\"Oturum açıldığında başlat\" açıklaması; Mac'inki \"Mac'inizde\" diyor.",
+      "en": "Cumba starts when you sign in to Windows.",
+      "tr": "Windows'ta oturum açtığınızda Cumba başlar.",
+      "es": "Cumba se abre al iniciar sesión en Windows.",
+      "es-419": "Cumba se abre al iniciar sesión en Windows.",
+      "fr": "Cumba s’ouvre quand vous vous connectez à Windows."
+    },
+    "win-display-builtin": {
+      "comment": "Ekran seçeneği; Mac'teki \"Notch'lu ekran\"ın karşılığı (dizüstünün kendi ekranı).",
+      "en": "The built-in display",
+      "tr": "Dahili ekran",
+      "es": "La pantalla integrada",
+      "es-419": "La pantalla integrada",
+      "fr": "L’écran intégré"
+    },
+    "win-displays-fallback": {
+      "comment": "Ekran seçiminin altındaki açıklama; Mac'inki \"hiç notch yoksa\" diyor, Windows'ta hiçbir ekranın notch'u yok.",
+      "en": "Without a built-in display, for example with the lid closed, the notch goes to the main display.",
+      "tr": "Dahili ekran yoksa, örneğin kapak kapalıyken, notch ana ekranda gösterilir.",
+      "es": "Si no hay pantalla integrada, por ejemplo con la tapa cerrada, la muesca aparece en la pantalla principal.",
+      "es-419": "Si no hay pantalla integrada, por ejemplo con la tapa cerrada, la muesca aparece en la pantalla principal.",
+      "fr": "Sans écran intégré, par exemple capot fermé, l’encoche s’affiche sur l’écran principal."
+    },
+    "win-permissions-summary": {
+      "comment": "İzinler sayfasının açıklaması; Mac'inki \"Sistem Ayarları\" diyor.",
+      "en": "What Cumba may use, and one click to ask or to open Windows Settings.",
+      "tr": "Cumba'nın neleri kullanabildiği; izin istemek ya da Windows Ayarları'nı açmak için tek tık.",
+      "es": "Lo que Cumba puede usar, con un clic para pedir permiso o abrir Configuración de Windows.",
+      "es-419": "Lo que Cumba puede usar, con un clic para pedir permiso o abrir Configuración de Windows.",
+      "fr": "Ce que Cumba peut utiliser, avec un clic pour demander l’accès ou ouvrir les Paramètres Windows."
+    },
+    "win-permissions-intro": {
+      "comment": "İzinler sayfasının giriş cümlesi; Mac'inki \"Sistem Ayarları\" diyor.",
+      "en": "Cumba asks for a permission only when you use the feature that needs it. Everything here can be changed again in Windows Settings.",
+      "tr": "Cumba bir izni yalnızca onu gerektiren özelliği kullandığınızda ister. Buradaki her şeyi daha sonra Windows Ayarları'ndan değiştirebilirsiniz.",
+      "es": "Cumba solo pide un permiso cuando usas la función que lo necesita. Todo lo que hay aquí se puede volver a cambiar en Configuración de Windows.",
+      "es-419": "Cumba solo pide un permiso cuando usas la función que lo necesita. Todo lo que hay aquí se puede volver a cambiar en Configuración de Windows.",
+      "fr": "Cumba ne demande une autorisation que lorsque vous utilisez la fonction qui en a besoin. Vous pourrez toujours modifier ces choix dans les Paramètres Windows."
+    },
+    "win-open-windows-settings": {
+      "comment": "Düğme; Mac'teki \"Sistem Ayarları'nı Aç\"ın karşılığı.",
+      "en": "Open Windows Settings",
+      "tr": "Windows Ayarları'nı Aç",
+      "es": "Abrir Configuración de Windows",
+      "es-419": "Abrir Configuración de Windows",
+      "fr": "Ouvrir les Paramètres Windows"
+    },
+    "win-calendar-add-address": {
+      "comment": "Birden çok ICS adresi için düğme.",
+      "en": "Add Another Address",
+      "tr": "Başka Adres Ekle",
+      "es": "Añadir otra dirección",
+      "es-419": "Agregar otra dirección",
+      "fr": "Ajouter une autre adresse"
+    },
+    "win-calendar-color": {
+      "comment": "ICS adresinin renk seçimi (Outlook.com'un ICS'i renk taşımıyor).",
+      "en": "Color",
+      "tr": "Renk",
+      "es": "Color",
+      "es-419": "Color",
+      "fr": "Couleur"
+    },
+    "win-weather-privacy-2": {
+      "comment": "Gizlilik notu, yer adıyla; win-weather-privacy'nin yerine. Liste indirmesi onaylanmazsa Photon için ayrı metin gelir.",
+      "en": "Weather data comes from Open-Meteo. Your location is rounded to about 10 km before it's sent. The place's name is found on this PC in a list from GeoNames (CC BY 4.0); only its number goes to Open-Meteo, to get the name in your language. For a chosen city, only its coordinates are sent.",
+      "tr": "Hava durumu verileri Open-Meteo'dan gelir. Konumunuz gönderilmeden önce yaklaşık 10 km'ye yuvarlanır. Yerin adı bu bilgisayarda GeoNames'in listesinden (CC BY 4.0) bulunur; adı sizin dilinizde almak için Open-Meteo'ya yalnızca yerin numarası gider. Seçtiğiniz bir şehir için yalnızca onun koordinatları gönderilir.",
+      "es": "Los datos del tiempo proceden de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. El nombre del lugar se busca en este equipo en una lista de GeoNames (CC BY 4.0); a Open-Meteo solo se envía su número, para obtener el nombre en tu idioma. Si eliges una ciudad, solo se envían sus coordenadas.",
+      "es-419": "Los datos del clima vienen de Open-Meteo. Tu ubicación se redondea a unos 10 km antes de enviarse. El nombre del lugar se busca en este equipo en una lista de GeoNames (CC BY 4.0); a Open-Meteo solo se envía su número, para obtener el nombre en tu idioma. Si eliges una ciudad, solo se envían sus coordenadas.",
+      "fr": "Les données météo proviennent d’Open-Meteo. Votre position est arrondie à environ 10 km avant d’être envoyée. Le nom du lieu est trouvé sur ce PC dans une liste de GeoNames (CC BY 4.0) ; seul son numéro est envoyé à Open-Meteo, pour obtenir le nom dans votre langue. Pour une ville choisie, seules ses coordonnées sont envoyées."
+    },
+    "win-agents-pipe": {
+      "comment": "Ajanlar sayfasındaki durum satırının adı; Mac'teki \"Soket\"in karşılığı.",
+      "en": "Pipe",
+      "tr": "Kanal",
+      "es": "Canalización",
+      "es-419": "Canalización",
+      "fr": "Canal"
+    },
+    "win-agents-pipe-in-use": {
+      "comment": "Kanal başka bir Cumba'dayken.",
+      "en": "Another copy of Cumba is using the pipe. Quit it to use this one.",
+      "tr": "Kanalı başka bir Cumba kopyası kullanıyor. Bunu kullanmak için o kopyadan çıkın.",
+      "es": "Otra copia de Cumba está usando la canalización. Ciérrala para usar esta.",
+      "es-419": "Otra copia de Cumba está usando la canalización. Ciérrala para usar esta.",
+      "fr": "Une autre copie de Cumba utilise le canal. Quittez-la pour utiliser celle-ci."
+    },
+    "win-agents-pipe-failed": {
+      "comment": "Kanal açılamazsa.",
+      "en": "The pipe couldn't be opened.",
+      "tr": "Kanal açılamadı.",
+      "es": "No se ha podido abrir la canalización.",
+      "es-419": "No se pudo abrir la canalización.",
+      "fr": "Impossible d’ouvrir le canal."
+    },
+    "win-connections-summary": {
+      "comment": "Bağlantılar sayfasının açıklaması; YouTube uzantısı Windows'ta yok (gerekmiyor).",
+      "en": "Your own scripts and build tools.",
+      "tr": "Kendi script'leriniz ve derleme araçlarınız.",
+      "es": "Tus propios scripts y herramientas de compilación.",
+      "es-419": "Tus propios scripts y herramientas de compilación.",
+      "fr": "Vos propres scripts et outils de compilation."
+    },
+    "win-scripts-about": {
+      "comment": "Betikler açıklaması; Mac'inki Kestirmeler ve soket diyor.",
+      "en": "Your own scripts or build tools can show a short status or progress beside the notch by running Cumba.exe --activity. It reaches Cumba through a private pipe that only programs running as you can open, and it needs this token. Activities are text only; nothing in them can be clicked.",
+      "tr": "Kendi script'leriniz ya da derleme araçlarınız Cumba.exe --activity komutunu çalıştırarak notch'un yanında kısa bir durum ya da ilerleme gösterebilir. Komut Cumba'ya yalnızca sizin hesabınızla çalışan programların açabildiği özel bir kanaldan ulaşır ve bu token'a ihtiyaç duyar. Etkinlikler yalnızca metindir; içlerinde tıklanabilecek bir şey yoktur.",
+      "es": "Tus propios scripts o herramientas de compilación pueden mostrar un estado o un progreso breve junto a la muesca ejecutando Cumba.exe --activity. El comando llega a Cumba a través de una canalización privada que solo pueden abrir los programas que se ejecutan con tu usuario, y necesita este token. Las actividades son solo texto; no tienen nada en lo que se pueda hacer clic.",
+      "es-419": "Tus propios scripts o herramientas de compilación pueden mostrar un estado o un progreso breve junto a la muesca ejecutando Cumba.exe --activity. El comando llega a Cumba a través de una canalización privada que solo pueden abrir los programas que se ejecutan con tu usuario, y necesita este token. Las actividades son solo texto; no tienen nada en lo que se pueda hacer clic.",
+      "fr": "Vos propres scripts ou outils de compilation peuvent afficher un bref état ou une progression à côté de l’encoche en exécutant Cumba.exe --activity. La commande joint Cumba via un canal privé que seuls les programmes exécutés sous votre compte peuvent ouvrir, et elle a besoin de ce jeton. Les activités ne sont que du texte ; rien n’y est cliquable."
+    },
+    "win-welcome-right-click": {
+      "comment": "\"Notch'a sağ tıklayın\" açıklaması; Mac'inki menü çubuğu simgesinden söz ediyor.",
+      "en": "Settings, Pause, Reset Panel and Quit are always there, and in the menu of the icon in the taskbar's corner too.",
+      "tr": "Ayarlar, Duraklat, Paneli Sıfırla ve Çık her zaman oradadır; görev çubuğunun köşesindeki simgenin menüsünde de.",
+      "es": "Configuración, Pausar, Restablecer el panel y Salir siempre están ahí, y también en el menú del icono de la esquina de la barra de tareas.",
+      "es-419": "Configuración, Pausar, Restablecer el panel y Salir siempre están ahí, y también en el menú del ícono de la esquina de la barra de tareas.",
+      "fr": "Paramètres, Pause, Réinitialiser le panneau et Quitter sont toujours là, ainsi que dans le menu de l’icône dans l’angle de la barre des tâches."
+    },
+    "win-welcome-in-zip": {
+      "comment": "Mac'teki \"Uygulamalar klasörüne taşıyın\" uyarısının karşılığı; Cumba zip'in içinden açıldıysa görünür.",
+      "en": "Cumba is running from inside the zip. Quit it, extract the zip with Extract All and open Cumba from the extracted folder. Otherwise the Claude Code and Codex hooks will point to a folder that goes away.",
+      "tr": "Cumba zip'in içinden çalışıyor. Uygulamadan çıkın, zip'i Tümünü Ayıkla ile çıkarın ve Cumba'yı çıkardığınız klasörden açın. Aksi hâlde Claude Code ve Codex hook'ları silinip gidecek bir klasörü gösterir.",
+      "es": "Cumba se está ejecutando desde dentro del zip. Ciérralo, extrae el zip con Extraer todo y abre Cumba desde la carpeta extraída. Si no, los hooks de Claude Code y Codex apuntarán a una carpeta que desaparece.",
+      "es-419": "Cumba se está ejecutando desde dentro del zip. Ciérralo, extrae el zip con Extraer todo y abre Cumba desde la carpeta extraída. Si no, los hooks de Claude Code y Codex apuntarán a una carpeta que desaparece.",
+      "fr": "Cumba s’exécute depuis l’intérieur du zip. Quittez-le, décompressez le zip avec Extraire tout, puis ouvrez Cumba depuis le dossier extrait. Sinon, les hooks de Claude Code et Codex pointeront vers un dossier qui disparaît."
+    },
+    "win-media-source-music": {
+      "comment": "Medya kaynağı; Mac'teki \"Müzik\" Apple'ın uygulamasının adı. Windows'ta Medya Oynatıcı ve Apple Music.",
+      "en": "Music apps",
+      "tr": "Müzik uygulamaları",
+      "es": "Apps de música",
+      "es-419": "Apps de música",
+      "fr": "Apps de musique"
+    },
+    "win-media-unavailable": {
+      "comment": "Medya ayarlarında, Windows'un medya denetimleri okunamazsa.",
+      "en": "Windows' media controls can't be read right now.",
+      "tr": "Windows'un medya denetimleri şu anda okunamıyor.",
+      "es": "Ahora mismo no se pueden leer los controles multimedia de Windows.",
+      "es-419": "En este momento no se pueden leer los controles multimedia de Windows.",
+      "fr": "Impossible de lire les commandes multimédias de Windows pour le moment."
+    },
+    "win-indicators-privacy-dot": {
+      "comment": "Mikrofon/kamera noktasının açıklaması; Mac'inki menü çubuğu diyor.",
+      "en": "A dot beside the notch, like the one in the taskbar.",
+      "tr": "Görev çubuğundaki gibi notch'un yanında bir nokta.",
+      "es": "Un punto junto a la muesca, como el de la barra de tareas.",
+      "es-419": "Un punto junto a la muesca, como el de la barra de tareas.",
+      "fr": "Un point à côté de l’encoche, comme celui de la barre des tâches."
+    },
+    "win-shortcuts-flow-help": {
+      "comment": "Web adresi alanının altında; Power Automate akışları için.",
+      "en": "To run a Power Automate flow, paste its run URL here. You'll find it in the flow's properties in Power Automate.",
+      "tr": "Bir Power Automate akışını çalıştırmak için çalıştırma URL'sini buraya yapıştırın. URL, Power Automate'te akışın özelliklerinde yer alır.",
+      "es": "Para ejecutar un flujo de Power Automate, pega aquí su URL de ejecución. La encontrarás en las propiedades del flujo en Power Automate.",
+      "es-419": "Para ejecutar un flujo de Power Automate, pega aquí su URL de ejecución. La encontrarás en las propiedades del flujo en Power Automate.",
+      "fr": "Pour exécuter un flux Power Automate, collez ici son URL d’exécution. Vous la trouverez dans les propriétés du flux dans Power Automate."
+    },
+    "win-shortcuts-apps": {
+      "comment": "Ayarlarda yüklü uygulamaların listesi; Mac'te kestirmeler listesi.",
+      "en": "Apps",
+      "tr": "Uygulamalar",
+      "es": "Apps",
+      "es-419": "Apps",
+      "fr": "Apps"
     }
   }
 }
