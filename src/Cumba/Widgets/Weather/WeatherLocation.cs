@@ -94,12 +94,12 @@ internal static class WeatherLocation
         return Access(model);
     }
 
-    /// <summary>One approximate fix, rounded to one decimal; null without access or within 20 seconds.</summary>
-    public static async Task<(double Latitude, double Longitude)?> ApproximateAsync()
+    /// <summary>One approximate fix; null without access or within 20 seconds.</summary>
+    public static async Task<LocationFix?> ApproximateAsync()
     {
         if (Fake is { } fake)
         {
-            return (WeatherRules.Round(fake.Latitude), WeatherRules.Round(fake.Longitude));
+            return LocationFix.From(fake.Latitude, fake.Longitude);
         }
         try
         {
@@ -107,7 +107,7 @@ internal static class WeatherLocation
             var locator = new Geolocator { DesiredAccuracyInMeters = 3000 };
             var position = await locator.GetGeopositionAsync(TimeSpan.FromMinutes(15), TimeSpan.FromSeconds(20));
             var point = position.Coordinate.Point.Position;
-            return (WeatherRules.Round(point.Latitude), WeatherRules.Round(point.Longitude));
+            return LocationFix.From(point.Latitude, point.Longitude);
         }
         catch (UnauthorizedAccessException)
         {
@@ -134,4 +134,15 @@ internal static class WeatherLocation
                 ? (latitude, longitude)
                 : null;
     }
+}
+
+/// <summary>
+/// A location fix. Latitude and Longitude are rounded to one decimal (about 10 km), the only
+/// form that leaves the PC; the point as Windows gave it is kept to find the nearest place on
+/// this PC, so the name is where you are and not where the rounding lands.
+/// </summary>
+internal readonly record struct LocationFix(double Latitude, double Longitude, double ExactLatitude, double ExactLongitude)
+{
+    public static LocationFix From(double latitude, double longitude) =>
+        new(WeatherRules.Round(latitude), WeatherRules.Round(longitude), latitude, longitude);
 }

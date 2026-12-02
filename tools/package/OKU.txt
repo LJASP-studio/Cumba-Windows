@@ -51,7 +51,7 @@ Konum hiç bulunmuyorsa Windows Ayarları > Gizlilik ve güvenlik > Konum'a bak.
 
 İNTERNETE ÇIKANLAR
 Yalnız bu üç widget, yalnız bir sekmedeyken ve panelde görünürken:
-- Hava Durumu: yaklaşık 10 km'ye yuvarlanmış konum, Open-Meteo'ya; en fazla 15 dakikada bir.
+- Hava Durumu: yaklaşık 10 km'ye yuvarlanmış konum, Open-Meteo'ya; en fazla 15 dakikada bir. Konumunun adı için bu bilgisayardaki listeden bulunan en yakın yerin yalnız numarası ve arayüz dili, yine Open-Meteo'ya; yalnız konum değişince.
 - Takvim: verdiğin adres; açılışta ve en fazla 15 dakikada bir.
 - Şarkı Sözleri: çalan şarkının adı, sanatçısı, albümü ve süresi, LRCLIB'e; şarkı başına bir kez.
 Başka hiçbir şey dışarı gitmez. Telemetri yok.
@@ -105,3 +105,6 @@ Widget'lar
 BİR SORUN OLURSA
 - Ekran resmi al (Windows + Shift + S).
 - %LOCALAPPDATA%\Cumba\Logs klasöründeki günlük dosyasını da gönder.
+
+LİSANSLAR
+Cumba MIT lisanslı. Nunito yazı tipi SIL Open Font License 1.1 ile gelir. Yer adları listesi GeoNames'ten (geonames.org), CC BY 4.0.

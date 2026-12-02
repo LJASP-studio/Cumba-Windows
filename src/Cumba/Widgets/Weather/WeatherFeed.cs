@@ -181,7 +181,7 @@ internal sealed class WeatherFeed
                 // The name is looked up only when the rounded location moved, as on the Mac.
                 if (CurrentPlace is not { } current || current.Latitude != location.Latitude || current.Longitude != location.Longitude)
                 {
-                    var name = await WeatherPlaceName.FindAsync(location.Latitude, location.Longitude, model.Strings.Language);
+                    var name = await WeatherPlaceName.FindAsync(location.ExactLatitude, location.ExactLongitude, model.Strings.Language);
                     if (run != generation)
                     {
                         return;

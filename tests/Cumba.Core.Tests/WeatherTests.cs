@@ -139,22 +139,48 @@ public static class WeatherTests
         Expect.False(WeatherRules.IsFresh(at, at.AddMinutes(-1)));
     }
 
-    // Part of the bundled list's shape: GeoNames numbers, positions and names.
-    private const string Places = "745044\t41.01384\t28.94966\tIstanbul\n"
-        + "744926\t40.98\t29.0333\tKadıköy\n"
+    // Part of the bundled list's shape: GeoNames numbers, positions, populations and names.
+    private const string Places = "745044\t41.01384\t28.94966\t15701602\tIstanbul\n"
+        + "738329\t41.02274\t29.01366\t524452\tÜsküdar\n"
+        + "6947637\t40.9833\t29.1167\t361615\tAtaşehir\n"
         + "broken line without tabs\n"
-        + "x\t40.9\t29.1\tNot a number\n"
-        + "2650225\t55.95206\t-3.19648\tEdinburgh\n"
-        + "2198148\t-16.8\t179.97\tTaveuni\n";
+        + "x\t40.9\t29.1\t1\tNot a number\n"
+        + "2650225\t55.95206\t-3.19648\t514990\tEdinburgh\n"
+        + "2198148\t-16.8\t179.97\t0\tTaveuni\n";
 
     [Test]
-    public static void FindsTheNearestPlaceInTheList()
+    public static void InsideABigCityItsNameWinsOverTheNearestDistrict()
     {
-        // A rounded location 3.6 km from Kadıköy and 4.5 km from Istanbul's centre.
-        var near = NearbyPlaces.Nearest(new StringReader(Places), 41.0, 29.0);
-        Expect.Equal(744926, near?.Id);
-        Expect.Equal("Kadıköy", near?.Name);
+        // Kadıköy isn't in GeoNames' list: Üsküdar's point is 3.6 km away, Istanbul's 6.8 km.
+        var near = NearbyPlaces.Nearest(new StringReader(Places), 40.9906, 29.0287);
+        Expect.Equal(745044, near?.Id);
+        Expect.Equal("Istanbul", near?.Name);
+        // By Üsküdar's centre, though, it's Üsküdar.
+        Expect.Equal("Üsküdar", NearbyPlaces.Nearest(new StringReader(Places), 41.025, 29.017)?.Name);
         Expect.Equal("Edinburgh", NearbyPlaces.Nearest(new StringReader(Places), 56.0, -3.2)?.Name);
+    }
+
+    [Test]
+    public static void ATownBesideABigCityKeepsItsName()
+    {
+        // 1.5 km from Pantin's centre, 6 km from Paris's.
+        Expect.Equal("Pantin", NearbyPlaces.Nearest(new StringReader(Paris), 48.9055, 2.4190)?.Name);
+    }
+
+    private const string Paris = "2988507\t48.85341\t2.3488\t2138551\tParis\n"
+        + "3013131\t48.8601\t2.3507\t27332\tParis 04 Hôtel-de-Ville\n"
+        + "2988621\t48.89437\t2.40935\t52922\tPantin\n"
+        + "2980916\t48.93564\t2.35387\t96128\tSaint-Denis\n"
+        + "9999999\t49.40\t2.30\t20000\tSaint\n";
+
+    [Test]
+    public static void ADistrictNamedAfterItsCityGivesTheCity()
+    {
+        var near = NearbyPlaces.Nearest(new StringReader(Paris), 48.8601, 2.3507);
+        Expect.Equal(2988507, near?.Id);
+        Expect.Equal("Paris", near?.Name);
+        // Saint-Denis isn't a district of a "Saint" 50 km away.
+        Expect.Equal("Saint-Denis", NearbyPlaces.Nearest(new StringReader(Paris), 48.936, 2.354)?.Name);
     }
 
     [Test]

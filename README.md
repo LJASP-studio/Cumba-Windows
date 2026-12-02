@@ -14,7 +14,7 @@ How the Windows version differs from the Mac's: [docs/WINDOWS.md](docs/WINDOWS.m
 
 Nothing leaves your PC unless you add a widget that needs the internet:
 
-- **Weather** sends your location, rounded to about 10 km, and the temperature unit to `api.open-meteo.com`, at most every 15 minutes while the widget is on screen. City search sends the name you type and the interface language to `geocoding-api.open-meteo.com`.
+- **Weather** sends your location, rounded to about 10 km, and the temperature unit to `api.open-meteo.com`, at most every 15 minutes while the widget is on screen. To name your location, Cumba finds the nearest town in a list from GeoNames that comes with it, on your PC, and sends only that place's number and the interface language to `geocoding-api.open-meteo.com`, again only when the rounded location changes. City search sends the name you type and the interface language to the same host.
 - **Calendar** reads the ICS address you paste (your calendar's own host) when Cumba starts and at most every 15 minutes while the widget is on screen. The address is kept in Windows Credential Manager.
 - **Lyrics** sends the song's title, artist, album and length to `lrclib.net`, once per song while the widget is on screen.
 
@@ -35,4 +35,4 @@ Use `x64` and `win-x64` on an Intel or AMD PC.
 
 ## License
 
-MIT. The bundled Nunito font is under the SIL Open Font License 1.1 (`src/Cumba/Assets/Fonts/OFL.txt`).
+MIT. The bundled Nunito font is under the SIL Open Font License 1.1 (`src/Cumba/Assets/Fonts/OFL.txt`). The bundled place list (`src/Cumba/Assets/Places.tsv.gz`, made by `tools/make-places.py`) is from [GeoNames](https://www.geonames.org/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

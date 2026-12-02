@@ -40,7 +40,7 @@ internal static class WeatherSettings
             }
             yield return Search(c);
         }
-        var note = SettingsUi.Secondary(c.L("win-weather-privacy"));
+        var note = SettingsUi.Secondary(c.L("win-weather-privacy-2"));
         note.Margin = new Thickness(1, 4, 0, 0);
         yield return note;
     }
