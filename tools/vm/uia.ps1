@@ -3,7 +3,7 @@
 #   windows                 top-level windows of Cumba
 #   dump [window]           every element: type, name, automation id, rectangle (physical pixels)
 #   scroll <percent>        scrolls the Settings page
-#   invoke <id or name>     presses a button, picks a card or page, flips a toggle
+#   invoke <id or name>     presses a button, picks a card or page, flips a toggle (notch:<name> in the notch)
 #   (combo boxes: open and pick with a mouse click; a UIA search inside an open combo box
 #   keeps WinUI's UI thread busy until the app quits)
 #   value <id or name> <text>    types into a text box
@@ -169,7 +169,8 @@ $result = switch ($Command) {
     'scrolled {0:F1}% view {1:F1}%' -f $best.Current.VerticalScrollPercent, $best.Current.VerticalViewSize
   }
   'invoke' {
-    $e = Find (Settings) $Target
+    # "notch:<name>" looks in the notch instead of Settings.
+    $e = if ($Target.StartsWith('notch:')) { Find (Windows)[0] $Target.Substring(6) } else { Find (Settings) $Target }
     if ($p = Pattern $e ([System.Windows.Automation.InvokePattern]::Pattern)) { $p.Invoke() }
     elseif ($p = Pattern $e ([System.Windows.Automation.SelectionItemPattern]::Pattern)) { $p.Select() }
     elseif ($p = Pattern $e ([System.Windows.Automation.TogglePattern]::Pattern)) { $p.Toggle() }

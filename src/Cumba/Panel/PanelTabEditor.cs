@@ -214,6 +214,7 @@ internal sealed partial class PanelTabEditor : Grid
             var symbol = all[i];
             var button = new PanelButton(Glyph(newLook, SymbolMap.Glyph(symbol), PanelLook.Body, newLook.Foreground), size: 28)
             {
+                Role = PanelRole.Choice,
                 IsSelected = symbol == tab.Symbol,
                 Label = symbol,
                 Width = 28,

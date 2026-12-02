@@ -14,7 +14,7 @@ namespace Cumba.Agents;
 /// sentence; a click opens all of it (scrolling when the tab is too short) and a second click
 /// closes it again. Inline Markdown is drawn, and links lead nowhere.
 /// </summary>
-internal sealed class AgentBubble : Pressable
+internal sealed partial class AgentBubble : Pressable
 {
     private readonly AgentSession session;
     private readonly AgentPanelState state;

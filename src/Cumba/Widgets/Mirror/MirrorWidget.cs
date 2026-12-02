@@ -41,7 +41,7 @@ internal sealed class MirrorWidget : PanelWidget
         RenderTransform = new ScaleTransform { ScaleX = -1 },
         IsHitTestVisible = false,
     };
-    private readonly Grid frame = new() { Background = PanelLook.Clear };
+    private readonly ClickArea frame = new();
     private State state;
 
     public static WidgetInfo Info { get; } = new(
@@ -52,7 +52,7 @@ internal sealed class MirrorWidget : PanelWidget
         strings = context.Strings;
         frame.Children.Add(preview);
         WidgetParts.RoundClip(frame, 14);
-        WidgetParts.OnClick(frame, TurnOff);
+        frame.Click += TurnOff;
         ToolTipService.SetToolTip(frame, strings["Click to turn the camera off"]);
         AutomationProperties.SetName(frame, strings["Camera mirror"]);
     }
@@ -151,10 +151,9 @@ internal sealed class MirrorWidget : PanelWidget
         var text = Caption(look, strings["Click to Show the Camera"]);
         text.TextAlignment = TextAlignment.Center;
         stack.Children.Add(text);
-        var button = new Grid { Background = PanelLook.Clear, Opacity = state == State.Starting ? 0.5 : 1 };
-        button.Children.Add(stack);
+        var button = new ClickArea(stack) { Opacity = state == State.Starting ? 0.5 : 1 };
         AutomationProperties.SetName(button, strings["Click to Show the Camera"]);
-        WidgetParts.OnClick(button, TurnOn);
+        button.Click += TurnOn;
         return button;
     }
 

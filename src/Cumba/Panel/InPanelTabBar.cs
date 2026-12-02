@@ -62,6 +62,7 @@ internal sealed class InPanelTabBar : StackPanel
         for (var i = 0; i < buttons.Count; i++)
         {
             var (button, icon, symbol) = buttons[i];
+            button.Role = PanelRole.Tab;
             button.IsSelected = i == tabs.Index;
             icon.Glyph = SymbolMap.Glyph(symbol, i == tabs.Index);
         }

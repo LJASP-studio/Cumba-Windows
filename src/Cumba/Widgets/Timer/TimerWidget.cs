@@ -129,6 +129,7 @@ internal sealed class TimerWidget : PanelWidget
         playPause.Label = strings[paused ? "Resume" : "Pause"];
         foreach (var (minutes, button, _) in presets)
         {
+            button.Role = PanelRole.Choice;
             button.IsSelected = timer.IsSelected(minutes);
         }
         FitPresets();

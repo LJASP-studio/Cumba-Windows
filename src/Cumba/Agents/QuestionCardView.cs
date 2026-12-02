@@ -230,7 +230,7 @@ internal sealed class QuestionCardView : Grid
 }
 
 /// <summary>One option of a question: a radio or check mark, its label and its description; tinted once picked.</summary>
-internal sealed class OptionRow : Pressable
+internal sealed partial class OptionRow : Pressable
 {
     private readonly bool multiSelect;
     private readonly Border back = new() { CornerRadius = new CornerRadius(6) };
@@ -270,6 +270,11 @@ internal sealed class OptionRow : Pressable
         mark.Foreground = picked ? AgentUi.Brush(ThemeLook.SystemPurple) : look.Secondary;
         ShowState();
     }
+
+    /// <summary>A radio button, or a check box when several can be picked.</summary>
+    protected override PanelRole Role => multiSelect ? PanelRole.Toggle : PanelRole.Choice;
+
+    protected override bool IsOn => isPicked;
 
     protected override void ShowState()
     {

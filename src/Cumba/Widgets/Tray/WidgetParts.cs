@@ -80,41 +80,6 @@ internal static class WidgetParts
         return button;
     }
 
-    /// <summary>
-    /// Makes an element act as a plain button: a left click that's pressed and released on it
-    /// runs the action. The notch never takes focus, so it reacts to the pointer only.
-    /// </summary>
-    public static void OnClick(UIElement element, Action click)
-    {
-        var pressed = false;
-        element.PointerPressed += (_, e) =>
-        {
-            if (!e.GetCurrentPoint(element).Properties.IsLeftButtonPressed)
-            {
-                return;
-            }
-            pressed = element.CapturePointer(e.Pointer);
-            e.Handled = true;
-        };
-        element.PointerReleased += (_, e) =>
-        {
-            if (!pressed)
-            {
-                return;
-            }
-            pressed = false;
-            element.ReleasePointerCapture(e.Pointer);
-            var point = e.GetCurrentPoint(element).Position;
-            var size = element.ActualSize;
-            if (point.X >= 0 && point.Y >= 0 && point.X <= size.X && point.Y <= size.Y)
-            {
-                e.Handled = true;
-                click();
-            }
-        };
-        element.PointerCaptureLost += (_, _) => pressed = false;
-    }
-
     /// <summary>The top-level window an element is shown in (the notch, or Settings); zero before it's on screen.</summary>
     public static IntPtr WindowOf(UIElement element) =>
         element.XamlRoot?.ContentIslandEnvironment is { } environment

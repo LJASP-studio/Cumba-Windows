@@ -15,7 +15,7 @@ namespace Cumba.Agents;
 /// Something in the agent views that acts on a click: a press and a release inside it. Like the
 /// panel's other buttons it reacts to the pointer only, since the notch never takes focus.
 /// </summary>
-internal abstract class Pressable : Grid
+internal abstract partial class Pressable : Grid, IPanelActions
 {
     private bool isEnabled = true;
 
@@ -58,6 +58,23 @@ internal abstract class Pressable : Grid
     /// <summary>Hover or press changed; draw it.</summary>
     protected abstract void ShowState();
 
+    /// <summary>What it is to Narrator; a choice says whether it's picked through <see cref="IsOn"/>.</summary>
+    protected virtual PanelRole Role => PanelRole.Plain;
+
+    protected virtual bool IsOn => false;
+
+    Action? IPanelActions.Invoke => () => Click?.Invoke();
+
+    Action? IPanelActions.OpenMenu => null;
+
+    PanelRole IPanelActions.Role => Role;
+
+    bool IPanelActions.IsOn => IsOn;
+
+    bool IPanelActions.CanAct => isEnabled && Visibility == Visibility.Visible;
+
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new PanelPeer(this, this);
+
     private void OnPressed(object sender, PointerRoutedEventArgs e)
     {
         if (!isEnabled || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
@@ -94,7 +111,7 @@ internal abstract class Pressable : Grid
 /// A small text button for the request cards, like the Mac's small bordered buttons: a faint
 /// fill, or a solid one in a color for the main answer (Allow, Approve, Send).
 /// </summary>
-internal sealed class CardButton : Pressable
+internal sealed partial class CardButton : Pressable
 {
     private readonly Border highlight = new() { CornerRadius = new CornerRadius(5), Background = PanelLook.Clear };
 

@@ -94,7 +94,7 @@ internal sealed class ShortcutsWidget : PanelWidget
     }
 
     /// <summary>The Mac's favorite button: its name on a faint rounded plate, red after a failed run.</summary>
-    private Border FavoriteButton(PanelLook look, string target)
+    private ClickArea FavoriteButton(PanelLook look, string target)
     {
         var name = ShortcutFavorites.DisplayName(target);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
@@ -120,12 +120,13 @@ internal sealed class ShortcutsWidget : PanelWidget
             Padding = new Thickness(6, 5, 6, 5),
             BackgroundTransition = new BrushTransition { Duration = TimeSpan.FromMilliseconds(150) },
         };
-        AutomationProperties.SetName(plate, name);
-        ToolTipService.SetToolTip(plate, target);
         plate.PointerEntered += (_, _) => plate.Background = failed == target ? rest : PanelLook.White(0.18);
         plate.PointerExited += (_, _) => plate.Background = rest;
-        WidgetParts.OnClick(plate, () => Run(target));
-        return plate;
+        var button = new ClickArea(plate);
+        AutomationProperties.SetName(button, name);
+        ToolTipService.SetToolTip(button, target);
+        button.Click += () => Run(target);
+        return button;
     }
 
     private async void Run(string target)

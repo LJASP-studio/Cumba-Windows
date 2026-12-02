@@ -138,7 +138,7 @@ internal sealed class TrayWidget : PanelWidget
     }
 
     /// <summary>A file's picture and name; it can be dragged out, and a right-click shows its menu.</summary>
-    private StackPanel Item(string path, PanelLook look)
+    private ClickArea Item(string path, PanelLook look)
     {
         var name = TrayList.DisplayName(path);
         var item = new StackPanel { Spacing = 2, Width = 56, Background = PanelLook.Clear, VerticalAlignment = VerticalAlignment.Top, CanDrag = true };
@@ -173,7 +173,6 @@ internal sealed class TrayWidget : PanelWidget
             HorizontalAlignment = HorizontalAlignment.Center,
         });
         ToolTipService.SetToolTip(item, name);
-        AutomationProperties.SetName(item, name);
         item.DragStarting += async (_, e) =>
         {
             var deferral = e.GetDeferral();
@@ -199,16 +198,10 @@ internal sealed class TrayWidget : PanelWidget
                 deferral.Complete();
             }
         };
-        item.PointerPressed += (_, e) =>
-        {
-            if (e.GetCurrentPoint(item).Properties.IsRightButtonPressed)
-            {
-                // Handled here, so the notch's own menu doesn't open instead.
-                e.Handled = true;
-                ShowMenu(path);
-            }
-        };
-        return item;
+        var area = new ClickArea(item) { VerticalAlignment = VerticalAlignment.Top };
+        AutomationProperties.SetName(area, name);
+        area.MenuRequested += () => ShowMenu(path);
+        return area;
     }
 
     private void ShowMenu(string path) => context.ShowMenu(

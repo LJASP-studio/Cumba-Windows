@@ -20,7 +20,7 @@ internal sealed record ClipCardModel(
 /// One copied item as the Mac's card: the kind and when on a colored band at the top, a
 /// preview below. A click copies it again; a right-click asks for its menu.
 /// </summary>
-internal sealed partial class ClipCard : Grid
+internal sealed partial class ClipCard : Grid, IPanelActions
 {
     private const double Radius = 12;
 
@@ -65,6 +65,18 @@ internal sealed partial class ClipCard : Grid
 
     /// <summary>A right-click: the widget shows the card's menu.</summary>
     public event Action? MenuRequested;
+
+    Action? IPanelActions.Invoke => () => Click?.Invoke();
+
+    Action? IPanelActions.OpenMenu => () => MenuRequested?.Invoke();
+
+    PanelRole IPanelActions.Role => PanelRole.Plain;
+
+    bool IPanelActions.IsOn => false;
+
+    bool IPanelActions.CanAct => true;
+
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new PanelPeer(this, this);
 
     public static Color KindColor(ClipKind kind) => kind switch
     {

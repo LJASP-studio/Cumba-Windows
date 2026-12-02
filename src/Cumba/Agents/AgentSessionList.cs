@@ -73,7 +73,7 @@ internal sealed class AgentSessionList : Grid
     }
 }
 
-internal sealed class AgentSessionRow : Pressable
+internal sealed partial class AgentSessionRow : Pressable
 {
     private readonly Border back = new() { CornerRadius = new CornerRadius(8) };
 

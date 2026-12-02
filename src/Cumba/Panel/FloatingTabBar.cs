@@ -120,16 +120,12 @@ internal sealed class FloatingTabBar : Grid
                 _ => Dot(selected),
             };
             item.Background ??= PanelLook.Clear;
-            item.VerticalAlignment = VerticalAlignment.Center;
-            AutomationProperties.SetName(item, tab.Title);
-            ToolTipService.SetToolTip(item, tab.Title);
+            var button = new ClickArea(item) { Role = PanelRole.Tab, IsOn = selected, VerticalAlignment = VerticalAlignment.Center };
+            AutomationProperties.SetName(button, tab.Title);
+            ToolTipService.SetToolTip(button, tab.Title);
             var index = i;
-            item.Tapped += (_, e) =>
-            {
-                e.Handled = true;
-                tabs.SelectIndex(index, animated: true);
-            };
-            items.Children.Add(item);
+            button.Click += () => tabs.SelectIndex(index, animated: true);
+            items.Children.Add(button);
         }
     }
 

@@ -122,6 +122,7 @@ internal sealed partial class PanelView : Grid
 
     public void SetPinned(bool pinned)
     {
+        pin.Role = PanelRole.Toggle;
         pin.IsSelected = pinned;
         pinIcon.Glyph = SymbolMap.Glyph("pin", pinned);
         pin.Label = model.Strings[pinned ? "Unpin panel" : "Pin panel"];

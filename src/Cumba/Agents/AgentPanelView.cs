@@ -129,6 +129,7 @@ internal sealed class AgentPanelView : Grid
         var button = new PanelButton(AgentUi.Icon(glyph, look.Size(PanelLook.Callout), look.Foreground), size: 24)
         {
             Label = label,
+            Role = PanelRole.Tab,
             IsSelected = state.Page == page,
         };
         button.Click += () =>

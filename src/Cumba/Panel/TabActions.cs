@@ -35,9 +35,9 @@ internal sealed class TabActions : StackPanel
         Orientation = Orientation.Horizontal;
         Spacing = 4;
         VerticalAlignment = VerticalAlignment.Center;
-        add = new PanelButton(addIcon, size: 24);
+        add = new PanelButton(addIcon, size: 24) { Role = PanelRole.Toggle };
         add.Click += () => toggle(PanelMode.Gallery);
-        edit = new PanelButton(editIcon, size: 24);
+        edit = new PanelButton(editIcon, size: 24) { Role = PanelRole.Toggle };
         edit.Click += () => toggle(PanelMode.Editor);
         Children.Add(add);
         Children.Add(edit);

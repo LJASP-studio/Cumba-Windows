@@ -1,6 +1,7 @@
 using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
@@ -9,14 +10,16 @@ namespace Cumba.NotchPanel;
 /// <summary>
 /// The panel's small round button, as the Mac's PanelButtonStyle: no background at rest, a
 /// faint one on hover, stronger when selected or pressed, and a slight shrink while pressed.
-/// The notch never takes focus, so it reacts to the pointer only.
+/// The notch never takes focus, so it reacts to the pointer only; Narrator presses it
+/// through its automation peer.
 /// </summary>
-internal sealed class PanelButton : Grid
+internal sealed partial class PanelButton : Grid, IPanelActions
 {
     private readonly Border back = new();
     private bool isHovered;
     private bool isPressed;
     private bool isSelected;
+    private bool isActive = true;
 
     public PanelButton(UIElement content, double size = 26)
     {
@@ -63,6 +66,7 @@ internal sealed class PanelButton : Grid
     {
         set
         {
+            isActive = value;
             Opacity = value ? 1 : 0.4;
             IsHitTestVisible = value;
         }
@@ -76,6 +80,19 @@ internal sealed class PanelButton : Grid
             ToolTipService.SetToolTip(this, value);
         }
     }
+
+    Action? IPanelActions.Invoke => () => Click?.Invoke();
+
+    Action? IPanelActions.OpenMenu => null;
+
+    /// <summary>What it is to Narrator: a tab, a choice or a toggle shows <see cref="IsSelected"/> as its state.</summary>
+    public PanelRole Role { get; set; }
+
+    bool IPanelActions.IsOn => isSelected;
+
+    bool IPanelActions.CanAct => isActive && Visibility == Visibility.Visible;
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new PanelPeer(this, this);
 
     private void OnPressed(object sender, PointerRoutedEventArgs e)
     {
