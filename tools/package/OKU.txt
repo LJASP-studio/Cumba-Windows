@@ -1,4 +1,19 @@
-Cumba (Windows) 0.3.1 deneme sürümü, x64
+Cumba (Windows) 0.4.0 deneme sürümü, x64
+
+BU SÜRÜMDE YENİ
+Bu sürümle Windows'taki Cumba, Mac'tekinin yaptığı her şeyi yapıyor; Windows'ta karşılığı olmayanlar en altta.
+- İlk açılışta "hello" ve hoş geldin penceresi.
+- Ayarlar Mac'teki gibi gruplu: her widget'ın kendi sayfası, Ekranlar, İzinler ve Bağlantılar sayfaları, "Oturum açıldığında başlat".
+- Panel içinden widget ekleme ve sekme düzenleme; panel sekmedeki widget'lar kadar geniş.
+- Ses göstergesi istersen Windows'unkinin yerine geçer (Ayarlar > Göstergeler).
+- Ajan bildirimleri çentiğin altında açılır; "Aç" oturumun terminal sekmesini bulur; Claude Code için bağlam ve sınırlar.
+- Kendi betiklerin çentiğin yanında durum gösterebilir (Ayarlar > Bağlantılar > Betikler).
+- Yapılacaklar ve Notlar bu bilgisayarda, hesapsız.
+- Kısayollar: Başlat menüsündeki uygulamalar anahtarla seçilir; Power Automate akışları da eklenebilir.
+- Kapalı çentiğe dosya sürükleyince panel açılır, dosyayı Raf'a bırakırsın.
+- Takvim, Hava Durumu, Pano Geçmişi, Zamanlayıcı, Pomodoro, Ayna, Teleprompter ve Sistem Mac'tekiyle aynı görünüp aynı davranıyor.
+- Bilgisayar uyuyup uyanınca zamanlayıcılar uykuda geçen süreyi sayar.
+- Ekran Okuyucusu paneldeki düğmelere basabilir; tarih ve saat bölge ayarlarına uyar.
 
 BU SÜRÜMDE NE VAR
 - Medya: Spotify, tarayıcılar ve öteki oynatıcılar; kapak, kontroller, çalarken notch'un yanında.
@@ -27,7 +42,7 @@ Mac'teki gibi panelin içinden yapılır. İki düğme raptiyenin yanında durur
 - "+": açık sekmeye widget ekler. Galeriden birine tıkla. Panel, Mac'teki gibi sekmedeki widget'lar kadar geniştir ve ekranın kenarlarına 40 piksel kalana kadar genişler. Ekrana da sığmazsa kart soluk durur ve "Bu sekmede yer yok" der; o zaman yeni bir sekme aç.
 - Kalem: açık sekmeyi düzenler. Solda ad, simge, sekmenin yeri (oklar), "Yeni Sekme" ve "Sekmeyi Sil"; sağda sekmedeki widget'lar, oklarla sıralanır, kırmızı düğmeyle çıkar. Bitince "Bitti".
 - Ada tıklayınca klavye Cumba'ya geçer. Enter, Esc ya da "Bitti" onu önceki uygulamaya geri verir.
-Aynı işler Ayarlar > Widget'lar'da da var (bildirim alanındaki Cumba simgesine sağ tıkla, "Ayarlar…"). Takvim, Hava Durumu, Pano Geçmişi gibi widget'ların ayarları, widget bir sekmeye girince o sayfanın altında çıkar.
+Aynı işler Ayarlar > Widget'lar'da da var (bildirim alanındaki Cumba simgesine sağ tıkla, "Ayarlar…"). Paneldeki her widget'ın ayarları kenar çubuğunda, Widget'lar grubunda kendi sayfasındadır.
 
 CLAUDE CODE VE CODEX'İ BAĞLAMA
 1. Ayarlar > Ajanlar. Claude Code ya da Codex'in yanında "Kur…"a tıkla.
@@ -42,12 +57,22 @@ TAKVİMİ BAĞLAMA (hesap ya da giriş yok, gizli takvim adresiyle)
 2. Gizli adresi al:
    - Outlook.com: Ayarlar > Takvim > Paylaşılan takvimler > Takvim yayımla. Takvimi seç, yayımla, ICS bağlantısını kopyala.
    - Google Takvim: takvimin "Ayarlar ve paylaşım" sayfasında "iCal biçimindeki gizli adres"i kopyala.
-3. Ayarlar > Widget'lar > Takvim bölümünde "Gizli adres" alanına yapıştır, "Kaydet".
+3. Ayarlar > Takvim'de "Gizli adres" alanına yapıştır, "Kaydet". Başka takvimler için "Başka Adres Ekle".
 Adres Windows'un Kimlik Bilgileri Yöneticisi'nde durur, ayar dosyasına yazılmaz.
 
 HAVA DURUMU
-Ayarlar > Widget'lar > Hava Durumu: "Şu anki konumumu kullan" açıksa Windows konum izni ister. İstemezsen kapatıp bir şehir seç.
-Konum hiç bulunmuyorsa Windows Ayarları > Gizlilik ve güvenlik > Konum'a bak.
+Ayarlar > Hava Durumu: "Konumumu Kullan" Windows'tan konum izni ister. İstemezsen bir şehir seç.
+Konum hiç bulunmuyorsa Ayarlar > İzinler'e ya da Windows Ayarları > Gizlilik ve güvenlik > Konum'a bak.
+
+KISAYOLLAR
+Windows'ta Kestirmeler uygulaması yok. Ayarlar > Kısayollar'da en çok altı kısayol seçersin:
+- Uygulamalar: Başlat menüsündeki uygulamalar listelenir, anahtarla seçilir.
+- "Uygulama veya Dosya Ekle…" ve "Klasör Ekle…".
+- Web adresi: "ornek.com" yazıp Ekle.
+- Power Automate akışı: akışın Power Automate'teki özelliklerinden çalıştırma URL'sini kopyala, Web adresi alanına yapıştır. Power Automate kurulu ve oturumun açık olmalı; akışı çalıştırmadan önce Power Automate onay sorabilir.
+
+SES GÖSTERGESİ
+Ayarlar > Göstergeler > "Sistemin ses göstergesinin yerine geç" açıkken ses tuşlarına basınca Windows'un ses penceresi çıkmaz, yalnız çentiğin yanındaki gösterge görünür. Cumba yalnız ses açma, kısma ve sessiz tuşlarını alır, başka hiçbir tuşu görmez. Parlaklık için böyle bir anahtar yok: parlaklık tuşları uygulamalara gelmiyor.
 
 YAPILACAKLAR VE NOTLAR
 Mac'te Anımsatıcılar ve Notlar'ı gösterir. Windows'ta Cumba'nın kendi listesi ve notlarıdır: hesap ya da giriş yok, internete çıkmaz.
@@ -61,6 +86,7 @@ Yalnız bu üç widget, yalnız bir sekmedeyken ve panelde görünürken:
 - Hava Durumu: yaklaşık 10 km'ye yuvarlanmış konum, Open-Meteo'ya; en fazla 15 dakikada bir. Konumunun adı için bu bilgisayardaki listeden bulunan en yakın yerin yalnız numarası ve arayüz dili, yine Open-Meteo'ya; yalnız konum değişince.
 - Takvim: verdiğin adres; açılışta ve en fazla 15 dakikada bir.
 - Şarkı Sözleri: çalan şarkının adı, sanatçısı, albümü ve süresi, LRCLIB'e; şarkı başına bir kez.
+Kısayollar kendisi internete çıkmaz: web adresini tarayıcın, akışı Power Automate açar.
 Başka hiçbir şey dışarı gitmez. Telemetri yok.
 
 NASIL KAPATILIR
@@ -68,13 +94,14 @@ NASIL KAPATILIR
 - Çentiğe sağ tıklayınca da aynı menü açılır.
 
 NASIL KALDIRILIR
-Cumba bir şey kurmaz ve Windows açılınca kendiliğinden başlamaz. Sırayla:
-1. Hook'ları kurduysan: Ayarlar > Ajanlar > Claude Code ve Codex için "Kaldır…". Yoksa ikisi de her adımda artık olmayan Cumba'yı çalıştırmaya çalışır.
-2. Takvim adresi verdiysen: Ayarlar > Widget'lar > Takvim > "Kaldır". Unuttuysan Denetim Masası > Kimlik Bilgileri Yöneticisi > Web Kimlik Bilgileri'nde "Cumba Calendar"ı sil.
-3. Cumba'dan çık, sonra iki klasörü sil:
+Cumba bir şey kurmaz; Windows açılınca yalnız "Oturum açıldığında başlat" açıksa başlar. Sırayla:
+1. Ayarlar > Genel > "Oturum açıldığında başlat"ı kapat.
+2. Hook'ları kurduysan: Ayarlar > Ajanlar > Claude Code ve Codex için "Kaldır…". Yoksa ikisi de her adımda artık olmayan Cumba'yı çalıştırmaya çalışır.
+3. Takvim adresi verdiysen: Ayarlar > Takvim > "Kaldır". Unuttuysan Denetim Masası > Kimlik Bilgileri Yöneticisi > Web Kimlik Bilgileri'nde "Cumba Calendar"ı sil.
+4. Cumba'dan çık, sonra iki klasörü sil:
    - Zip'i çıkardığın Cumba klasörü.
    - Ayarların, yapılacakların, notların ve günlüklerin klasörü: %LOCALAPPDATA%\Cumba
-     Yapılacakları ve notları saklamak istersen önce içindeki todos.json ve notes.json'u başka yere kopyala.
+     Bu klasörü silince yapılacakların ve notların da silinir. Saklamak istersen önce içindeki todos.json ve notes.json'u başka yere kopyala.
      Tam yolu: C:\Users\<kullanıcı adın>\AppData\Local\Cumba
      Yolu Dosya Gezgini'nin adres çubuğuna yapıştırıp Enter'a basarak açabilirsin.
 
@@ -88,11 +115,12 @@ Genel
 - Panelde "+" ve kalem: widget ekleme, sekme adı yazma, sekmeyi taşıma ve silme doğru çalışıyor mu? Ad yazdıktan sonra Enter'a basınca klavye önceki uygulamaya dönüyor mu?
 - Sekmeler arasında geçerken panel genişleyip daralıyor mu, bu sırada takılma ya da titreme var mı?
 - Oyunda ya da tam ekran videoda çentik gizleniyor mu, çıkınca geri geliyor mu?
-- Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açıkken bellek ve işlemci ne kadar? Sanal makinede boştayken işlemci neredeyse sıfır, bellek 30 MB civarıydı.
+- Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açıkken bellek ve işlemci ne kadar? Sanal makinede boştayken işlemci sıfır, bellek 30 MB civarıydı; panel açıkken (Sistem widget'ı saniyede bir yenilenirken) işlemci ortalama %1,3, bellek 30-37 MB.
+- Bilgisayarı uyutup uyandır: çalışan bir Zamanlayıcı uykuda geçen süreyi sayıp vaktinde bitiyor mu?
 - Sanal makinede panelin yazıları birkaç kez eksik ya da başka yerin yazısıyla çizildi. Büyük olasılıkla sanal makinenin ekran sürücüsünden. Gerçek bilgisayarda görürsen ekran resmini gönder.
 Medya ve göstergeler
 - Spotify'da ve Edge'de çalan şarkı: ad, kapak, ilerleme ve kontroller doğru mu? Panel kapalıyken notch'un yanında görünüyor mu?
-- Ses tuşlarıyla ya da görev çubuğundan sesi değiştirince notch'un yanında ses göstergesi çıkıyor mu?
+- Ses tuşlarıyla ya da görev çubuğundan sesi değiştirince notch'un yanında ses göstergesi çıkıyor mu? "Sistemin ses göstergesinin yerine geç" açıkken Windows'un ses penceresi çıkmamalı.
 - Dizüstünde parlaklık tuşlarıyla parlaklık göstergesi çıkıyor mu?
 - Pil azalınca notch'un yanında kırmızı halka ve yüzde çıkıyor mu?
 - Bir uygulama mikrofonu ya da kamerayı kullanırken notch'un yanında nokta görünüyor mu?
@@ -105,12 +133,23 @@ Widget'lar
 - Takvim: paneldeki "Takvim Ekle" Ayarlar'ı gizli adres alanında açıyor mu? Gerçek Outlook ya da Google adresiyle saatler doğru mu (saat dilimi), tekrarlanan toplantılar görünüyor mu? Toplantıdan önce notch'un yanında hatırlatma çıkıyor mu, "Katıl" Teams, Zoom ya da Meet'i açıyor mu? Bilgisayar uyuyup uyanınca da?
 - Yapılacaklar ve Notlar: ekle, işaretle, bir nota tıklayıp değiştir, sağ tıklayıp "Sil". Cumba'yı kapatıp açınca hepsi yerinde mi?
 - Şarkı Sözleri: Spotify'da ya da tarayıcıda çalan şarkının sözleri akıyor mu; ileri sarınca ve duraklatınca yetişiyor mu?
-- Pano Geçmişi: kopyaladıkların görünüyor mu? Parola yöneticisinden kopyalanan parola görünmemeli. "Yeni ekran resimlerini ekle" açıkken Windows + PrtScn ile alınan ekran resmi geliyor mu?
-- Raf: Dosya Gezgini'nden açık panele dosya bırak, dışarı sürükle, "Paylaş"ı dene. Kapalı notch'a sürükleyince panelin açılmadığı biliniyor.
+- Pano Geçmişi: kopyaladıkların, kopyaladığın uygulamanın simgesi ve "1 dk. önce" gibi zamanla görünüyor mu? Parola yöneticisinden kopyalanan parola görünmemeli. "Yeni ekran resimlerini ekle" açıkken Windows + PrtScn ile alınan ekran resmi geliyor mu?
+- Raf: Dosya Gezgini'nden kapalı çentiğe dosya sürükle; panel açılmalı, dosyayı Raf'a bırak. Dışarı sürükle, "Paylaş"ı dene. Sanal makinede kullanıcı hesabı denetimi kapalı olduğu için sürükle-bırak hiç denenemedi; ilk kez sende denenecek.
+- Kısayollar: Ayarlar > Kısayollar'da bir uygulamanın anahtarını aç; panelde tıklayınca açılıyor mu? Power Automate kullanıyorsan bir akışın adresini ekleyip dene.
 - Ayna: kamera görüntüsü geliyor mu, panel kapanınca kamera ışığı sönüyor mu?
 - Uyanık Tut: açıkken ekran kapanmamalı; süre bitince ya da kapatınca normale dönmeli.
 - Pil: dizüstünde yüzde ve şarj durumu doğru mu?
 - Teleprompter: Teams ya da Zoom'da ekran paylaşırken panel karşı tarafta görünmemeli.
+
+WINDOWS'TA OLMAYANLAR
+- Uygulama içinden güncelleme denetimi: Store sürümünü Store güncelleyecek. Deneme sürümünün yenisi yeni bir zip olarak gelir.
+- Parlaklık göstergesinin Windows'unkinin yerine geçmesi: parlaklık tuşları uygulamalara gelmiyor.
+- Klasör paylaşma: Windows'un Paylaş penceresi klasör almıyor; Raf'ta klasör varken "Paylaş" gizli.
+- Kestirmelerin listesi ve "bitti" haberi: Power Automate akışları listelenemiyor ve bitince haber vermiyor.
+- Dokunsal geri bildirim: Windows'ta yalnız yeni dokunmatik yüzeylerde ve henüz deneme aşamasında.
+- Cam temalarda bulanık arka plan: denendi, çentik penceresinde çalışmadı. Cam temalar yarı saydam dolguyla gelir.
+- YouTube uzantısı: gerekmiyor, Windows tarayıcıda çalan YouTube'u zaten gösteriyor.
+- Microsoft hesabı: istenmiyor. Takvim gizli adresle, Yapılacaklar ve Notlar bu bilgisayarda.
 
 BİR SORUN OLURSA
 - Ekran resmi al (Windows + Shift + S).

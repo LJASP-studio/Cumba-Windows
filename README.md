@@ -3,9 +3,9 @@
 The Windows version of [Cumba](https://github.com/LJASP-studio/Cumba): a notch at the top of the screen that opens into a panel of widgets. Written from scratch in C# with WinUI 3. No telemetry.
 
 - **Media** from any player Windows knows about (Spotify, browsers, other apps), with artwork and controls, and beside the notch while it plays.
-- **Indicators** beside the notch: volume, brightness, a low battery, the microphone or camera in use.
+- **Indicators** beside the notch: volume, brightness, a low battery, the microphone or camera in use. The volume indicator can replace Windows' own.
 - **Agents:** Claude Code and Codex sessions in the notch; answer their permission requests, questions and plans there.
-- **Widgets** in tabs: timer, Pomodoro, calendar, weather, lyrics, to-dos, notes, clipboard history, a tray for files, shortcuts, mirror, teleprompter, battery, keep awake and system load.
+- **Widgets** in tabs: timer, Pomodoro, calendar, weather, lyrics, to-dos, notes, clipboard history, a tray for files, shortcuts (apps, files, sites and Power Automate flows), mirror, teleprompter, battery, keep awake and system load.
 - **Nine themes** and five languages (English, Turkish, Spanish for Spain and Latin America, French).
 
 How the Windows version differs from the Mac's: [docs/WINDOWS.md](docs/WINDOWS.md).
@@ -20,9 +20,15 @@ Nothing leaves your PC unless you add a widget that needs the internet:
 
 These requests carry the user agent `Cumba/<version> (+https://cumbanotch.com)` and nothing else that identifies you.
 
+Shortcuts never goes online itself: a website opens in your browser, and a Power Automate flow is handed to Power Automate, which runs it. Clipboard History's app icons and "5 min. ago" times are read on your PC.
+
 Cumba reads these local files only to show your agents: `%USERPROFILE%\.claude` (settings, to install the hooks; session transcripts, for titles) and `%USERPROFILE%\.codex` (hooks, session files). Agent events stay in memory.
 
 To-dos and notes stay on your PC, in `%LOCALAPPDATA%\Cumba` (`todos.json` and `notes.json`). No account, nothing online.
+
+## Uninstall
+
+Quit Cumba after removing what it set up elsewhere: the hooks (Settings > Agents), the calendar address (Settings > Calendar) and Launch at login (Settings > General). Then delete the Cumba folder and `%LOCALAPPDATA%\Cumba`. That second folder holds your settings and also your to-dos and notes: copy `todos.json` and `notes.json` first if you want to keep them. Step by step: `OKU.txt` in the zip.
 
 ## Build
 

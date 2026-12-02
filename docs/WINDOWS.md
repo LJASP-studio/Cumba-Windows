@@ -12,25 +12,28 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 
 ## Themes
 
-- **Glass.** Windows has no Liquid Glass. The two glass materials are a flat see-through fill (82 %, the Mac's Reduce Transparency color); with Windows "Transparency effects" off they are opaque.
+- **Glass.** Windows has no Liquid Glass. The two glass materials are a flat see-through fill (82 %, the Mac's Reduce Transparency color); with Windows "Transparency effects" off they are opaque. A blurred backdrop (the desktop behind the window, `DWMWA_USE_HOSTBACKDROPBRUSH`, what acrylic is made of) was tried: the notch window then drew nothing at all, and the blur would have filled the window's rectangle, not the notch's moving shape. The flat fill stays.
 - **Fonts.** Default is Segoe UI Variable; Rounded is Nunito, bundled with the app (SIL Open Font License); Monospaced is Cascadia Mono; Serif is Sitka Text.
 - **High contrast.** The hairline turns into a clear outline and the palm trees are left out, as with the Mac's Increase Contrast.
 
 ## Settings
 
 - The window looks like Windows 11 Settings: pages on the left, cards on the right, a search box.
-- Pages: General, Appearance, Behavior, Indicators, Widgets, Agents.
+- Pages in the Mac's groups: General, Appearance, Displays, Behavior, Indicators, Permissions; Widgets, with a page for each widget in the panel; Agents and Connections.
+- Permissions lists Location and Camera, each live, with a button to Windows Settings. The Mac's Automation and Accessibility rows have no counterpart: nothing Cumba does on Windows asks for them.
+- No in-app update check: the Store version will be updated by the Store, which doesn't allow apps to update themselves.
 - Import and Export use the classic Open and Save dialogs. The newer pickers fail in an app running elevated, which is how every app runs while UAC is off.
 
 ## Media
 
-- Players come from Windows' own media controls (the ones the volume flyout shows): Spotify, browsers and any app that reports what it plays. Settings > Widgets > Media turns Spotify, browsers and other apps on or off.
-- Artwork, title and position come from Windows; nothing is fetched from the internet for media.
+- Players come from Windows' own media controls (the ones the volume flyout shows), sorted into the Mac's six kinds: Spotify, Music (Windows Media Player and Apple Music), YouTube and YouTube Music installed as apps from Chrome or Edge, browsers, and other apps. Settings > Media turns each kind on or off.
+- Artwork, title and position come from Windows; nothing is fetched from the internet for media. Windows' media controls are open to every app, so there is no "read media from all apps" permission and no AppleScript fallback.
 
 ## Indicators
 
 - Volume, brightness, a low battery and the microphone or camera in use show beside the notch, as on the Mac.
-- Windows' own volume and brightness flyout still shows: there's no documented way to hide it.
+- Replace the system volume indicator (off by default, as on the Mac): Cumba takes the volume up, down and mute keys as hot keys (`RegisterHotKey`, no permission, never any other key), sets the volume itself in 2 % steps, and Windows shows no flyout. A headset's own buttons and Quick Settings still bring up Windows' flyout. When another app holds the keys, Cumba takes none.
+- Brightness has no such switch: brightness keys go to the display driver, not to apps, so Windows' brightness flyout shows next to Cumba's indicator.
 - Brightness follows the built-in display only (WMI); external monitors don't report it.
 
 ## Agents
@@ -57,12 +60,15 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 - **Calendar** reads your calendar's secret ICS address (Outlook.com and Google Calendar both offer one) instead of the Mac's Calendar app: Windows' own calendar is open only to Store-packaged apps. It shows today's and tomorrow's events and a reminder beside the notch before a meeting, with Join for video call links (Teams, Zoom, Meet and others). The address is kept in Windows Credential Manager (as "Cumba Calendar"), not in `settings.json`.
 - **Weather** uses Windows' location service, rounded to about 10 km, or a city you choose. The forecast comes from Open-Meteo as on the Mac; city search also uses Open-Meteo instead of Apple Maps.
 - **Lyrics** is a Windows-only widget: synced lyrics from LRCLIB for the song the Media widget shows.
-- **Tray** shares files through Windows' Share window instead of AirDrop. Only the files' locations are kept; nothing is copied.
-- **Shortcuts** opens apps, files, folders and websites. Windows has no Shortcuts app.
-- **Clipboard History** hears every clipboard change from Windows instead of checking once a second, and skips what apps mark as private (password managers do). New screenshots come from the Screenshots folder.
-- **Keep Awake** asks Windows to keep the PC and the display awake (`SetThreadExecutionState`); no power setting changes, and quitting Cumba ends it.
+- **Tray** shares files through Windows' Share window instead of AirDrop. Windows' Share window takes no folders, so Share is hidden while a folder is in the tray. Only the files' locations are kept; nothing is copied. Files dragged onto the closed notch open the panel, as on the Mac (other drags don't), and only the tray takes them. WinUI turns drag and drop off in an app running elevated, which is every app while UAC is off.
+- **Shortcuts** opens apps, files, folders, websites and Power Automate for desktop flows; Windows has no Shortcuts app. Where the Mac lists your shortcuts with switches, Settings lists the Start menu's apps (the system's Apps folder) with switches. A flow is added by pasting its run address (`ms-powerautomate:/console/flow/run?…`, in the flow's properties in Power Automate) and named after the flow. Power Automate asks before it runs a flow started from outside; that setting is yours, Cumba doesn't touch it. Flows can't be listed and don't report when they end, so the spinner turns only while one starts, and a button turns red only when its target is gone (or Power Automate isn't installed).
+- **Clipboard History** hears every clipboard change from Windows instead of checking once a second, and skips what apps mark as private (password managers do). Each card shows the app it was copied from (a Store app's logo or the program's own icon, read on this PC) and how long ago, in the language's own words (Windows' ICU). Links and PNG pictures go back to the clipboard as they came. New screenshots come from the Screenshots folder; Windows has no "this is a screenshot" mark.
+- **Keep Awake** asks Windows to keep the PC and the display awake with a power request named "Cumba Keep Awake" (`powercfg /requests` lists it); no power setting changes, and quitting Cumba ends it.
 - **Teleprompter** hides the panel from screen sharing while the script is shown; Windows does this per window.
-- **Mirror** uses Windows' camera access (Settings > Privacy & security > Camera).
+- **Mirror** uses Windows' camera access (Settings > Privacy & security > Camera). Its settings and the Permissions page show that access as Windows reports it, live.
+- **Weather** draws its own multicolor symbols, colored as the Mac's (Windows' symbol fonts have one color).
+- **Battery** shows the time left or to full from Windows' own estimate, which Windows reports for discharging; while charging, the time to full comes from the charging rate.
+- No haptic feedback: Windows' haptics API needs Windows 11 24H2 and a haptic touchpad, and is marked experimental.
 - Clocks, the camera, CPU and memory readings, and the weather and lyrics lookups run only while their tab is shown in the open panel.
 
 ## Tray icon
