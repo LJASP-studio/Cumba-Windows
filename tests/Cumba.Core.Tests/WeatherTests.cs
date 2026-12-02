@@ -138,4 +138,60 @@ public static class WeatherTests
         // A clock set back doesn't keep an old forecast forever.
         Expect.False(WeatherRules.IsFresh(at, at.AddMinutes(-1)));
     }
+
+    // Part of the bundled list's shape: GeoNames numbers, positions and names.
+    private const string Places = "745044\t41.01384\t28.94966\tIstanbul\n"
+        + "744926\t40.98\t29.0333\tKadıköy\n"
+        + "broken line without tabs\n"
+        + "x\t40.9\t29.1\tNot a number\n"
+        + "2650225\t55.95206\t-3.19648\tEdinburgh\n"
+        + "2198148\t-16.8\t179.97\tTaveuni\n";
+
+    [Test]
+    public static void FindsTheNearestPlaceInTheList()
+    {
+        // A rounded location 3.6 km from Kadıköy and 4.5 km from Istanbul's centre.
+        var near = NearbyPlaces.Nearest(new StringReader(Places), 41.0, 29.0);
+        Expect.Equal(744926, near?.Id);
+        Expect.Equal("Kadıköy", near?.Name);
+        Expect.Equal("Edinburgh", NearbyPlaces.Nearest(new StringReader(Places), 56.0, -3.2)?.Name);
+    }
+
+    [Test]
+    public static void NamesNoPlaceFartherThanTheLimit()
+    {
+        // The middle of the North Sea.
+        Expect.Equal<NearbyPlace?>(null, NearbyPlaces.Nearest(new StringReader(Places), 56.5, 3.0));
+        Expect.Equal<NearbyPlace?>(null, NearbyPlaces.Nearest(new StringReader(""), 41.0, 29.0));
+    }
+
+    [Test]
+    public static void MeasuresAcrossTheDateLine()
+    {
+        Expect.Equal("Taveuni", NearbyPlaces.Nearest(new StringReader(Places), -16.8, -179.98)?.Name);
+        Expect.Near(5.3, NearbyPlaces.DistanceKm(-16.8, 179.97, -16.8, -179.98), 0.2);
+        Expect.Near(0, NearbyPlaces.DistanceKm(41, 29, 41, 29));
+    }
+
+    [Test]
+    public static void AsksForAPlaceNameWithOnlyItsNumberAndTheLanguage()
+    {
+        var uri = OpenMeteo.PlaceUri(745044, "es-419");
+        Expect.Equal(OpenMeteo.SearchHost, uri.Host);
+        Expect.Equal("/v1/get", uri.AbsolutePath);
+        Expect.Equal("?id=745044&language=es&format=json", uri.Query);
+    }
+
+    [Test]
+    public static void ReadsThePlaceNameInTheAnswer()
+    {
+        // Recorded from geocoding-api.open-meteo.com/v1/get?id=745044&language=tr (2026-12-02).
+        const string answer = """
+            {"id":745044,"name":"İstanbul","latitude":41.01384,"longitude":28.94966,"elevation":39.0,"feature_code":"PPLA","country_code":"TR","admin1_id":745042,"timezone":"Europe/Istanbul","population":15701602,"postcodes":["34122"],"country_id":298795,"country":"Türkiye Cumhuriyeti","admin1":"İstanbul"}
+            """;
+        Expect.Equal("İstanbul", OpenMeteo.ParsePlaceName(answer));
+        Expect.Equal<string?>(null, OpenMeteo.ParsePlaceName("""{"error":true,"reason":"Not found"}"""));
+        Expect.Equal<string?>(null, OpenMeteo.ParsePlaceName("""{"name":"  "}"""));
+        Expect.Throws<FormatException>(() => OpenMeteo.ParsePlaceName("<html>"));
+    }
 }

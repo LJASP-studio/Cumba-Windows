@@ -44,7 +44,7 @@ internal sealed class WeatherFeed
 
     public WeatherPlace? ChosenPlace { get; private set; }
 
-    /// <summary>Windows' rounded location, named "My Location" (there's no city lookup on Windows).</summary>
+    /// <summary>Windows' rounded location, named after the nearest place, or "My Location" when none is near.</summary>
     public WeatherPlace? CurrentPlace { get; private set; }
 
     public LocationAccess Access { get; private set; } = LocationAccess.NotAsked;
@@ -178,10 +178,15 @@ internal sealed class WeatherFeed
                     Finish(run, failed: true);
                     return;
                 }
-                // The name is looked up only when the rounded location moved.
+                // The name is looked up only when the rounded location moved, as on the Mac.
                 if (CurrentPlace is not { } current || current.Latitude != location.Latitude || current.Longitude != location.Longitude)
                 {
-                    CurrentPlace = new WeatherPlace(model.Strings["My Location"], null, null, location.Latitude, location.Longitude);
+                    var name = await WeatherPlaceName.FindAsync(location.Latitude, location.Longitude, model.Strings.Language);
+                    if (run != generation)
+                    {
+                        return;
+                    }
+                    CurrentPlace = new WeatherPlace(name ?? model.Strings["My Location"], null, null, location.Latitude, location.Longitude);
                 }
             }
             if (Place is not { } place)

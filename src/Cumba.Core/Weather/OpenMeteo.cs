@@ -38,6 +38,25 @@ public static class OpenMeteo
             + $"&count={SearchResults}&language={Uri.EscapeDataString(code)}&format=json");
     }
 
+    /// <summary>
+    /// One place by its GeoNames number, for its name in the app's language: what "Use My
+    /// Location" shows. Only the number and the language go out, never the location.
+    /// </summary>
+    public static Uri PlaceUri(int id, string language)
+    {
+        var code = language.Split('-')[0];
+        return new Uri(
+            $"https://{SearchHost}/v1/get?id={id.ToString(CultureInfo.InvariantCulture)}"
+            + $"&language={Uri.EscapeDataString(code)}&format=json");
+    }
+
+    /// <summary>The name in an answer to <see cref="PlaceUri"/>; null when there's none.</summary>
+    public static string? ParsePlaceName(string json)
+    {
+        using var document = ParseDocument(json);
+        return String(document.RootElement, "name") is { } name && name.Trim() is { Length: > 0 } trimmed ? trimmed : null;
+    }
+
     /// <summary>Reads a forecast; FormatException when it has no current weather.</summary>
     public static WeatherForecast ParseForecast(string json)
     {
