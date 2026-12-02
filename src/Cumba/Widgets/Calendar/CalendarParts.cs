@@ -112,7 +112,7 @@ internal sealed class CalendarParts(PanelLook look, Localizer strings, DateTimeO
         var name = day == today ? strings["Today"]
             : day == today.AddDays(1) ? strings["Tomorrow"]
             : day == today.AddDays(-1) ? strings["Yesterday"]
-            : start.DateTime.ToString("ddd d MMM", Culture);
+            : start.DateTime.ToString(RegionalFormats.DayAndMonth(Culture.DateTimeFormat, abbreviated: true), Culture);
         return e.IsAllDay
             ? strings.Format("%@, all day", name)
             : strings.Format("%@, %@", name, start.DateTime.ToString("t", Culture));
@@ -124,7 +124,7 @@ internal sealed class CalendarParts(PanelLook look, Localizer strings, DateTimeO
         var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        header.Children.Add(FeedWidgetParts.Label(look, day.ToDateTime(TimeOnly.MinValue).ToString("dddd, d MMMM", Culture), PanelLook.Caption, look.Foreground, FontWeights.SemiBold));
+        header.Children.Add(FeedWidgetParts.Label(look, day.ToDateTime(TimeOnly.MinValue).ToString(RegionalFormats.DayAndMonth(Culture.DateTimeFormat, abbreviated: false), Culture), PanelLook.Caption, look.Foreground, FontWeights.SemiBold));
         var back = FeedWidgetParts.Label(look, strings["Today"], PanelLook.Caption, Accent, FontWeights.Medium);
         back.Margin = new Thickness(4, 0, 4, 0);
         var button = new PanelButton(back, size: 16) { Label = strings["Today"] };
@@ -137,12 +137,8 @@ internal sealed class CalendarParts(PanelLook look, Localizer strings, DateTimeO
     /// <summary>A day's full name for screen readers.</summary>
     public string LongDay(DateOnly day) => day.ToDateTime(TimeOnly.MinValue).ToString("D", Culture);
 
-    /// <summary>The weekday's first letter, upper case, in the app's language.</summary>
-    public string Letter(DayOfWeek day)
-    {
-        var name = Culture.DateTimeFormat.GetDayName(day);
-        return name.Length == 0 ? "" : Culture.TextInfo.ToUpper(name[..1]);
-    }
+    /// <summary>The weekday's one letter in the app's language, as the Mac's.</summary>
+    public string Letter(DayOfWeek day) => RegionalFormats.NarrowDay(strings.Language, day);
 }
 
 /// <summary>

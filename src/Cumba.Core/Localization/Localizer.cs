@@ -15,22 +15,23 @@ public sealed class Localizer
 
     private readonly Dictionary<string, Dictionary<string, Entry>> table;
 
-    private Localizer(Dictionary<string, Dictionary<string, Entry>> table, string language)
+    private Localizer(Dictionary<string, Dictionary<string, Entry>> table, string language, CultureInfo? region)
     {
         this.table = table;
         Language = language;
-        Culture = CultureFor(language);
+        Culture = region is null ? CultureFor(language) : RegionalFormats.Combine(CultureFor(language), region);
     }
 
     /// <summary>One of <see cref="Languages"/>.</summary>
     public string Language { get; }
 
-    /// <summary>The culture for numbers and dates in this language.</summary>
+    /// <summary>The culture for numbers and dates in this language, with the region's clock and first weekday when one was given.</summary>
     public CultureInfo Culture { get; }
 
     public IReadOnlyCollection<string> Keys => table.Keys;
 
-    public static Localizer Load(string json, string language)
+    /// <param name="region">The person's regional format (CultureInfo.CurrentCulture in the app); null keeps the language's own.</param>
+    public static Localizer Load(string json, string language, CultureInfo? region = null)
     {
         using var document = JsonDocument.Parse(json);
         var table = new Dictionary<string, Dictionary<string, Entry>>(StringComparer.Ordinal);
@@ -45,7 +46,7 @@ public sealed class Localizer
             }
             table[key.Name] = byLanguage;
         }
-        return new Localizer(table, Languages.Contains(language) ? language : "en");
+        return new Localizer(table, Languages.Contains(language) ? language : "en", region);
     }
 
     /// <summary>The text for a key; the key itself when no language has it.</summary>

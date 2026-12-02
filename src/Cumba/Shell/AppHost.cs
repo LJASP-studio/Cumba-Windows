@@ -165,7 +165,8 @@ internal sealed class AppHost
     {
         var language = options.Language
             ?? Localizer.ResolveLanguage(Windows.System.UserProfile.GlobalizationPreferences.Languages);
-        var strings = Localizer.Load(File.ReadAllText(AppPaths.Asset("Strings.json")), language);
+        // Windows' regional format gives the clock and the first weekday, as on the Mac.
+        var strings = Localizer.Load(File.ReadAllText(AppPaths.Asset("Strings.json")), language, System.Globalization.CultureInfo.CurrentCulture);
         Strings = strings;
         var settings = AppSettings.Parse(ReadIfThere(AppPaths.Settings));
         // Widgets this version adds go into the panel once; the ones the user removed stay out.
