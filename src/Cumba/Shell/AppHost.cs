@@ -240,6 +240,11 @@ internal sealed class AppHost
 
     private void OnSystemChanged(uint message)
     {
+        if (message == Native.WM_POWERBROADCAST)
+        {
+            // Back from sleep: end times that passed while asleep are due now.
+            UiTimer.Resumed();
+        }
         model.SetLook(SystemLook.Read());
         if (message != Native.WM_SYSCOLORCHANGE && message != Native.WM_THEMECHANGED)
         {
