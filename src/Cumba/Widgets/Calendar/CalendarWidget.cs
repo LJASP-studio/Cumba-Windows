@@ -6,6 +6,7 @@ using Cumba.NotchPanel;
 using Cumba.Shell;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Cumba.Widgets;
@@ -74,6 +75,23 @@ internal sealed class CalendarWidget : PanelWidget
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
 
+    /// <summary>Kept across renders so they scroll instead of being drawn anew; rebuilt for a new look or day.</summary>
+    private CalendarDayStrip? strip;
+    private CalendarMonthPager? pager;
+    /// <summary>
+    /// The panels holding them from the last render. A panel taken out of the tree still owns
+    /// its children without saying so, so they're taken back from it by hand.
+    /// </summary>
+    private Panel? stripHost;
+    private Panel? pagerHost;
+
+    private static void Move(UIElement element, ref Panel? host, Panel next)
+    {
+        host?.Children.Remove(element);
+        host = next;
+        next.Children.Add(element);
+    }
+
     /// <summary>Shows a day's events; today shows the coming events of today and tomorrow.</summary>
     private async void Pick(DateOnly day)
     {
@@ -141,15 +159,28 @@ internal sealed class CalendarWidget : PanelWidget
         var look = Look!;
         var month = FeedWidgetParts.Label(look, strings.Culture.DateTimeFormat.GetAbbreviatedMonthName(shown.Month), 20, look.Foreground, FontWeights.Bold);
         month.TextTrimming = TextTrimming.None;
-        var monthButton = new PanelButton(month) { Label = strings["Today"] };
+        // As the Mac: the month says "Today" only while another day is shown.
+        var monthButton = new PanelButton(month);
+        if (pickedDay is null)
+        {
+            AutomationProperties.SetName(monthButton, month.Text);
+        }
+        else
+        {
+            monthButton.Label = strings["Today"];
+        }
         monthButton.Click += () => Pick(Today);
-        var strip = new CalendarDayStrip(parts, shown, Pick);
+        if (strip is null || strip.Look != look || strip.Today != Today)
+        {
+            strip = new CalendarDayStrip(parts, shown, Pick);
+        }
+        strip.Show(shown);
         var top = new Grid { ColumnSpacing = 6 };
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         top.Children.Add(monthButton);
         Grid.SetColumn(strip, 1);
-        top.Children.Add(strip);
+        Move(strip, ref stripHost, top);
         var stack = new StackPanel { Spacing = 8 };
         stack.Children.Add(top);
         stack.Children.Add(parts.EventList(events, limit: 2, isToday: pickedDay is null));
@@ -163,7 +194,12 @@ internal sealed class CalendarWidget : PanelWidget
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(176) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.Children.Add(new CalendarMonthGrid(parts, shown, Pick));
+        if (pager is null || pager.Look != Look || pager.Today != Today)
+        {
+            pager = new CalendarMonthPager(parts, shown, Pick, context.Model.Look.AnimationsEnabled);
+        }
+        Move(pager, ref pagerHost, grid);
+        pager.Show(shown);
         var line = new Border { Width = 1, Background = PanelLook.White(0.12) };
         Grid.SetColumn(line, 1);
         grid.Children.Add(line);

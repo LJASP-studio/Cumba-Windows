@@ -175,7 +175,7 @@ internal sealed partial class CalendarFeed
         }
         catch (Exception e)
         {
-            Log.Write($"calendar events failed: {e.GetType().Name}");
+            Log.Write($"calendar events failed: {e.GetType().Name} {e.Message}");
         }
     }
 }

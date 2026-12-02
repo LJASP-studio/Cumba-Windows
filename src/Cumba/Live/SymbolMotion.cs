@@ -28,6 +28,27 @@ internal static class SymbolMotion
         visual.StartAnimation("Opacity", fade);
     }
 
+    /// <summary>
+    /// New text rolls in, as the Mac's numeric text transition: from above as a number falls,
+    /// from below as it rises. The element needs translation turned on.
+    /// </summary>
+    public static void Roll(UIElement element, bool down)
+    {
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        var compositor = visual.Compositor;
+        var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0), new Vector2(0, 1));
+        var slide = compositor.CreateVector3KeyFrameAnimation();
+        slide.InsertKeyFrame(0, new Vector3(0, down ? -6 : 6, 0));
+        slide.InsertKeyFrame(1, Vector3.Zero, ease);
+        slide.Duration = TimeSpan.FromSeconds(0.3);
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0, 0);
+        fade.InsertKeyFrame(1, 1, ease);
+        fade.Duration = TimeSpan.FromSeconds(0.3);
+        visual.StartAnimation("Translation", slide);
+        visual.StartAnimation("Opacity", fade);
+    }
+
     /// <summary>Fades in over 0.2 s, easing out, as the Mac's artwork.</summary>
     public static void FadeIn(UIElement element)
     {

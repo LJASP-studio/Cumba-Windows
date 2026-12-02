@@ -64,6 +64,9 @@ internal sealed partial class PanelButton : Grid, IPanelActions
         }
     }
 
+    /// <summary>False where the content draws the selection itself; Narrator still hears it.</summary>
+    public bool ShowsSelection { get; set; } = true;
+
     /// <summary>A button that can't act now is faded and ignores the pointer, like the Mac's.</summary>
     public bool IsActive
     {
@@ -136,7 +139,7 @@ internal sealed partial class PanelButton : Grid, IPanelActions
 
     private void Update()
     {
-        var opacity = isPressed ? 0.24 : isSelected ? 0.18 : isHovered ? 0.12 : 0;
+        var opacity = isPressed ? 0.24 : isSelected && ShowsSelection ? 0.18 : isHovered ? 0.12 : 0;
         back.Background = opacity > 0 ? PanelLook.White(opacity) : PanelLook.Clear;
         Scale = isPressed ? new Vector3(0.9f, 0.9f, 1) : Vector3.One;
     }

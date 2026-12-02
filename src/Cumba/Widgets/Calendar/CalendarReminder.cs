@@ -3,6 +3,7 @@ using Cumba.Core.Live;
 using Cumba.Core.Localization;
 using Cumba.Core.Media;
 using Cumba.Live;
+using Cumba.Notch;
 using Cumba.NotchPanel;
 using Cumba.Shell;
 using Microsoft.UI.Dispatching;
@@ -80,6 +81,8 @@ internal sealed class CalendarReminderPeek : PeekContent
     private readonly DispatcherQueueTimer tick;
     private readonly Localizer strings;
     private DateTimeOffset start;
+    private Brush? calendarColor;
+    private PeekStyle? style;
 
     public CalendarReminderPeek(DispatcherQueue queue, Localizer strings)
     {
@@ -97,6 +100,9 @@ internal sealed class CalendarReminderPeek : PeekContent
         start = e.Start;
         icon.Glyph = e.MeetingUrl is null ? "" : "";
         AutomationProperties.SetName(icon, strings["Calendar"]);
+        // As the Mac: the symbol in the event's calendar color.
+        calendarColor = e.Color is { } color ? new SolidColorBrush(color.ToColor()) : null;
+        icon.Foreground = calendarColor ?? style?.Indicator;
         AutomationProperties.SetName(countdown, e.Title);
         ShowTime();
     }
@@ -104,7 +110,8 @@ internal sealed class CalendarReminderPeek : PeekContent
     public override void Apply(PeekStyle style)
     {
         icon.FontSize = Math.Max(14, style.Height * 0.46);
-        icon.Foreground = style.Indicator;
+        this.style = style;
+        icon.Foreground = calendarColor ?? style.Indicator;
         // Segoe UI's figures are all one width, so the countdown doesn't jitter.
         countdown.FontSize = Math.Max(12, style.Height * 0.4);
         countdown.Foreground = style.Foreground;

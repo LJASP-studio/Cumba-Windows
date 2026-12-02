@@ -80,7 +80,7 @@ internal sealed class LowBatteryPeek : PeekContent
         percent = Math.Clamp(newPercent, 0, 100);
         if (shown && !reducesMotion && previous != percent)
         {
-            Roll(down: percent < previous);
+            SymbolMotion.Roll(percentText, down: percent < previous);
         }
         // The ellipse's path runs counterclockwise on screen; trimming its end keeps the arc
         // running clockwise from the top, as on the Mac.
@@ -109,24 +109,6 @@ internal sealed class LowBatteryPeek : PeekContent
     }
 
     public override void SetShown(bool isShown) => shown = isShown;
-
-    /// <summary>The new number rolls in, as the Mac's numeric text: from above as it falls, from below as it rises.</summary>
-    private void Roll(bool down)
-    {
-        var visual = ElementCompositionPreview.GetElementVisual(percentText);
-        var compositor = visual.Compositor;
-        var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0), new Vector2(0, 1));
-        var slide = compositor.CreateVector3KeyFrameAnimation();
-        slide.InsertKeyFrame(0, new Vector3(0, down ? -6 : 6, 0));
-        slide.InsertKeyFrame(1, Vector3.Zero, ease);
-        slide.Duration = TimeSpan.FromSeconds(0.3);
-        var fade = compositor.CreateScalarKeyFrameAnimation();
-        fade.InsertKeyFrame(0, 0);
-        fade.InsertKeyFrame(1, 1, ease);
-        fade.Duration = TimeSpan.FromSeconds(0.3);
-        visual.StartAnimation("Translation", slide);
-        visual.StartAnimation("Opacity", fade);
-    }
 }
 
 /// <summary>Microphone or camera in use: colored dots on one side, their symbols on the other.</summary>
