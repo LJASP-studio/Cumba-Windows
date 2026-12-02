@@ -1,25 +1,33 @@
 using Cumba.Core.Localization;
+using Cumba.Live;
 using Cumba.NotchPanel;
+using Cumba.Shell;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
+using Windows.UI;
 
 namespace Cumba.Widgets;
 
 /// <summary>
 /// The Mac's System widget: CPU and memory use in large figures over a graph of the last 30
 /// seconds of CPU. Readings come once a second, and only while the panel is open
-/// (<see cref="SystemStatsService"/>).
+/// (<see cref="SystemStatsService"/>). The figures roll as they change, as the Mac's numeric
+/// text; the header is mint in the panel and the widget green in Settings, as on the Mac.
 /// </summary>
 internal sealed class SystemStatsWidget : PanelWidget
 {
     public const string Kind = "system-stats";
 
     public static WidgetInfo Info { get; } = new(
-        Kind, "System", "CPU and memory use", "cpu", WidgetRegistry.Rgb(0x63, 0xE6, 0xE2),
+        Kind, "System", "CPU and memory use", "cpu", WidgetRegistry.Rgb(0x30, 0xD1, 0x58),
         c => new SystemStatsWidget(c));
 
+    private static readonly Color Mint = WidgetRegistry.Rgb(0x63, 0xE6, 0xE2);
+
+    private readonly AppModel model;
     private readonly SystemStatsService stats;
     private readonly Localizer strings;
     private readonly LoadGraphView graph = new();
@@ -27,9 +35,12 @@ internal sealed class SystemStatsWidget : PanelWidget
     private StackPanel? memory;
     private TextBlock? cpuValue;
     private TextBlock? memoryValue;
+    private double cpuShown;
+    private double memoryShown;
 
     public SystemStatsWidget(WidgetContext context)
     {
+        model = context.Model;
         strings = context.Strings;
         stats = context.Services.Get<SystemStatsService>();
         stats.Changed += Update;
@@ -58,7 +69,7 @@ internal sealed class SystemStatsWidget : PanelWidget
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        var mint = new SolidColorBrush(Info.Color);
+        var mint = new SolidColorBrush(Mint);
         Children.Add(SmallWidgetParts.Header(look, SmallWidgetGlyphs.Cpu, mint, strings["System"]));
 
         (cpu, cpuValue) = Stat(look, strings["CPU"]);
@@ -84,6 +95,7 @@ internal sealed class SystemStatsWidget : PanelWidget
     {
         var name = Text(PanelLook.Caption, look.Secondary).With(title);
         var value = SmallWidgetParts.Tabular(Text(18, semibold: true));
+        ElementCompositionPreview.SetIsTranslationEnabled(value, true);
         var panel = new StackPanel { Spacing = 0, Tag = title };
         panel.Children.Add(name);
         panel.Children.Add(value);
@@ -93,18 +105,24 @@ internal sealed class SystemStatsWidget : PanelWidget
     private void Update()
     {
         var load = stats.Cpu.Count > 0 ? stats.Cpu[^1] : 0;
-        Show(cpu, cpuValue, load);
-        Show(memory, memoryValue, stats.Memory?.Fraction ?? 0);
+        Show(cpu, cpuValue, load, ref cpuShown);
+        Show(memory, memoryValue, stats.Memory?.Fraction ?? 0, ref memoryShown);
         graph.Set(stats.Cpu, stats.Capacity);
     }
 
-    private void Show(StackPanel? panel, TextBlock? value, double fraction)
+    private void Show(StackPanel? panel, TextBlock? value, double fraction, ref double shown)
     {
         if (panel is null || value is null)
         {
             return;
         }
-        value.Text = fraction.ToString("P0", strings.Culture);
+        var text = fraction.ToString("P0", strings.Culture);
+        if (value.Text.Length > 0 && text != value.Text && IsOnScreen && model.Look.AnimationsEnabled)
+        {
+            SymbolMotion.Roll(value, down: fraction < shown);
+        }
+        shown = fraction;
+        value.Text = text;
         AutomationProperties.SetName(panel, $"{panel.Tag} {value.Text}");
     }
 }
