@@ -99,8 +99,9 @@ internal sealed partial class AgentService
     }
 
     /// <summary>
-    /// Brings the terminal or editor the session runs in to the front; never starts one. False
-    /// when it isn't known or is gone, so the caller can open the panel instead.
+    /// Brings the terminal or editor the session runs in to the front, in Windows Terminal on
+    /// the session's own tab; never starts one. False when it isn't known or is gone, so the
+    /// caller can open the panel instead.
     /// </summary>
     public bool OpenTerminal(AgentSession session)
     {
@@ -108,12 +109,20 @@ internal sealed partial class AgentService
         {
             return false;
         }
-        var window = (store.Find(session.Id) ?? session).Window;
+        var current = store.Find(session.Id) ?? session;
+        var window = current.Window;
         if (AgentsNative.IsIconic(window))
         {
             AgentsNative.ShowWindow(window, AgentsNative.SW_RESTORE);
         }
-        return AgentsNative.SetForegroundWindow(window);
+        var shown = AgentsNative.SetForegroundWindow(window);
+        var terminal = TerminalTabSelector.Handles(window);
+        Log.Write($"terminal opened: {shown}, windows terminal {terminal}");
+        if (current.Title is { } title && terminal)
+        {
+            TerminalTabSelector.Select(window, title);
+        }
+        return shown;
     }
 
     private bool ReadSettings()

@@ -3,9 +3,12 @@ using System.Runtime.InteropServices;
 namespace Cumba.Agents;
 
 /// <summary>
-/// Finds the window an agent runs in: walks up from the hook's process through its parents
-/// (the agent, the shell, the terminal or editor) to the first one with a visible top-level
-/// window, e.g. Windows Terminal or VS Code.
+/// Finds the window an agent runs in. First the console the agent writes to: a classic
+/// console's own window, or the Windows Terminal window that owns the hidden window of its
+/// pseudo console (Windows Terminal keeps all its windows in one process, so the process
+/// alone can't tell which). Without a console window it walks up from the hook's process
+/// through its parents (the agent, the shell, the terminal or editor) to the first one with
+/// a visible top-level window, e.g. VS Code.
 /// </summary>
 internal static class HookOrigin
 {
@@ -16,6 +19,10 @@ internal static class HookOrigin
         try
         {
             var parents = Processes();
+            if (ConsoleOrigin(parents) is { } console)
+            {
+                return console;
+            }
             var windows = WindowsByProcess();
             var pid = (uint)Environment.ProcessId;
             for (var i = 0; i < MaxDepth && parents.TryGetValue(pid, out var entry); i++)
@@ -36,6 +43,51 @@ internal static class HookOrigin
             // An unknown origin only hides the Open button.
         }
         return AgentOrigin.None;
+    }
+
+    /// <summary>
+    /// Attaches to each parent's console in turn (the hook itself has none) and takes the
+    /// first one that shows on screen. The shell a hook runs in may have a console without a
+    /// window of its own; the agent's, further up, is the terminal's.
+    /// </summary>
+    private static AgentOrigin? ConsoleOrigin(Dictionary<uint, (uint Parent, string Exe)> parents)
+    {
+        // Attaching may point the standard handles at the console; the event came in and the
+        // answer goes out on the pipes the agent gave, so those are put back each time.
+        var saved = new[] { HookNative.STD_INPUT_HANDLE, HookNative.STD_OUTPUT_HANDLE, HookNative.STD_ERROR_HANDLE }
+            .Select(kind => (Kind: kind, Handle: HookNative.GetStdHandle(kind))).ToArray();
+        var pid = (uint)Environment.ProcessId;
+        for (var i = 0; i < MaxDepth && parents.TryGetValue(pid, out var entry); i++)
+        {
+            pid = entry.Parent;
+            if (pid == 0 || !parents.ContainsKey(pid) || !HookNative.AttachConsole(pid))
+            {
+                continue;
+            }
+            var console = HookNative.GetConsoleWindow();
+            HookNative.FreeConsole();
+            foreach (var (kind, handle) in saved)
+            {
+                HookNative.SetStdHandle(kind, handle);
+            }
+            if (console == 0)
+            {
+                continue;
+            }
+            // A pseudo console's window is owned by the terminal's window (and may mirror its
+            // visibility, so being visible doesn't make it the one to bring forward).
+            var window = HookNative.GetAncestor(console, HookNative.GA_ROOTOWNER);
+            if (window == 0)
+            {
+                window = console;
+            }
+            if (HookNative.IsWindowVisible(window))
+            {
+                HookNative.GetWindowThreadProcessId(window, out var owner);
+                return new AgentOrigin(window, parents.TryGetValue(owner, out var app) ? Path.GetFileNameWithoutExtension(app.Exe) : null);
+            }
+        }
+        return null;
     }
 
     private static Dictionary<uint, (uint Parent, string Exe)> Processes()
@@ -83,6 +135,10 @@ internal static class HookNative
 {
     public const uint TH32CS_SNAPPROCESS = 0x2;
     public const uint GW_OWNER = 4;
+    public const uint GA_ROOTOWNER = 3;
+    public const int STD_INPUT_HANDLE = -10;
+    public const int STD_OUTPUT_HANDLE = -11;
+    public const int STD_ERROR_HANDLE = -12;
     public static readonly nint InvalidHandle = -1;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -134,4 +190,25 @@ internal static class HookNative
 
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(nint hwnd, out uint processId);
+
+    [DllImport("user32.dll")]
+    public static extern nint GetAncestor(nint hwnd, uint flags);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool AttachConsole(uint processId);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool FreeConsole();
+
+    [DllImport("kernel32.dll")]
+    public static extern nint GetConsoleWindow();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern nint GetStdHandle(int kind);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetStdHandle(int kind, nint handle);
 }

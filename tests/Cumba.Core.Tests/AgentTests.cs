@@ -184,4 +184,17 @@ public static class AgentTests
         Expect.Equal("tool", codex.Project);
         Expect.Equal("src", codex.Subfolder);
     }
+
+    [Test]
+    public static void OnlyTheOneTabWithTheSessionsTitleIsPicked()
+    {
+        string?[] tabs = ["PowerShell", "\u2733 Tidy up the README", "\u2810 Fix the login bug", null];
+        Expect.Equal(1, TerminalTabs.Pick(tabs, "Tidy up the README"));
+        Expect.Equal(2, TerminalTabs.Pick(tabs, " fix the login bug "));
+        Expect.Equal(-1, TerminalTabs.Pick(tabs, "Write tests"));
+        // Too short to tell tabs apart, or the same title in two tabs: no tab is chosen.
+        Expect.Equal(-1, TerminalTabs.Pick(tabs, "Fi"));
+        Expect.Equal(-1, TerminalTabs.Pick(["\u2733 Fix it", "Fix it again"], "Fix it"));
+        Expect.Equal(-1, TerminalTabs.Pick(tabs, null));
+    }
 }
