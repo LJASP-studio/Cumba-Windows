@@ -14,9 +14,10 @@ namespace Cumba.NotchPanel;
 /// <summary>
 /// Inside of the open panel, laid out once at its full size: the palms behind, then a top
 /// band with the pin button (and the tabs in the "At the Top" style), the open tab's page,
-/// and the tabs at the bottom in the "In the Panel" style. Pages slide sideways.
+/// and the tabs at the bottom in the "In the Panel" style. Pages slide sideways. The widget
+/// gallery or the tab editor can take the page's place until Done, as on the Mac.
 /// </summary>
-internal sealed class PanelView : Grid
+internal sealed partial class PanelView : Grid
 {
     private const double SidePadding = 28;
 
@@ -68,12 +69,20 @@ internal sealed class PanelView : Grid
 
         band.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         band.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        topBar = new InPanelTabBar(tabs) { HorizontalAlignment = HorizontalAlignment.Left };
+        band.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        bandActions = new TabActions(ToggleMode) { Margin = new Thickness(0, 0, 4, 0) };
+        topActions = new TabActions(ToggleMode);
+        bottomActions = new TabActions(ToggleMode);
+        topBar = new InPanelTabBar(tabs, topActions) { HorizontalAlignment = HorizontalAlignment.Left };
         band.Children.Add(topBar);
         pin = new PanelButton(pinIcon) { VerticalAlignment = VerticalAlignment.Center };
         pin.Click += () => PinToggled?.Invoke();
-        SetColumn(pin, 1);
+        SetColumn(pin, 2);
         band.Children.Add(pin);
+        done = new PanelButton(doneLabel, size: 24) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
+        done.Click += () => SetMode(PanelMode.Tab);
+        gallery = new PanelGallery(model);
+        editor = new PanelTabEditor(model, tabs);
         ContentLayer.Children.Add(band);
 
         pager.Margin = new Thickness(0, 8, 0, 0);
@@ -81,10 +90,12 @@ internal sealed class PanelView : Grid
         pager.SizeChanged += (_, e) => pager.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
         SetRow(pager, 1);
         ContentLayer.Children.Add(pager);
+        SetRow(modeHost, 1);
+        ContentLayer.Children.Add(modeHost);
         SetRow(banner, 1);
         ContentLayer.Children.Add(banner);
 
-        bottomBar = new InPanelTabBar(tabs) { HorizontalAlignment = HorizontalAlignment.Center, Height = NotchGeometry.BottomTabBarHeight };
+        bottomBar = new InPanelTabBar(tabs, bottomActions) { HorizontalAlignment = HorizontalAlignment.Center, Height = NotchGeometry.BottomTabBarHeight };
         SetRow(bottomBar, 2);
         ContentLayer.Children.Add(bottomBar);
 
@@ -95,7 +106,9 @@ internal sealed class PanelView : Grid
             ShowPage(animated);
             UpdateOnScreen();
             UpdateBanner();
+            FollowTab();
         };
+        SetUpModes();
     }
 
     /// <summary>Behind the content; fades in on its own when the panel opens.</summary>
@@ -120,14 +133,15 @@ internal sealed class PanelView : Grid
         Height = geometry.OpenSize.Height;
         var style = geometry.TabBarStyle;
         var inPanel = geometry.ShowsTabBar && style == TabBarStyle.InPanel;
+        barOnTop = geometry.ShowsTabBar && style == TabBarStyle.Top;
+        barAtBottom = inPanel;
         ContentLayer.Padding = new Thickness(SidePadding, 0, SidePadding, inPanel ? 4 : 14);
         band.Height = geometry.ClosedSize.Height;
         pinIcon.FontSize = newLook.Size(PanelLook.Body);
         pinIcon.Foreground = newLook.Foreground;
-        topBar.Visibility = geometry.ShowsTabBar && style == TabBarStyle.Top ? Visibility.Visible : Visibility.Collapsed;
-        bottomBar.Visibility = inPanel ? Visibility.Visible : Visibility.Collapsed;
         topBar.Refresh(newLook, model);
         bottomBar.Refresh(newLook, model);
+        RefreshModes(newLook);
         SetPinned(pin.IsSelected);
 
         pageWidth = Math.Max(1, geometry.OpenSize.Width - 2 * SidePadding);
@@ -156,13 +170,17 @@ internal sealed class PanelView : Grid
         }
         banner.Child = card;
         banner.Visibility = card is null ? Visibility.Collapsed : Visibility.Visible;
-        pager.Visibility = card is null ? Visibility.Visible : Visibility.Collapsed;
+        ApplyMode();
     }
 
     /// <summary>The panel opened or closed.</summary>
     public void SetOpen(bool open)
     {
         isOpen = open;
+        if (!open)
+        {
+            SetMode(PanelMode.Tab);
+        }
         UpdateOnScreen();
         if (open)
         {

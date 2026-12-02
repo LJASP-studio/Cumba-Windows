@@ -8,6 +8,12 @@ internal sealed class TabState(AppModel model)
 {
     public int Index { get; private set; }
 
+    /// <summary>
+    /// The open tab's id, kept apart from the index: when the tabs change (one moved or was
+    /// added), the same tab stays open.
+    /// </summary>
+    public string? SelectedId { get; private set; }
+
     public IReadOnlyList<PanelTab> Tabs => model.Layout.Tabs;
 
     public PanelTab? Current => Index < Tabs.Count ? Tabs[Index] : null;
@@ -26,6 +32,7 @@ internal sealed class TabState(AppModel model)
         var clamped = Math.Clamp(index, 0, Math.Max(0, Tabs.Count - 1));
         var changed = clamped != Index;
         Index = clamped;
+        SelectedId = Current?.Id;
         if (Current is { } tab && model.Settings.LastTab != tab.Id)
         {
             model.Update(s => s with { LastTab = tab.Id }, ModelChange.None);
@@ -41,6 +48,7 @@ internal sealed class TabState(AppModel model)
     {
         var index = previousId is null ? -1 : model.Layout.IndexOf(previousId);
         Index = Math.Clamp(index < 0 ? Index : index, 0, Math.Max(0, Tabs.Count - 1));
+        SelectedId = Current?.Id;
         Changed?.Invoke(false);
     }
 }

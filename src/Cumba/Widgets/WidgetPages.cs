@@ -100,7 +100,10 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
         return widget;
     }
 
-    /// <summary>"This tab is empty." with a button that opens Settings at the widgets.</summary>
+    /// <summary>Opens the panel's widget gallery for the open tab; without it, Settings opens at the widgets.</summary>
+    public Action? OpenGallery { get; set; }
+
+    /// <summary>"This tab is empty." with a button that opens the widget gallery.</summary>
     private FrameworkElement EmptyPage(PanelLook look, double pageWidth)
     {
         var stack = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -125,7 +128,17 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
             Foreground = look.Foreground,
         });
         var button = new PanelButton(label) { Label = strings["Add Widget"], HorizontalAlignment = HorizontalAlignment.Center, IsSelected = true };
-        button.Click += () => context.OpenSettings("widgets");
+        button.Click += () =>
+        {
+            if (OpenGallery is { } open)
+            {
+                open();
+            }
+            else
+            {
+                context.OpenSettings("widgets");
+            }
+        };
         stack.Children.Add(button);
         return new Grid { Width = pageWidth, Children = { stack } };
     }

@@ -59,6 +59,15 @@ internal sealed partial class NotchWindow : Window
         var widgets = new WidgetContext(model, services, media, openSettings, ShowWidgetMenu);
         panel = new PanelView(model, tabs, widgets) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         panel.PinToggled += () => driver.Send(NotchEvent.PinToggled);
+        panel.KeyboardWanted += TakeKeyboard;
+        panel.KeyboardDone += ReturnKeyboard;
+        panel.ModeChanged += mode =>
+        {
+            if (mode != PanelMode.Editor)
+            {
+                ReturnKeyboard();
+            }
+        };
         tabBar = new FloatingTabBar(tabs);
         root.Children.Add(peekRow);
         root.Children.Add(panel);
@@ -271,6 +280,9 @@ internal sealed partial class NotchWindow : Window
                 {
                     return handled;
                 }
+                break;
+            case Native.WM_ACTIVATE when (wParam.ToInt64() & 0xFFFF) == Native.WA_INACTIVE:
+                KeyboardLost();
                 break;
             case FullScreenWatcher.AppBarCallback:
                 fullScreen?.OnAppBarMessage(wParam, lParam);

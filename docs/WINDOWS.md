@@ -7,7 +7,7 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 - **Two windows.** The notch is drawn by a click-through window (fill, shadow, neon edge) with the interactive window right above it. The interactive window has a region the size of the shape, so clicks outside the shape reach the app below. One window can't do both: a window region also cuts off what is drawn, so the shadow and the glow would end at the shape's edge.
 - **Soft shadow.** A composition `DropShadow` inside a layer turned the whole see-through layer black, so the shadow is a stack of thin bands with a Gaussian falloff (the Mac's black at 45 %, radius 18, 8 down).
 - **All content.** WinUI treats a window's top 32 pixels as a title bar. The notch answers every hit test as content and skips the caption painting, so a press near the top edge never starts a window drag.
-- **Never takes focus.** The notch windows don't activate on click. The tray menu has to be in front while it is open; when it closes, the app that was in front gets the keyboard back.
+- **Never takes focus.** The notch windows don't activate on click. The tray menu has to be in front while it is open, and so does the notch while a tab's name is typed in the panel (the Mac's panel becomes key only for text input too). Closing the menu, or Enter, Esc, Done or closing the panel, gives the keyboard back to the app that had it.
 - **Full screen.** "Hide in full screen apps" is on by default (off on the Mac): an always-on-top window over a borderless full-screen game can get in the way of how it draws.
 
 ## Themes

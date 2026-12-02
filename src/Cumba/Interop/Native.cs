@@ -41,6 +41,8 @@ internal static partial class Native
     public const uint WM_NCCALCSIZE = 0x0083;
     public const uint WM_NCHITTEST = 0x0084;
     public const uint WM_NCACTIVATE = 0x0086;
+    public const uint WM_ACTIVATE = 0x0006;
+    public const int WA_INACTIVE = 0;
     public const int HTCLIENT = 1;
     public const uint WM_POWERBROADCAST = 0x0218;
     public const uint WM_WTSSESSION_CHANGE = 0x02B1;

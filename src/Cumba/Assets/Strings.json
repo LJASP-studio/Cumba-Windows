@@ -297,6 +297,13 @@
       "es-419": "Agregar widget",
       "fr": "Ajouter un widget"
     },
+    "Add a Widget": {
+      "en": "Add a Widget",
+      "tr": "Widget Ekle",
+      "es": "Añadir un widget",
+      "es-419": "Agregar un widget",
+      "fr": "Ajouter un widget"
+    },
     "Add new screenshots": {
       "en": "Add new screenshots",
       "tr": "Yeni ekran resimlerini ekle",
@@ -836,6 +843,13 @@
       "es-419": "Eliminar",
       "fr": "Supprimer"
     },
+    "Delete Tab": {
+      "en": "Delete Tab",
+      "tr": "Sekmeyi Sil",
+      "es": "Eliminar pestaña",
+      "es-419": "Eliminar pestaña",
+      "fr": "Supprimer l’onglet"
+    },
     "Deny": {
       "en": "Deny",
       "tr": "Reddet",
@@ -884,6 +898,13 @@
       "es": "Color del borde",
       "es-419": "Color del borde",
       "fr": "Couleur du contour"
+    },
+    "Edit Tab": {
+      "en": "Edit Tab",
+      "tr": "Sekmeyi Düzenle",
+      "es": "Editar pestaña",
+      "es-419": "Editar pestaña",
+      "fr": "Modifier l’onglet"
     },
     "Editing %@": {
       "en": "Editing {0}",
@@ -1270,6 +1291,20 @@
       "es-419": "Bajar",
       "fr": "Descendre"
     },
+    "Move Left": {
+      "en": "Move Left",
+      "tr": "Sola Taşı",
+      "es": "Mover a la izquierda",
+      "es-419": "Mover a la izquierda",
+      "fr": "Déplacer vers la gauche"
+    },
+    "Move Right": {
+      "en": "Move Right",
+      "tr": "Sağa Taşı",
+      "es": "Mover a la derecha",
+      "es-419": "Mover a la derecha",
+      "fr": "Déplacer vers la droite"
+    },
     "Move Up": {
       "en": "Move Up",
       "tr": "Yukarı Taşı",
@@ -1360,6 +1395,13 @@
       "es": "Aún no hay sesiones. Claude Code y Codex aparecerán aquí cuando sus hooks estén instalados.",
       "es-419": "Aún no hay sesiones. Claude Code y Codex aparecerán aquí cuando sus hooks estén instalados.",
       "fr": "Aucune session pour l’instant. Claude Code et Codex apparaîtront ici une fois leurs hooks installés."
+    },
+    "None yet. Use + to add one.": {
+      "en": "None yet. Use + to add one.",
+      "tr": "Henüz yok. Eklemek için + düğmesini kullanın.",
+      "es": "Aún no hay ninguno. Usa + para añadir uno.",
+      "es-419": "Aún no hay ninguno. Usa + para agregar uno.",
+      "fr": "Aucun pour l’instant. Utilisez + pour en ajouter un."
     },
     "Not installed": {
       "en": "Not installed",
@@ -1626,6 +1668,13 @@
       "es": "Quitar",
       "es-419": "Quitar",
       "fr": "Retirer"
+    },
+    "Remove %@": {
+      "en": "Remove {0}",
+      "tr": "{0} Widget'ını Kaldır",
+      "es": "Quitar {0}",
+      "es-419": "Quitar {0}",
+      "fr": "Retirer {0}"
     },
     "Remove Tab": {
       "en": "Remove Tab",
@@ -2529,6 +2578,13 @@
       "es": "settings.json ha cambiado mientras lo revisabas. No se ha escrito nada; revísalo de nuevo.",
       "es-419": "settings.json cambió mientras lo revisabas. No se escribió nada; revísalo de nuevo.",
       "fr": "settings.json a changé pendant que vous le vérifiiez. Rien n’a été écrit ; vérifiez-le de nouveau."
+    },
+    "tab-editing-done": {
+      "en": "Done",
+      "tr": "Bitti",
+      "es": "OK",
+      "es-419": "Listo",
+      "fr": "OK"
     },
     "win-agents-claude-about": {
       "en": "Hooks send events from Claude Code in the terminal, IDE extensions and the Claude desktop app to Cumba through a private pipe that only your user account can open. Permission requests then appear in the notch. When Cumba isn't running, Claude Code carries on as usual. Session data stays in memory.",

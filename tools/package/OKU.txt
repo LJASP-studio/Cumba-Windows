@@ -1,4 +1,4 @@
-Cumba (Windows) 0.3.0 deneme sürümü, x64
+Cumba (Windows) 0.3.1 deneme sürümü, x64
 
 BU SÜRÜMDE NE VAR
 - Medya: Spotify, tarayıcılar ve öteki oynatıcılar; kapak, kontroller, çalarken notch'un yanında.
@@ -22,11 +22,12 @@ NASIL AÇILIR
 4. Ekranın üst ortasında çentik belirir. İmleci üzerine getirince panel açılır, uzaklaşınca kapanır.
    Görev çubuğunun sağındaki bildirim alanında Cumba simgesi de olur. Görünmüyorsa yukarı oktaki gizli simgelere bak.
 
-WIDGET EKLEME
-1. Bildirim alanındaki Cumba simgesine sağ tıkla, "Ayarlar…"ı seç.
-2. Widget'lar sayfasında üstten bir sekme seç (gerekirse "Sekme Ekle").
-3. Aşağıdaki Widget Galerisi'nden istediğini "Ekle" ile sekmeye koy. Bir sekmeye altı birimlik yer var.
-   Takvim, Hava Durumu, Pano Geçmişi gibi widget'ların ayarları, widget bir sekmeye girince aynı sayfanın altında çıkar.
+WIDGET EKLEME VE SEKMELERİ DÜZENLEME
+Mac'teki gibi panelin içinden yapılır. İki düğme raptiyenin yanında durur. Sekme çubuğu "Üstte" ya da "Panelde" stilindeyse sekmelerin yanındadır.
+- "+": açık sekmeye widget ekler. Galeriden birine tıkla. Sekmede yer yoksa kart soluk durur; bir sekmeye altı birimlik yer var.
+- Kalem: açık sekmeyi düzenler. Solda ad, simge, sekmenin yeri (oklar), "Yeni Sekme" ve "Sekmeyi Sil"; sağda sekmedeki widget'lar, oklarla sıralanır, kırmızı düğmeyle çıkar. Bitince "Bitti".
+- Ada tıklayınca klavye Cumba'ya geçer. Enter, Esc ya da "Bitti" onu önceki uygulamaya geri verir.
+Aynı işler Ayarlar > Widget'lar'da da var (bildirim alanındaki Cumba simgesine sağ tıkla, "Ayarlar…"). Takvim, Hava Durumu, Pano Geçmişi gibi widget'ların ayarları, widget bir sekmeye girince o sayfanın altında çıkar.
 
 CLAUDE CODE VE CODEX'İ BAĞLAMA
 1. Ayarlar > Ajanlar. Claude Code ya da Codex'in yanında "Kur…"a tıkla.
@@ -75,6 +76,7 @@ Genel
 - İkinci ekran varsa: çentik hangi ekranda çıkıyor, ekranları değiştirince ya da birini çıkarınca ne oluyor?
 - Gerçek fareyle ya da dokunmatik yüzeyle çentiğin üzerine gelince panel her seferinde açılıyor mu?
 - Alt+Tab: çentik listede görünmemeli. Çentiğe tıkladıktan sonra klavye önceki uygulamada kalmalı.
+- Panelde "+" ve kalem: widget ekleme, sekme adı yazma, sekmeyi taşıma ve silme doğru çalışıyor mu? Ad yazdıktan sonra Enter'a basınca klavye önceki uygulamaya dönüyor mu?
 - Oyunda ya da tam ekran videoda çentik gizleniyor mu, çıkınca geri geliyor mu?
 - Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açıkken bellek ve işlemci ne kadar? Sanal makinede boştayken işlemci neredeyse sıfır, bellek 30 MB civarıydı.
 - Sanal makinede panelin yazıları birkaç kez eksik ya da başka yerin yazısıyla çizildi. Büyük olasılıkla sanal makinenin ekran sürücüsünden. Gerçek bilgisayarda görürsen ekran resmini gönder.

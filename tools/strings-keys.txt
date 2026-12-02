@@ -172,6 +172,16 @@ Remove
 No room in this tab
 Every widget is already in the panel.
 
+# Editing in the panel
+Add a Widget
+Edit Tab
+tab-editing-done
+Move Left
+Move Right
+Delete Tab
+None yet. Use + to add one.
+Remove %@
+
 # First start (Faz 2)
 Try it: rest the pointer on the notch
 Agents

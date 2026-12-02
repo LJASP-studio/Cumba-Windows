@@ -81,7 +81,7 @@ internal sealed partial class NotchWindow
     /// <summary>New panel size, tab style or tabs: size the window, lay the panel out, move the shape.</summary>
     private void Relayout(bool animate)
     {
-        var previousTab = tabs.Current?.Id;
+        var previousTab = tabs.SelectedId;
         var next = Geometry();
         var canvasChanged = next.CanvasSize != geometry.CanvasSize;
         geometry = next;
@@ -347,7 +347,7 @@ internal sealed partial class NotchWindow
     /// <summary>A sideways two-finger swipe moves the pages with the fingers.</summary>
     private void OnWheel(object sender, PointerRoutedEventArgs e)
     {
-        if (!shown.IsOpen() || tabs.Tabs.Count < 2)
+        if (!shown.IsOpen() || tabs.Tabs.Count < 2 || !panel.AllowsSwipes)
         {
             return;
         }

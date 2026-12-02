@@ -198,8 +198,16 @@ $result = switch ($Command) {
   'rclick' { $xy = $Target -split ','; [Win]::RightClick([int] $xy[0], [int] $xy[1]); "right click $Target" }
   'click' { $xy = $Target -split ','; [Win]::LeftClick([int] $xy[0], [int] $xy[1]); "click $Target" }
   'wheel' { $xy = $Target -split ','; [Win]::Wheel([int] $xy[0], [int] $xy[1], -[int] $Value); "wheel $Target down $Value" }
+  'type' {
+    # Typed into whatever window has the keyboard, as a person would.
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.SendKeys]::SendWait($Target)
+    "typed $Target"
+  }
+  'fg' { [Win]::Name([Win]::GetForegroundWindow()) }
+  'move' { $xy = $Target -split ','; [Win]::Move([int] $xy[0], [int] $xy[1]); "moved to $Target" }
   'key' {
-    $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26 }[$Target]
+    $vk = @{ escape = 0x1B; enter = 0x0D; down = 0x28; up = 0x26; backspace = 0x08 }[$Target]
     [Win]::Key([byte] $vk); "key $Target"
   }
   'jumps' {
