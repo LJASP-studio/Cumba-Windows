@@ -131,7 +131,7 @@ internal sealed partial class WidgetsPage(AppModel model, PageInfo info) : Setti
         {
             stack.Children.Add(Button("gallery-" + kind, L("Remove"), true, () => Change(Model.Layout.RemoveWidget(kind, tab.Id), "gallery-" + kind)));
         }
-        else if (Model.Layout.TryAddWidget(kind, tab.Id, out var added))
+        else if (Model.Layout.TryAddWidget(kind, tab.Id, out var added, Model.TabCapacity))
         {
             stack.Children.Add(Button("gallery-" + kind, L("Add"), true, () => Change(added, "gallery-" + kind)));
         }

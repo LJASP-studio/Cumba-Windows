@@ -28,6 +28,9 @@ internal sealed class CalendarWidget : PanelWidget
     private IReadOnlyList<CalendarOccurrence> pickedEvents = [];
     private int pickRun;
 
+    /// <summary>Settings at the Calendar section: the secret address field, or Remove once one is saved.</summary>
+    private const string SettingsTarget = "widgets/calendar-field,calendar-remove";
+
     public static WidgetInfo Info { get; } = new(
         "calendar", "Calendar", "Today's and tomorrow's events", "calendar",
         WidgetRegistry.Rgb(0xFF, 0x45, 0x3A), c => new CalendarWidget(c), Preferences.CalendarSettings.Build);
@@ -183,12 +186,12 @@ internal sealed class CalendarWidget : PanelWidget
         if (!feed.HasAddress)
         {
             stack.Children.Add(FeedWidgetParts.Note(look, strings["See today's and tomorrow's events here."]));
-            stack.Children.Add(FeedWidgetParts.TextButton(look, strings["win-calendar-connect"], prominent: true, () => context.OpenSettings("widgets")));
+            stack.Children.Add(FeedWidgetParts.TextButton(look, strings["win-calendar-connect"], prominent: true, () => context.OpenSettings(SettingsTarget)));
         }
         else if (feed.Failed && !feed.IsLoading)
         {
             stack.Children.Add(FeedWidgetParts.Note(look, strings["win-calendar-unavailable"]));
-            stack.Children.Add(FeedWidgetParts.TextButton(look, strings["win-settings-menu"], prominent: false, () => context.OpenSettings("widgets")));
+            stack.Children.Add(FeedWidgetParts.TextButton(look, strings["win-settings-menu"], prominent: false, () => context.OpenSettings(SettingsTarget)));
         }
         else
         {

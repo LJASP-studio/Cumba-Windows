@@ -68,7 +68,7 @@ internal sealed class PanelGallery : Grid
 
     private Grid Card(PanelLook look, WidgetInfo info, string tabId)
     {
-        var fits = model.Layout.Fits(info.Kind, tabId);
+        var fits = model.Layout.Fits(info.Kind, tabId, model.TabCapacity);
         var title = model.Strings[info.TitleKey];
         var about = fits ? model.Strings[info.SummaryKey] : model.Strings["No room in this tab"];
         var font = look.Font ?? FontFamily.XamlAutoFontFamily;
@@ -146,7 +146,7 @@ internal sealed class PanelGallery : Grid
         card.Tapped += (_, e) =>
         {
             e.Handled = true;
-            if (model.Layout.TryAddWidget(info.Kind, tabId, out var added))
+            if (model.Layout.TryAddWidget(info.Kind, tabId, out var added, model.TabCapacity))
             {
                 model.SetLayout(added);
                 Added?.Invoke();

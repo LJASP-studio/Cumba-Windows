@@ -24,7 +24,7 @@ NASIL AÇILIR
 
 WIDGET EKLEME VE SEKMELERİ DÜZENLEME
 Mac'teki gibi panelin içinden yapılır. İki düğme raptiyenin yanında durur. Sekme çubuğu "Üstte" ya da "Panelde" stilindeyse sekmelerin yanındadır.
-- "+": açık sekmeye widget ekler. Galeriden birine tıkla. Sekmede yer yoksa kart soluk durur; bir sekmeye altı birimlik yer var.
+- "+": açık sekmeye widget ekler. Galeriden birine tıkla. Panel, Mac'teki gibi sekmedeki widget'lar kadar geniştir ve ekranın kenarlarına 40 piksel kalana kadar genişler. Ekrana da sığmazsa kart soluk durur ve "Bu sekmede yer yok" der; o zaman yeni bir sekme aç.
 - Kalem: açık sekmeyi düzenler. Solda ad, simge, sekmenin yeri (oklar), "Yeni Sekme" ve "Sekmeyi Sil"; sağda sekmedeki widget'lar, oklarla sıralanır, kırmızı düğmeyle çıkar. Bitince "Bitti".
 - Ada tıklayınca klavye Cumba'ya geçer. Enter, Esc ya da "Bitti" onu önceki uygulamaya geri verir.
 Aynı işler Ayarlar > Widget'lar'da da var (bildirim alanındaki Cumba simgesine sağ tıkla, "Ayarlar…"). Takvim, Hava Durumu, Pano Geçmişi gibi widget'ların ayarları, widget bir sekmeye girince o sayfanın altında çıkar.
@@ -77,6 +77,7 @@ Genel
 - Gerçek fareyle ya da dokunmatik yüzeyle çentiğin üzerine gelince panel her seferinde açılıyor mu?
 - Alt+Tab: çentik listede görünmemeli. Çentiğe tıkladıktan sonra klavye önceki uygulamada kalmalı.
 - Panelde "+" ve kalem: widget ekleme, sekme adı yazma, sekmeyi taşıma ve silme doğru çalışıyor mu? Ad yazdıktan sonra Enter'a basınca klavye önceki uygulamaya dönüyor mu?
+- Sekmeler arasında geçerken panel genişleyip daralıyor mu, bu sırada takılma ya da titreme var mı?
 - Oyunda ya da tam ekran videoda çentik gizleniyor mu, çıkınca geri geliyor mu?
 - Görev Yöneticisi (Ctrl+Shift+Esc), Ayrıntılar sekmesi, Cumba.exe: boştayken ve panel açıkken bellek ve işlemci ne kadar? Sanal makinede boştayken işlemci neredeyse sıfır, bellek 30 MB civarıydı.
 - Sanal makinede panelin yazıları birkaç kez eksik ya da başka yerin yazısıyla çizildi. Büyük olasılıkla sanal makinenin ekran sürücüsünden. Gerçek bilgisayarda görürsen ekran resmini gönder.
@@ -92,7 +93,7 @@ Ajanlar
 - Codex'te /hooks ile güvendikten sonra adımlar notch'ta görünüyor mu?
 Widget'lar
 - Hava Durumu: Windows konum izni penceresi çıkıyor mu, yer doğru mu? Bölge ABD ise derece °F olmalı.
-- Takvim: gerçek Outlook ya da Google adresiyle saatler doğru mu (saat dilimi), tekrarlanan toplantılar görünüyor mu? Toplantıdan önce notch'un yanında hatırlatma çıkıyor mu, "Katıl" Teams, Zoom ya da Meet'i açıyor mu? Bilgisayar uyuyup uyanınca da?
+- Takvim: paneldeki "Takvim Ekle" Ayarlar'ı gizli adres alanında açıyor mu? Gerçek Outlook ya da Google adresiyle saatler doğru mu (saat dilimi), tekrarlanan toplantılar görünüyor mu? Toplantıdan önce notch'un yanında hatırlatma çıkıyor mu, "Katıl" Teams, Zoom ya da Meet'i açıyor mu? Bilgisayar uyuyup uyanınca da?
 - Şarkı Sözleri: Spotify'da ya da tarayıcıda çalan şarkının sözleri akıyor mu; ileri sarınca ve duraklatınca yetişiyor mu?
 - Pano Geçmişi: kopyaladıkların görünüyor mu? Parola yöneticisinden kopyalanan parola görünmemeli. "Yeni ekran resimlerini ekle" açıkken Windows + PrtScn ile alınan ekran resmi geliyor mu?
 - Raf: Dosya Gezgini'nden açık panele dosya bırak, dışarı sürükle, "Paylaş"ı dene. Kapalı notch'a sürükleyince panelin açılmadığı biliniyor.

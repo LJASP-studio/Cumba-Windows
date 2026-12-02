@@ -86,12 +86,20 @@ public sealed record NotchGeometry
     public const double OpenTopRadius = 14;
     public const double ClosedBottomRadius = 10;
 
-    public NotchGeometry(PanelSize size, TabBarStyle tabBarStyle, int tabCount)
+    /// <param name="openWidth">The open panel's width for the open tab (PanelWidths.ForTab); the panel size's width when null.</param>
+    /// <param name="largestOpenWidth">The widest the open panel gets for any tab, so the window fits it and keeps its size between tabs.</param>
+    public NotchGeometry(PanelSize size, TabBarStyle tabBarStyle, int tabCount, double? openWidth = null, double? largestOpenWidth = null)
     {
         Size = size.Normalized();
         TabBarStyle = tabBarStyle;
         TabCount = tabCount;
+        OpenWidth = Math.Max(openWidth ?? Size.Width, BaseNotch.Width);
+        LargestOpenWidth = Math.Max(largestOpenWidth ?? OpenWidth, OpenWidth);
     }
+
+    public double OpenWidth { get; }
+
+    public double LargestOpenWidth { get; }
 
     public PanelSize Size { get; }
     public TabBarStyle TabBarStyle { get; }
@@ -114,7 +122,7 @@ public sealed record NotchGeometry
     public DipSize PeekSize => new(BaseNotch.Width + PeekSideWidth * 2, ClosedSize.Height);
 
     public DipSize OpenSize => new(
-        Math.Max(Size.Width, BaseNotch.Width),
+        OpenWidth,
         Math.Max(Size.Height, BaseNotch.Height) + (ShowsTabBar && TabBarStyle == TabBarStyle.InPanel ? BottomTabBarHeight : 0));
 
     public DipSize ShapeSize(NotchState state) => state switch
@@ -132,7 +140,7 @@ public sealed record NotchGeometry
     {
         get
         {
-            var width = Math.Max(Math.Max(OpenSize.Width, PeekSize.Width), ClosedSize.Width) + ShadowMargin * 2;
+            var width = Math.Max(Math.Max(LargestOpenWidth, PeekSize.Width), ClosedSize.Width) + ShadowMargin * 2;
             var height = OpenSize.Height + Math.Max(ShadowMargin, TabBarRoom);
             return new DipSize(width, height);
         }

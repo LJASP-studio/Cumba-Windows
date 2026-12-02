@@ -67,7 +67,9 @@ internal sealed partial class NotchWindow : Window
             {
                 ReturnKeyboard();
             }
+            Resize(animate: true);
         };
+        panel.ShowsTabChanged += () => Resize(animate: true);
         tabBar = new FloatingTabBar(tabs);
         root.Children.Add(peekRow);
         root.Children.Add(panel);
@@ -101,6 +103,8 @@ internal sealed partial class NotchWindow : Window
         swipeEnd = DispatcherQueue.CreateTimer();
         SetUpInput();
 
+        // After the panel's own handler, which slides the pages.
+        tabs.Changed += animated => Resize(animated);
         ApplyBehavior();
         ApplyTheme(animate: false);
         Relayout(animate: false);
@@ -169,9 +173,6 @@ internal sealed partial class NotchWindow : Window
         Place();
         PutOnTop();
     }
-
-    private NotchGeometry Geometry() =>
-        new(model.Settings.PanelSize, model.Settings.TabBarStyle, model.Layout.Tabs.Count);
 
     private void ConfigureWindow() => NotchChrome.Configure(this, hwnd, clickThrough: false);
 

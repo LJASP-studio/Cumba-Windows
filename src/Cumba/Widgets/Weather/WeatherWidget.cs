@@ -109,7 +109,8 @@ internal sealed class WeatherWidget : PanelWidget
 
     private PanelButton ChooseCity(PanelLook look) => FeedWidgetParts.TextButton(look, strings["Choose a City"], prominent: false, ShowSettings);
 
-    private void ShowSettings() => context.OpenSettings("widgets");
+    /// <summary>Settings at the Weather section: the city field, or the location switch.</summary>
+    private void ShowSettings() => context.OpenSettings("widgets/weather-search,weather-location");
 
     /// <summary>
     /// As on the Mac, the prompt mustn't end up behind the panel: Settings comes forward
@@ -117,7 +118,7 @@ internal sealed class WeatherWidget : PanelWidget
     /// </summary>
     private void UseMyLocation()
     {
-        context.OpenSettings("widgets");
+        context.OpenSettings("widgets/weather-location");
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, feed.RequestLocationAccess);
     }
 }

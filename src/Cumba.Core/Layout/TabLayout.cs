@@ -215,10 +215,11 @@ public sealed record TabLayout(IReadOnlyList<PanelTab> Tabs, IReadOnlyList<strin
         Tab(tabId) is { } tab && (tab.Widgets.Contains(kind) || UsedUnits(tab) + WidgetCatalog.UnitsOf(kind) <= capacity);
 
     /// <summary>Adds a kind at the end of a tab when it fits there; false when the tab is full.</summary>
-    public bool TryAddWidget(string kind, string tabId, out TabLayout result)
+    /// <param name="capacity">Units a tab holds on this screen (<see cref="PanelWidths.Capacity"/>).</param>
+    public bool TryAddWidget(string kind, string tabId, out TabLayout result, int capacity = WidgetCatalog.UnitsPerTab)
     {
         result = this;
-        if (!Fits(kind, tabId))
+        if (!Fits(kind, tabId, capacity))
         {
             return false;
         }

@@ -53,6 +53,9 @@ internal sealed class AppModel(
     public PalmShapes Palms { get; } = palms;
     public PanelPreview Preview { get; private set; }
 
+    /// <summary>Size units a tab holds on the notch's screen (the Mac's rule); the notch sets it.</summary>
+    public int TabCapacity { get; set; } = Core.Widgets.WidgetCatalog.UnitsPerTab;
+
     public Theme Theme => Themes.Current;
 
     public event Action<ModelChange>? Changed;

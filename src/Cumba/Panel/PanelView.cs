@@ -41,7 +41,8 @@ internal sealed partial class PanelView : Grid
     private readonly PanelButton pin;
     private readonly FontIcon pinIcon = new() { FontFamily = new FontFamily(SymbolMap.FontFamily) };
     private readonly Visual stripVisual;
-    private double pageWidth = 1;
+    private readonly List<FrameworkElement> pageElements = [];
+    private IReadOnlyList<double> pageWidths = [];
     private bool isOpen;
     private readonly Agents.AgentService? agents;
     private PanelLook? look;
@@ -127,7 +128,8 @@ internal sealed partial class PanelView : Grid
     }
 
     /// <summary>Lays the panel out again for the theme, the panel size and the tabs.</summary>
-    public void Refresh(PanelLook newLook, NotchGeometry geometry)
+    /// <param name="widths">Each tab's page width: the panel's width for it, less the padding.</param>
+    public void Refresh(PanelLook newLook, NotchGeometry geometry, IReadOnlyList<double> widths)
     {
         Width = geometry.OpenSize.Width;
         Height = geometry.OpenSize.Height;
@@ -144,11 +146,13 @@ internal sealed partial class PanelView : Grid
         RefreshModes(newLook);
         SetPinned(pin.IsSelected);
 
-        pageWidth = Math.Max(1, geometry.OpenSize.Width - 2 * SidePadding);
+        pageWidths = widths;
         strip.Children.Clear();
-        foreach (var page in pages.Build(tabs.Tabs, newLook, pageWidth))
+        pageElements.Clear();
+        foreach (var page in pages.Build(tabs.Tabs, newLook, widths))
         {
             strip.Children.Add(page);
+            pageElements.Add(page);
         }
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(false);
@@ -161,6 +165,39 @@ internal sealed partial class PanelView : Grid
     /// <summary>Whether a request covers the tab; swipes between tabs stop while it does.</summary>
     public bool ShowsBanner => banner.Child is not null;
 
+    /// <summary>The open tab's widgets show (no gallery, editor or request): the panel takes the tab's width then.</summary>
+    public bool ShowsTab => Mode == PanelMode.Tab && !ShowsBanner;
+
+    /// <summary>A request came or went, so the panel's width may change.</summary>
+    public event Action? ShowsTabChanged;
+
+    /// <summary>
+    /// A new width for the open panel (another tab, a mode, a request): the pages take their
+    /// tabs' widths and the strip slides to the open one.
+    /// </summary>
+    public void Resize(NotchGeometry geometry, IReadOnlyList<double> widths, bool animated)
+    {
+        Width = geometry.OpenSize.Width;
+        pageWidths = widths;
+        for (var i = 0; i < pageElements.Count && i < widths.Count; i++)
+        {
+            pageElements[i].Width = widths[i];
+        }
+        PanelScenery.Fill(SceneryLayer, model, geometry);
+        ShowPage(animated);
+    }
+
+    /// <summary>Where a page starts in the strip: the widths of the pages before it.</summary>
+    private double PageOffset(int index)
+    {
+        var offset = 0.0;
+        for (var i = 0; i < index && i < pageWidths.Count; i++)
+        {
+            offset += pageWidths[i];
+        }
+        return offset;
+    }
+
     /// <summary>Shows an agent's request in place of the open tab, or the tab again for null.</summary>
     public void ShowBanner(UIElement? card)
     {
@@ -168,9 +205,14 @@ internal sealed partial class PanelView : Grid
         {
             return;
         }
+        var had = ShowsBanner;
         banner.Child = card;
         banner.Visibility = card is null ? Visibility.Collapsed : Visibility.Visible;
         ApplyMode();
+        if (had != ShowsBanner)
+        {
+            ShowsTabChanged?.Invoke();
+        }
     }
 
     /// <summary>The panel opened or closed.</summary>
@@ -219,7 +261,7 @@ internal sealed partial class PanelView : Grid
 
     private void ShowPage(bool animated)
     {
-        var x = (float)(-tabs.Index * pageWidth);
+        var x = (float)-PageOffset(tabs.Index);
         stripVisual.StopAnimation("Translation.X");
         if (!animated)
         {
@@ -243,7 +285,7 @@ internal sealed partial class PanelView : Grid
             offset = travel * 0.3;
         }
         stripVisual.StopAnimation("Translation.X");
-        stripVisual.Properties.InsertVector3("Translation", new Vector3((float)(-tabs.Index * pageWidth + offset), 0, 0));
+        stripVisual.Properties.InsertVector3("Translation", new Vector3((float)(-PageOffset(tabs.Index) + offset), 0, 0));
     }
 
     /// <summary>Lets go of a swipe: on to the next or previous tab, or back.</summary>

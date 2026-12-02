@@ -22,8 +22,8 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
     /// <summary>The pages built last time; emptied before widgets go into new ones.</summary>
     private readonly List<Panel> built = [];
 
-    /// <summary>Builds one page per tab for the panel's width and look.</summary>
-    public List<FrameworkElement> Build(IReadOnlyList<PanelTab> tabs, PanelLook look, double pageWidth)
+    /// <summary>Builds one page per tab, each as wide as the panel is for that tab.</summary>
+    public List<FrameworkElement> Build(IReadOnlyList<PanelTab> tabs, PanelLook look, IReadOnlyList<double> pageWidths)
     {
         var keys = tabs.SelectMany(t => t.Widgets.Select(k => Key(t, k))).ToHashSet();
         foreach (var gone in widgets.Keys.Where(k => !keys.Contains(k)).ToList())
@@ -37,7 +37,7 @@ internal sealed class WidgetPages(WidgetContext context, Localizer strings)
             page.Children.Clear();
         }
         built.Clear();
-        var pages = tabs.Select(tab => Page(tab, look, pageWidth)).ToList();
+        var pages = tabs.Select((tab, i) => Page(tab, look, pageWidths[i])).ToList();
         built.AddRange(pages.OfType<Panel>());
         return pages;
     }

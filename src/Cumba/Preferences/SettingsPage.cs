@@ -81,6 +81,42 @@ internal abstract class SettingsPage : UserControl
         });
     }
 
+    /// <summary>Scrolls to the first control with one of these automation ids and focuses it.</summary>
+    public void FocusFirst(IReadOnlyList<string> automationIds)
+    {
+        // Low, after the window's own activation has put focus back where it was and
+        // scrolled there; an animated scroll could be cut short by that.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            var controls = Descendants(column).OfType<Control>().ToList();
+            var target = automationIds
+                .Select(id => controls.FirstOrDefault(c => Microsoft.UI.Xaml.Automation.AutomationProperties.GetAutomationId(c) == id))
+                .FirstOrDefault(c => c is not null);
+            if (target is null)
+            {
+                return;
+            }
+            if (target.IsLoaded)
+            {
+                Go();
+                return;
+            }
+            target.Loaded += OnLoaded;
+
+            void OnLoaded(object sender, RoutedEventArgs e)
+            {
+                target.Loaded -= OnLoaded;
+                Go();
+            }
+
+            void Go()
+            {
+                target.Focus(FocusState.Programmatic);
+                target.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.3, AnimationDesired = false });
+            }
+        });
+    }
+
     /// <summary>Runs an edit of this page without rebuilding it.</summary>
     protected void Edit(Action change)
     {

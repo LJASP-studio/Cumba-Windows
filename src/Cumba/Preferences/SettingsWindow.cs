@@ -86,14 +86,22 @@ internal sealed class SettingsWindow : Window
         Closed += (_, _) => current?.OnHidden();
     }
 
-    /// <summary>Opens on a page (general, appearance, behavior, indicators or widgets), or where it was left.</summary>
+    /// <summary>
+    /// Opens on a page (general, appearance, behavior, indicators, widgets or agents), or where
+    /// it was left. "page/id,id" also scrolls to the first control there with one of these
+    /// automation ids and focuses it, as a widget's own settings low on the Widgets page.
+    /// </summary>
     public void Show(string? pageKey)
     {
-        var key = pageKey ?? model.Settings.SettingsPage ?? "general";
-        var index = Math.Max(0, pages.FindIndex(p => p.Info.Key == key));
+        var parts = (pageKey ?? model.Settings.SettingsPage ?? "general").Split('/', 2);
+        var index = Math.Max(0, pages.FindIndex(p => p.Info.Key == parts[0]));
         navigation.SelectedItem = navigation.MenuItems[index];
         Activate();
         Native.SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        if (parts.Length > 1)
+        {
+            pages[index].FocusFirst(parts[1].Split(','));
+        }
     }
 
     private PageInfo Info(string key)

@@ -92,7 +92,7 @@ internal sealed partial class NotchWindow
         decor.ShapeHost.Height = decor.EdgeHost.Height = canvas.Height;
         panel.Margin = new Thickness(open.X, 0, 0, 0);
         var look = new PanelLook(model.Theme, geometry.Size, reduceTransparency: !model.Look.TransparencyEnabled);
-        panel.Refresh(look, geometry);
+        panel.Refresh(look, geometry, PageWidths());
         tabBar.Refresh(look, geometry.TabBarStyle);
         tabBar.Margin = new Thickness(0, geometry.FloatingTabBarArea.Y, 0, 0);
         tabs.Sync(previousTab);
@@ -120,7 +120,10 @@ internal sealed partial class NotchWindow
         }
         if (target.IsOpen() && !wasOpen)
         {
+            // The opening spring below takes the shape to this tab's width.
+            opening = true;
             tabs.Select(model.Settings.TabToOpen(tabs.Tabs.Select(t => t.Id).ToList()), animated: false);
+            opening = false;
         }
         MoveShape(ThemeLook.SpringFor(model.Theme, target.IsOpen()), jump: !animate);
         ShowContent(target.IsOpen(), animate);
