@@ -20,7 +20,7 @@ internal sealed record PageInfo(string Key, string Glyph, Color Color, string Ti
 /// Building blocks of the Settings pages, in Windows 11's look: a header, section titles
 /// and cards with the setting's name on the left and its control on the right.
 /// </summary>
-internal static class SettingsUi
+internal static partial class SettingsUi
 {
     private const string StylesXaml = """
         <ResourceDictionary

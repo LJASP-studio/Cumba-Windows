@@ -21,17 +21,14 @@ internal static class PomodoroSettings
                 c.Edit(() => c.Model.Update(s => s.WithValue(PomodoroKeys.Continues, on), ModelChange.Widgets))));
     }
 
-    /// <summary>A round's length on a slider in its range and steps, written as "25 min".</summary>
+    /// <summary>A round's length on a stepper in its range and steps, written as "25 min", as on the Mac.</summary>
     private static UIElement Minutes(WidgetSettingsContext c, string titleKey, string key, int value, (int Min, int Max, int Step) range)
     {
         var language = c.Model.Strings.Language;
-        return SettingsUi.Card(c.L(titleKey), SettingsUi.Slider(
-            range.Min, range.Max, range.Step, value,
-            v => DurationText.Minutes(PomodoroLengths.Snap(v, range), language),
-            v =>
-            {
-                var minutes = PomodoroLengths.Snap(v, range);
-                c.Edit(() => c.Model.Update(s => s.WithValue(key, (double)minutes), ModelChange.Widgets));
-            }));
+        return SettingsUi.Card(c.L(titleKey), SettingsUi.Stepper(
+            c.L(titleKey), range.Min, range.Max, range.Step, value,
+            v => PomodoroLengths.Snap(v, range),
+            minutes => DurationText.Minutes(minutes, language),
+            minutes => c.Edit(() => c.Model.Update(s => s.WithValue(key, (double)minutes), ModelChange.Widgets))));
     }
 }

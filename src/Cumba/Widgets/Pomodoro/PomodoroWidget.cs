@@ -2,7 +2,9 @@ using Cumba.Core.Localization;
 using Cumba.Core.Pomodoro;
 using Cumba.Core.Timers;
 using Cumba.Notch;
+using Cumba.Live;
 using Cumba.NotchPanel;
+using Cumba.Shell;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -41,9 +43,12 @@ internal sealed class PomodoroWidget : PanelWidget
     private TextBlock? today;
     private StackPanel? column;
 
+    private readonly AppModel model;
+
     public PomodoroWidget(WidgetContext context)
     {
         strings = context.Strings;
+        model = context.Model;
         pomodoro = context.Services.Get<PomodoroService>();
         ticker = new CountdownTicker(DispatcherQueue, ShowCountdown);
         pomodoro.Changed += Update;
@@ -152,7 +157,7 @@ internal sealed class PomodoroWidget : PanelWidget
         }
         AutomationProperties.SetName(dotsPanel, strings.Format("%lld of %lld rounds", pomodoro.FinishedInSet, PomodoroRounds.RoundsPerSet));
         var running = pomodoro.IsRunning;
-        playPauseIcon.Glyph = running ? SmallWidgetGlyphs.Pause : SmallWidgetGlyphs.Play;
+        SymbolMotion.SetGlyph(playPauseIcon, running ? SmallWidgetGlyphs.Pause : SmallWidgetGlyphs.Play, model.Look.AnimationsEnabled);
         playPause.Label = strings[running ? "Pause" : "Start"];
         today.Text = strings.Format("Today: %lld", pomodoro.FinishedToday);
         ShowCountdown();

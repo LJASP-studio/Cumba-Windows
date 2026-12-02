@@ -27,6 +27,7 @@ internal sealed class BatteryService
     private readonly TimeSpan? fakeChargerAfter;
     private readonly UiTimer fakeCharger;
     private readonly SymbolTextPeek chargingPeek = new();
+    private Windows.Devices.Power.Battery? aggregate;
     private bool listening;
 
     /// <param name="monitor">
@@ -87,6 +88,7 @@ internal sealed class BatteryService
         if (wanted)
         {
             monitor.Start();
+            ListenForEstimates(true);
             Task.Run(() =>
             {
                 var reading = Read(monitor.Status);
@@ -100,11 +102,55 @@ internal sealed class BatteryService
         else
         {
             monitor.Stop();
+            ListenForEstimates(false);
             fakeCharger.Cancel();
             live.Dismiss(BatteryRules.ActivityId);
             Reading = null;
             HasRead = false;
         }
+    }
+
+    /// <summary>
+    /// The time left changes without the percentage: Windows' estimate and the battery's
+    /// report (its charge rate) have events of their own, as the Mac's power source does.
+    /// </summary>
+    private void ListenForEstimates(bool on)
+    {
+        try
+        {
+            if (on)
+            {
+                Windows.System.Power.PowerManager.RemainingDischargeTimeChanged += OnEstimateChanged;
+                aggregate = Windows.Devices.Power.Battery.AggregateBattery;
+                aggregate.ReportUpdated += OnReportUpdated;
+            }
+            else
+            {
+                Windows.System.Power.PowerManager.RemainingDischargeTimeChanged -= OnEstimateChanged;
+                if (aggregate is not null)
+                {
+                    aggregate.ReportUpdated -= OnReportUpdated;
+                    aggregate = null;
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Write($"battery estimate events unavailable: {e.GetType().Name}");
+        }
+    }
+
+    private void OnReportUpdated(Windows.Devices.Power.Battery sender, object args) => OnEstimateChanged(sender, args);
+
+    /// <summary>On Windows' thread, like the monitor's events.</summary>
+    private void OnEstimateChanged(object? sender, object args)
+    {
+        if (!listening)
+        {
+            return;
+        }
+        var reading = Read(monitor.Status);
+        queue.Post("battery widget", () => Update(reading));
     }
 
     /// <summary>The widget's reading from the indicator's status; off the UI thread.</summary>

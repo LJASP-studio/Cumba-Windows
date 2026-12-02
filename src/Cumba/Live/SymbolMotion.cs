@@ -9,6 +9,21 @@ internal static class SymbolMotion
 {
     private static readonly TimeSpan Replace = TimeSpan.FromSeconds(0.22);
 
+    /// <summary>Sets a symbol's glyph; a change gets the Mac's replace transition when animate is on.</summary>
+    public static void SetGlyph(Microsoft.UI.Xaml.Controls.FontIcon icon, string glyph, bool animate)
+    {
+        if (icon.Glyph == glyph)
+        {
+            return;
+        }
+        var had = !string.IsNullOrEmpty(icon.Glyph);
+        icon.Glyph = glyph;
+        if (had && animate && icon.IsLoaded)
+        {
+            Replaced(icon);
+        }
+    }
+
     /// <summary>A new symbol grows in from smaller and fades in, like the Mac's symbol replace.</summary>
     public static void Replaced(FrameworkElement icon)
     {

@@ -1,7 +1,9 @@
 using Cumba.Core.Localization;
 using Cumba.Core.Themes;
 using Cumba.Core.Timers;
+using Cumba.Live;
 using Cumba.NotchPanel;
+using Cumba.Shell;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -33,9 +35,12 @@ internal sealed class TimerWidget : PanelWidget
     private PanelButton? start;
     private bool? showsUnits;
 
+    private readonly AppModel model;
+
     public TimerWidget(WidgetContext context)
     {
         strings = context.Strings;
+        model = context.Model;
         timer = context.Services.Get<TimerService>();
         ticker = new CountdownTicker(DispatcherQueue, ShowCountdown);
         timer.Changed += Update;
@@ -125,7 +130,7 @@ internal sealed class TimerWidget : PanelWidget
         activeRow.Visibility = timer.IsActive ? Visibility.Visible : Visibility.Collapsed;
         idleRow.Visibility = timer.IsActive ? Visibility.Collapsed : Visibility.Visible;
         var paused = phase == CountdownPhase.Paused;
-        playPauseIcon.Glyph = paused ? SmallWidgetGlyphs.Play : SmallWidgetGlyphs.Pause;
+        SymbolMotion.SetGlyph(playPauseIcon, paused ? SmallWidgetGlyphs.Play : SmallWidgetGlyphs.Pause, model.Look.AnimationsEnabled);
         playPause.Label = strings[paused ? "Resume" : "Pause"];
         foreach (var (minutes, button, _) in presets)
         {
