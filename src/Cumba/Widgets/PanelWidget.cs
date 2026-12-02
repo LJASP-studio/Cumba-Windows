@@ -33,6 +33,9 @@ internal sealed class PanelControl
 
     /// <summary>The notch has the keyboard now (a field in it is being typed in).</summary>
     public Func<bool> HasKeyboard { get; set; } = () => false;
+
+    /// <summary>Takes focus out of the panel's fields, so none shows a caret it can't use.</summary>
+    public Action ParkFocus { get; set; } = () => { };
 }
 
 /// <summary>

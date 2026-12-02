@@ -1,6 +1,7 @@
-using Cumba.Core.Graph;
 using Cumba.Core.Localization;
+using Cumba.Core.Todos;
 using Cumba.NotchPanel;
+using Cumba.Shell;
 using Cumba.Widgets.Tray;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -12,9 +13,8 @@ using Color = Windows.UI.Color;
 namespace Cumba.Widgets.Todos;
 
 /// <summary>
-/// The Mac's To-dos widget with Microsoft To Do in place of Apple Reminders: the list's name
-/// and count, a round checkbox per open task, overdue dates in red, and a line to add one.
-/// Ticking or adding changes To Do itself, so it syncs to the phone and the web.
+/// The Mac's To-dos widget with Cumba's own list in place of Apple Reminders: the count, a
+/// round checkbox per open to-do and a line to add one. Right-clicking a to-do deletes it.
 /// </summary>
 internal sealed class TodosWidget : PanelWidget
 {
@@ -35,7 +35,7 @@ internal sealed class TodosWidget : PanelWidget
     private bool typing;
     private Mode built = Mode.None;
 
-    private enum Mode { None, Connect, Loading, Failed, Ready }
+    private enum Mode { None, Loading, Ready }
 
     public static WidgetInfo Info { get; } = new(
         TodoFeed.Kind, "To-dos", "win-todos-summary", "checklist", WidgetParts.Blue,
@@ -49,26 +49,18 @@ internal sealed class TodosWidget : PanelWidget
         feed.Changed += OnFeedChanged;
     }
 
-    public override void Close()
-    {
-        feed.Changed -= OnFeedChanged;
-        feed.SetOnScreen(this, false);
-    }
+    public override void Close() => feed.Changed -= OnFeedChanged;
 
     protected override void OnScreenChanged()
     {
         typing &= IsOnScreen;
-        feed.SetOnScreen(this, IsOnScreen);
     }
 
     /// <summary>Tall enough for every open task, the header and the line to add one.</summary>
     public override double? PreferredContentHeight(double width) =>
         built == Mode.Ready && feed.Items.Count > 0 ? NaturalHeight(width) : null;
 
-    private Mode Current => !feed.HasAccess ? Mode.Connect
-        : feed.Loaded ? Mode.Ready
-        : feed.Failed && !feed.IsLoading ? Mode.Failed
-        : Mode.Loading;
+    private Mode Current => feed.Loaded ? Mode.Ready : Mode.Loading;
 
     private void OnFeedChanged()
     {
@@ -101,17 +93,6 @@ internal sealed class TodosWidget : PanelWidget
         var stack = new StackPanel { Spacing = 6 };
         switch (built)
         {
-            case Mode.Connect:
-                stack.Children.Add(WidgetParts.Header(look, "checklist", strings["To-dos"], ListColor));
-                stack.Children.Add(FeedWidgetParts.Note(look, strings["win-todos-empty"]));
-                stack.Children.Add(FeedWidgetParts.TextButton(look, strings["win-ms-connect"], prominent: true,
-                    () => context.OpenSettings("widget.reminders/account-connect")));
-                break;
-            case Mode.Failed:
-                stack.Children.Add(WidgetParts.Header(look, "checklist", strings["To-dos"], ListColor));
-                stack.Children.Add(FeedWidgetParts.Note(look, strings["win-ms-no-answer"]));
-                stack.Children.Add(FeedWidgetParts.TextButton(look, strings["Try Again"], prominent: true, feed.Reload));
-                break;
             case Mode.Loading:
                 stack.Children.Add(WidgetParts.Header(look, "checklist", strings["To-dos"], ListColor));
                 stack.Children.Add(FeedWidgetParts.Spinner(look));
@@ -147,17 +128,20 @@ internal sealed class TodosWidget : PanelWidget
             return;
         }
         var count = feed.Items.Count;
-        header.Child = WidgetParts.Header(look, "checklist", feed.List?.Name is { Length: > 0 } name ? name : strings["To-dos"], ListColor,
+        header.Child = WidgetParts.Header(look, "checklist", strings["To-dos"], ListColor,
             count == 0 ? null : FeedWidgetParts.Label(look, count.ToString(strings.Culture), PanelLook.Caption, look.Secondary, FontWeights.SemiBold));
         rows.Children.Clear();
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        if (count == 0)
+        {
+            rows.Children.Add(FeedWidgetParts.Note(look, strings["win-todos-empty"]));
+        }
         foreach (var item in feed.Items)
         {
-            rows.Children.Add(Row(look, item, today));
+            rows.Children.Add(Row(look, item));
         }
     }
 
-    private Grid Row(PanelLook look, TodoItem item, DateOnly today)
+    private Grid Row(PanelLook look, TodoItem item)
     {
         var isTicked = feed.IsTicked(item.Id);
         var box = new PanelButton(WidgetParts.Icon(isTicked ? TickedGlyph : CircleGlyph, look.Size(15),
@@ -167,6 +151,7 @@ internal sealed class TodosWidget : PanelWidget
             VerticalAlignment = VerticalAlignment.Top,
         };
         box.Click += () => feed.Tick(item);
+        box.MenuRequested += () => ShowMenu(item);
         var text = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         var title = FeedWidgetParts.Label(look, item.Title, PanelLook.Callout, isTicked ? look.Secondary : look.Foreground, FontWeights.Normal);
         title.TextWrapping = TextWrapping.WrapWholeWords;
@@ -176,21 +161,22 @@ internal sealed class TodosWidget : PanelWidget
             title.TextDecorations = Windows.UI.Text.TextDecorations.Strikethrough;
         }
         text.Children.Add(title);
-        if (item.Due is { } due)
-        {
-            var when = due == today ? strings["Today"]
-                : due == today.AddDays(1) ? strings["Tomorrow"]
-                : due.ToDateTime(TimeOnly.MinValue).ToString(RegionalFormats.DayMonth(strings.Culture.DateTimeFormat), strings.Culture);
-            text.Children.Add(FeedWidgetParts.Label(look, when, PanelLook.Caption,
-                item.IsOverdue(today) ? new SolidColorBrush(WidgetParts.Red) : look.Secondary, FontWeights.Normal));
-        }
+        // The title takes a right-click too, for Delete.
+        var area = new ClickArea(text);
+        area.MenuRequested += () => ShowMenu(item);
         var row = new Grid { ColumnSpacing = 8 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.Children.Add(box);
-        Grid.SetColumn(text, 1);
-        row.Children.Add(text);
+        Grid.SetColumn(area, 1);
+        row.Children.Add(area);
         return row;
+    }
+
+    private void ShowMenu(TodoItem item)
+    {
+        var id = item.Id;
+        context.ShowMenu([new MenuEntry(strings["Delete"], () => feed.Delete(id))]);
     }
 
     /// <summary>The Mac's "+" line: Enter adds what was typed, Esc gives the keyboard back.</summary>
@@ -200,7 +186,7 @@ internal sealed class TodosWidget : PanelWidget
         plus.Width = 20;
         plus.VerticalAlignment = VerticalAlignment.Center;
         var box = PanelFields.Make(look, context.Panel, strings["win-todos-new"], "todos-new");
-        box.MaxLength = GraphTodo.TitleLimit;
+        box.MaxLength = TodoBook.TitleLimit;
         box.Text = draft;
         box.KeyDown += (_, e) =>
         {

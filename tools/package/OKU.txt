@@ -4,7 +4,7 @@ BU SÜRÜMDE NE VAR
 - Medya: Spotify, tarayıcılar ve öteki oynatıcılar; kapak, kontroller, çalarken notch'un yanında.
 - Göstergeler: ses, parlaklık, düşük pil, kullanımdaki mikrofon ya da kamera.
 - Ajanlar: Claude Code ve Codex oturumları notch'ta. İzin isteklerine, sorulara ve planlara oradan cevap verirsin.
-- Widget'lar: Zamanlayıcı, Pomodoro, Takvim, Hava Durumu, Şarkı Sözleri, Pano Geçmişi, Raf, Kısayollar, Ayna, Teleprompter, Pil, Uyanık Tut, Sistem.
+- Widget'lar: Zamanlayıcı, Pomodoro, Takvim, Hava Durumu, Şarkı Sözleri, Yapılacaklar, Notlar, Pano Geçmişi, Raf, Kısayollar, Ayna, Teleprompter, Pil, Uyanık Tut, Sistem.
 - Dokuz tema, beş dil (Windows hangi dildeyse o; Türkçe, İngilizce, İspanyolca, Fransızca).
 
 GEREKEN SİSTEM
@@ -49,6 +49,13 @@ HAVA DURUMU
 Ayarlar > Widget'lar > Hava Durumu: "Şu anki konumumu kullan" açıksa Windows konum izni ister. İstemezsen kapatıp bir şehir seç.
 Konum hiç bulunmuyorsa Windows Ayarları > Gizlilik ve güvenlik > Konum'a bak.
 
+YAPILACAKLAR VE NOTLAR
+Mac'te Anımsatıcılar ve Notlar'ı gösterir. Windows'ta Cumba'nın kendi listesi ve notlarıdır: hesap ya da giriş yok, internete çıkmaz.
+- Yapılacak: "Yeni Yapılacak"a tıkla, yaz, Enter. Dairesine tıklayınca işaretlenir ve listeden çıkar.
+- Not: kaleme tıkla, yaz; ilk satır başlık olur. Bir nota tıklayınca açılır; değiştirip "Kaydet".
+- Silmek için yapılacağa ya da nota sağ tıkla, "Sil".
+Hepsi bu bilgisayarda, %LOCALAPPDATA%\Cumba klasöründe durur (todos.json, notes.json).
+
 İNTERNETE ÇIKANLAR
 Yalnız bu üç widget, yalnız bir sekmedeyken ve panelde görünürken:
 - Hava Durumu: yaklaşık 10 km'ye yuvarlanmış konum, Open-Meteo'ya; en fazla 15 dakikada bir. Konumunun adı için bu bilgisayardaki listeden bulunan en yakın yerin yalnız numarası ve arayüz dili, yine Open-Meteo'ya; yalnız konum değişince.
@@ -66,7 +73,8 @@ Cumba bir şey kurmaz ve Windows açılınca kendiliğinden başlamaz. Sırayla:
 2. Takvim adresi verdiysen: Ayarlar > Widget'lar > Takvim > "Kaldır". Unuttuysan Denetim Masası > Kimlik Bilgileri Yöneticisi > Web Kimlik Bilgileri'nde "Cumba Calendar"ı sil.
 3. Cumba'dan çık, sonra iki klasörü sil:
    - Zip'i çıkardığın Cumba klasörü.
-   - Ayarların ve günlüklerin klasörü: %LOCALAPPDATA%\Cumba
+   - Ayarların, yapılacakların, notların ve günlüklerin klasörü: %LOCALAPPDATA%\Cumba
+     Yapılacakları ve notları saklamak istersen önce içindeki todos.json ve notes.json'u başka yere kopyala.
      Tam yolu: C:\Users\<kullanıcı adın>\AppData\Local\Cumba
      Yolu Dosya Gezgini'nin adres çubuğuna yapıştırıp Enter'a basarak açabilirsin.
 
@@ -94,6 +102,7 @@ Ajanlar
 Widget'lar
 - Hava Durumu: Windows konum izni penceresi çıkıyor mu, yer doğru mu? Bölge ABD ise derece °F olmalı.
 - Takvim: paneldeki "Takvim Ekle" Ayarlar'ı gizli adres alanında açıyor mu? Gerçek Outlook ya da Google adresiyle saatler doğru mu (saat dilimi), tekrarlanan toplantılar görünüyor mu? Toplantıdan önce notch'un yanında hatırlatma çıkıyor mu, "Katıl" Teams, Zoom ya da Meet'i açıyor mu? Bilgisayar uyuyup uyanınca da?
+- Yapılacaklar ve Notlar: ekle, işaretle, bir nota tıklayıp değiştir, sağ tıklayıp "Sil". Cumba'yı kapatıp açınca hepsi yerinde mi?
 - Şarkı Sözleri: Spotify'da ya da tarayıcıda çalan şarkının sözleri akıyor mu; ileri sarınca ve duraklatınca yetişiyor mu?
 - Pano Geçmişi: kopyaladıkların görünüyor mu? Parola yöneticisinden kopyalanan parola görünmemeli. "Yeni ekran resimlerini ekle" açıkken Windows + PrtScn ile alınan ekran resmi geliyor mu?
 - Raf: Dosya Gezgini'nden açık panele dosya bırak, dışarı sürükle, "Paylaş"ı dene. Kapalı notch'a sürükleyince panelin açılmadığı biliniyor.

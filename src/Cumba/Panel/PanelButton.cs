@@ -51,6 +51,9 @@ internal sealed partial class PanelButton : Grid, IPanelActions
 
     public event Action? Click;
 
+    /// <summary>Right-clicked (or its menu asked for through UI Automation); the notch's own menu doesn't open then.</summary>
+    public event Action? MenuRequested;
+
     public bool IsSelected
     {
         get => isSelected;
@@ -83,7 +86,7 @@ internal sealed partial class PanelButton : Grid, IPanelActions
 
     Action? IPanelActions.Invoke => () => Click?.Invoke();
 
-    Action? IPanelActions.OpenMenu => null;
+    Action? IPanelActions.OpenMenu => MenuRequested is null ? null : () => MenuRequested?.Invoke();
 
     /// <summary>What it is to Narrator: a tab, a choice or a toggle shows <see cref="IsSelected"/> as its state.</summary>
     public PanelRole Role { get; set; }
@@ -96,6 +99,12 @@ internal sealed partial class PanelButton : Grid, IPanelActions
 
     private void OnPressed(object sender, PointerRoutedEventArgs e)
     {
+        if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed && MenuRequested is not null && isActive)
+        {
+            e.Handled = true;
+            MenuRequested();
+            return;
+        }
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;

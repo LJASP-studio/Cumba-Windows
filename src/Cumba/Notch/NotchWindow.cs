@@ -35,6 +35,18 @@ internal sealed partial class NotchWindow : Window
     private readonly TabState tabs;
     private readonly Agents.AgentService? agents;
     private readonly Grid root = new() { Background = PanelLook.Clear };
+    /// <summary>Holds focus when no field should: invisible, out of the pointer's and Narrator's way.</summary>
+    private readonly ContentControl focusPark = new()
+    {
+        Width = 1,
+        Height = 1,
+        Opacity = 0,
+        IsTabStop = true,
+        IsHitTestVisible = false,
+        UseSystemFocusVisuals = false,
+        HorizontalAlignment = HorizontalAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Top,
+    };
     private readonly NotchDecor decor = new();
     private readonly PanelView panel;
     private readonly FloatingTabBar tabBar;
@@ -87,6 +99,7 @@ internal sealed partial class NotchWindow : Window
         widgets.Panel.WantKeyboard = TakeKeyboard;
         widgets.Panel.KeyboardDone = ReturnKeyboard;
         widgets.Panel.HasKeyboard = () => hasKeyboard;
+        widgets.Panel.ParkFocus = ParkFocus;
         panel = new PanelView(model, tabs, widgets) { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         panel.PinToggled += () => driver.Send(NotchEvent.PinToggled);
         panel.KeyboardWanted += TakeKeyboard;
@@ -102,6 +115,8 @@ internal sealed partial class NotchWindow : Window
         panel.ShowsTabChanged += () => Resize(animate: true);
         panel.HeightsChanged += () => Resize(animate: true);
         tabBar = new FloatingTabBar(tabs);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(focusPark, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        root.Children.Add(focusPark);
         root.Children.Add(peekRow);
         root.Children.Add(noticeLayer);
         root.Children.Add(panel);

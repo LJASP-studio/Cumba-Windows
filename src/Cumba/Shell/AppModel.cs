@@ -145,5 +145,8 @@ internal sealed class AppModel(
 
     public void Flush() => files.Flush();
 
+    /// <summary>The app's file writer, for widgets that keep files of their own (written off the UI thread, flushed at quit).</summary>
+    public FileWriter Files => files;
+
     private static string ThemePath(string id) => Path.Combine(AppPaths.Themes, id + ".json");
 }

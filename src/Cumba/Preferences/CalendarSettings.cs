@@ -8,8 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace Cumba.Preferences;
 
 /// <summary>
-/// Settings > Calendar: the Microsoft account for the Outlook calendars, the published
-/// calendars' secret addresses (each pasted once, kept in Windows' Credential Locker, shown
+/// Settings > Calendar: the published calendars' secret addresses (each pasted once, kept in Windows' Credential Locker, shown
 /// nowhere afterwards, each in its own color), the meeting reminder and what goes out.
 /// </summary>
 internal static class CalendarSettings
@@ -19,11 +18,6 @@ internal static class CalendarSettings
         if (CalendarFeed.Shared is not { } feed)
         {
             yield break;
-        }
-        yield return AccountCards.Build(c.Model, [Account.GraphApp.Scopes.Calendar], () => feed.SetOutlook(true), c.Rebuild);
-        if (feed.UsesOutlook && feed.OutlookFailed && !feed.IsLoading)
-        {
-            yield return SettingsUi.Secondary(c.L("win-calendar-unavailable"));
         }
         var sources = feed.Sources;
         foreach (var source in sources)
@@ -52,10 +46,6 @@ internal static class CalendarSettings
         var note = SettingsUi.Secondary(c.L("win-calendar-ics-privacy"));
         note.Margin = new Thickness(1, 4, 0, 0);
         yield return note;
-        if (feed.UsesOutlook)
-        {
-            yield return AccountCards.Privacy(c.Model);
-        }
     }
 
     /// <summary>The field to paste the address into, and Save.</summary>

@@ -1,6 +1,7 @@
-using Cumba.Core.Graph;
 using Cumba.Core.Localization;
+using Cumba.Core.Notes;
 using Cumba.NotchPanel;
+using Cumba.Shell;
 using Cumba.Widgets.Tray;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -10,9 +11,10 @@ using Windows.System;
 namespace Cumba.Widgets.Notes;
 
 /// <summary>
-/// The Mac's Notes widget with OneNote in place of Apple Notes: the pages changed last, each
-/// with its title in bold, when it changed and the start of its text; clicking one opens it
-/// in OneNote. The pencil types a new note right here, saved as a new page.
+/// The Mac's Notes widget with Cumba's own notes in place of Apple Notes: the notes changed
+/// last, each with its title in bold, when it changed and the start of its text. The pencil
+/// types a new note right here; clicking a note opens it here to change it, and its
+/// right-click menu deletes it.
 /// </summary>
 internal sealed class NotesWidget : PanelWidget
 {
@@ -26,12 +28,14 @@ internal sealed class NotesWidget : PanelWidget
     private TextBox? editor;
     private string draft = "";
     private bool isWriting;
+    /// <summary>The note being changed; null while a new one is typed.</summary>
+    private string? editing;
     /// <summary>The pencil was just clicked: the editor takes the keyboard once.</summary>
     private bool takeKeyboard;
     private bool isSaving;
     private Mode built = Mode.None;
 
-    private enum Mode { None, Connect, Loading, Failed, Ready }
+    private enum Mode { None, Loading, Ready }
 
     public static WidgetInfo Info { get; } = new(
         NotesFeed.Kind, "Notes", "win-notes-summary", "note.text", WidgetParts.Yellow,
@@ -45,18 +49,9 @@ internal sealed class NotesWidget : PanelWidget
         feed.Changed += OnFeedChanged;
     }
 
-    public override void Close()
-    {
-        feed.Changed -= OnFeedChanged;
-        feed.SetOnScreen(this, false);
-    }
+    public override void Close() => feed.Changed -= OnFeedChanged;
 
-    protected override void OnScreenChanged() => feed.SetOnScreen(this, IsOnScreen);
-
-    private Mode Current => !feed.HasAccess ? Mode.Connect
-        : feed.Loaded ? Mode.Ready
-        : feed.Failed && !feed.IsLoading ? Mode.Failed
-        : Mode.Loading;
+    private Mode Current => feed.Loaded ? Mode.Ready : Mode.Loading;
 
     private void OnFeedChanged()
     {
@@ -92,7 +87,7 @@ internal sealed class NotesWidget : PanelWidget
         if (built == Mode.Ready)
         {
             var label = strings[isWriting ? "Cancel" : "New Note"];
-            toggle = WidgetParts.GlyphButton(look, isWriting ? CancelGlyph : WriteGlyph, label, () => SetWriting(!isWriting));
+            toggle = WidgetParts.GlyphButton(look, isWriting ? CancelGlyph : WriteGlyph, label, () => SetWriting(!isWriting, null));
         }
         grid.Children.Add(WidgetParts.Header(look, "note.text", strings["Notes"], WidgetParts.Yellow, toggle));
         var content = Content(look);
@@ -103,18 +98,12 @@ internal sealed class NotesWidget : PanelWidget
 
     private FrameworkElement Content(PanelLook look)
     {
-        switch (built)
+        if (built == Mode.Loading)
         {
-            case Mode.Connect:
-                return Message(look, strings["win-notes-empty"], strings["win-ms-connect"],
-                    () => context.OpenSettings("widget.notes/account-connect"));
-            case Mode.Failed:
-                return Message(look, strings["win-ms-no-answer"], strings["Try Again"], feed.Reload);
-            case Mode.Loading:
-                var spinner = FeedWidgetParts.Spinner(look);
-                spinner.HorizontalAlignment = HorizontalAlignment.Center;
-                spinner.VerticalAlignment = VerticalAlignment.Center;
-                return spinner;
+            var spinner = FeedWidgetParts.Spinner(look);
+            spinner.HorizontalAlignment = HorizontalAlignment.Center;
+            spinner.VerticalAlignment = VerticalAlignment.Center;
+            return spinner;
         }
         if (isWriting)
         {
@@ -127,36 +116,36 @@ internal sealed class NotesWidget : PanelWidget
             return empty;
         }
         var list = new StackPanel { Spacing = 7, VerticalAlignment = VerticalAlignment.Top };
-        foreach (var note in feed.Notes.Take(IsDetailed ? GraphNotes.Shown : 3))
+        foreach (var note in feed.Notes.Take(IsDetailed ? NotesFeed.Shown : 3))
         {
             list.Children.Add(Row(look, note));
         }
         return list;
     }
 
-    private PanelButton Row(PanelLook look, NoteEntry note)
+    private PanelButton Row(PanelLook look, Note note)
     {
         var text = new StackPanel { Spacing = 1, Margin = new Thickness(2, 1, 2, 1) };
-        text.Children.Add(FeedWidgetParts.Label(look, note.Page.Title.Length == 0 ? " " : note.Page.Title, PanelLook.Callout, look.Foreground, FontWeights.SemiBold));
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
-        line.Children.Add(FeedWidgetParts.Label(look, When(note.Page.Modified), PanelLook.Caption, look.Secondary, FontWeights.Normal));
-        line.Children.Add(FeedWidgetParts.Label(look, note.Preview, PanelLook.Caption, look.Secondary, FontWeights.Normal));
+        text.Children.Add(FeedWidgetParts.Label(look, note.Title.Length == 0 ? " " : note.Title, PanelLook.Callout, look.Foreground, FontWeights.SemiBold));
+        // A grid, not a row of panels, so a long preview ends in an ellipsis at the edge.
+        var line = new Grid { ColumnSpacing = 5 };
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        line.Children.Add(FeedWidgetParts.Label(look, When(note.Modified), PanelLook.Caption, look.Secondary, FontWeights.Normal));
+        var preview = FeedWidgetParts.Label(look, note.Preview, PanelLook.Caption, look.Secondary, FontWeights.Normal);
+        Grid.SetColumn(preview, 1);
+        line.Children.Add(preview);
         text.Children.Add(line);
-        var row = new PanelButton(text, size: 20) { Label = note.Page.Title, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var row = new PanelButton(text, size: 20) { Label = note.Title, HorizontalAlignment = HorizontalAlignment.Stretch };
         // The button centers what it holds; a note reads from the left.
         text.HorizontalAlignment = HorizontalAlignment.Stretch;
-        ToolTipService.SetToolTip(row, strings["win-notes-open"]);
-        row.Click += async () =>
-        {
-            if (await NotesFeed.OpenAsync(note.Page))
-            {
-                context.Panel.Close();
-            }
-        };
+        var id = note.Id;
+        row.Click += () => SetWriting(true, id);
+        row.MenuRequested += () => context.ShowMenu([new MenuEntry(strings["Delete"], () => feed.Delete(id))]);
         return row;
     }
 
-    /// <summary>The Mac's editor: the first line becomes the title; Ctrl+Enter or Save to OneNote saves it.</summary>
+    /// <summary>The Mac's editor: the first line becomes the title; Ctrl+Enter or Save saves it.</summary>
     private Grid Editor(PanelLook look)
     {
         var box = PanelFields.Make(look, context.Panel, strings["The first line becomes the title."], "notes-editor", multiline: true);
@@ -164,7 +153,7 @@ internal sealed class NotesWidget : PanelWidget
         box.Text = draft;
         box.VerticalAlignment = VerticalAlignment.Stretch;
         ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Hidden);
-        var save = FeedWidgetParts.TextButton(look, strings["win-notes-save"], prominent: true, () => Save());
+        var save = FeedWidgetParts.TextButton(look, strings["Save"], prominent: true, () => Save());
         save.HorizontalAlignment = HorizontalAlignment.Right;
         save.IsActive = draft.Trim().Length > 0;
         box.TextChanged += (_, _) => save.IsActive = box.Text.Trim().Length > 0 && !isSaving;
@@ -174,7 +163,7 @@ internal sealed class NotesWidget : PanelWidget
             {
                 // As the Mac: Esc stops writing and closes the panel; the text waits for next time.
                 e.Handled = true;
-                SetWriting(false);
+                SetWriting(false, null);
                 context.Panel.Close();
             }
         };
@@ -207,12 +196,24 @@ internal sealed class NotesWidget : PanelWidget
         return grid;
     }
 
-    private void SetWriting(bool writing)
+    /// <param name="noteId">The note to change; null for a new one (or to stop).</param>
+    private void SetWriting(bool writing, string? noteId)
     {
         if (editor is not null)
         {
             draft = editor.Text;
         }
+        if (writing && noteId != editing)
+        {
+            // Another note, or a new one after changing one: its own text, not the last draft.
+            draft = noteId is not null && feed.Find(noteId) is { } note ? note.Text : "";
+        }
+        else if (!writing && editing is not null)
+        {
+            // A change that wasn't saved isn't kept for a new note.
+            draft = "";
+        }
+        editing = writing ? noteId : null;
         if (!writing && isWriting)
         {
             PanelFields.Leave(context.Panel);
@@ -222,7 +223,7 @@ internal sealed class NotesWidget : PanelWidget
         Render();
     }
 
-    private async void Save()
+    private void Save()
     {
         var text = editor?.Text ?? draft;
         if (isSaving || text.Trim().Length == 0)
@@ -230,7 +231,7 @@ internal sealed class NotesWidget : PanelWidget
             return;
         }
         isSaving = true;
-        var saved = await feed.SaveAsync(text);
+        var saved = feed.Save(editing, text);
         isSaving = false;
         if (saved)
         {
@@ -239,7 +240,7 @@ internal sealed class NotesWidget : PanelWidget
             {
                 editor.Text = "";
             }
-            SetWriting(false);
+            SetWriting(false, null);
         }
     }
 
@@ -250,13 +251,5 @@ internal sealed class NotesWidget : PanelWidget
         return local.Date == DateTime.Today
             ? local.ToString("t", strings.Culture)
             : local.ToString(RegionalFormats.DayMonth(strings.Culture.DateTimeFormat), strings.Culture);
-    }
-
-    private static StackPanel Message(PanelLook look, string text, string button, Action click)
-    {
-        var stack = new StackPanel { Spacing = 6 };
-        stack.Children.Add(FeedWidgetParts.Note(look, text));
-        stack.Children.Add(FeedWidgetParts.TextButton(look, button, prominent: true, click));
-        return stack;
     }
 }

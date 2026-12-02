@@ -3216,6 +3216,20 @@
       "es-419": "No se encontró ninguna cámara.",
       "fr": "Aucune caméra trouvée."
     },
+    "win-notes-help": {
+      "en": "The Notes widget keeps your notes in this file on this PC. Click a note in the panel to change it, or right-click it to delete it. Nothing leaves your PC.",
+      "tr": "Notlar widget'ı notlarınızı bu bilgisayarda, bu dosyada tutar. Değiştirmek için paneldeki bir nota tıklayın, silmek için sağ tıklayın. Hiçbir şey bilgisayarınızdan çıkmaz.",
+      "es": "El widget Notas guarda tus notas en este archivo, en este equipo. Haz clic en una nota del panel para cambiarla, o clic derecho para eliminarla. Nada sale de tu equipo.",
+      "es-419": "El widget Notas guarda tus notas en este archivo, en este equipo. Haz clic en una nota del panel para cambiarla, o clic derecho para eliminarla. Nada sale de tu equipo.",
+      "fr": "Le widget Notes conserve vos notes dans ce fichier, sur ce PC. Cliquez sur une note dans le panneau pour la modifier, ou faites un clic droit pour la supprimer. Rien ne quitte votre PC."
+    },
+    "win-notes-summary": {
+      "en": "Your recent notes, and new notes typed in the panel",
+      "tr": "Son notlarınız ve panelde yazdığınız yeni notlar",
+      "es": "Tus notas recientes y las nuevas que escribas en el panel",
+      "es-419": "Tus notas recientes y las nuevas que escribas en el panel",
+      "fr": "Vos notes récentes et les nouvelles notes saisies dans le panneau"
+    },
     "win-open-windows-settings": {
       "en": "Open Windows Settings",
       "tr": "Windows Ayarları'nı Aç",
@@ -3328,6 +3342,34 @@
       "es-419": "Ocultar el panel al compartir pantalla mientras se ve el texto",
       "fr": "Exclure le panneau du partage d’écran pendant l’affichage du texte"
     },
+    "win-todos-empty": {
+      "en": "Tick off and add your to-dos here.",
+      "tr": "Yapılacaklarınızı burada işaretleyin ve yenilerini ekleyin.",
+      "es": "Marca y añade aquí tus pendientes.",
+      "es-419": "Marca y agrega aquí tus pendientes.",
+      "fr": "Cochez et ajoutez ici vos tâches."
+    },
+    "win-todos-help": {
+      "en": "The To-dos widget keeps your to-dos in this file on this PC. A ticked-off to-do leaves the list and stays in the file for 30 days; right-click a to-do to delete it. Nothing leaves your PC.",
+      "tr": "Yapılacaklar widget'ı yapılacaklarınızı bu bilgisayarda, bu dosyada tutar. İşaretlediğiniz bir yapılacak listeden çıkar ve 30 gün dosyada kalır; silmek için yapılacağa sağ tıklayın. Hiçbir şey bilgisayarınızdan çıkmaz.",
+      "es": "El widget Pendientes guarda tus pendientes en este archivo, en este equipo. Un pendiente marcado sale de la lista y se conserva en el archivo 30 días; haz clic derecho en un pendiente para eliminarlo. Nada sale de tu equipo.",
+      "es-419": "El widget Pendientes guarda tus pendientes en este archivo, en este equipo. Un pendiente marcado sale de la lista y se conserva en el archivo 30 días; haz clic derecho en un pendiente para eliminarlo. Nada sale de tu equipo.",
+      "fr": "Le widget À faire conserve vos tâches dans ce fichier, sur ce PC. Une tâche cochée quitte la liste et reste 30 jours dans le fichier ; faites un clic droit sur une tâche pour la supprimer. Rien ne quitte votre PC."
+    },
+    "win-todos-new": {
+      "en": "New To-do",
+      "tr": "Yeni Yapılacak",
+      "es": "Nuevo pendiente",
+      "es-419": "Nuevo pendiente",
+      "fr": "Nouvelle tâche"
+    },
+    "win-todos-summary": {
+      "en": "Your to-dos: tick them off and add new ones",
+      "tr": "Yapılacaklarınız: işaretleyin, yenilerini ekleyin",
+      "es": "Tus pendientes: márcalos y añade otros nuevos",
+      "es-419": "Tus pendientes: márcalos y agrega otros nuevos",
+      "fr": "Vos tâches : cochez-les et ajoutez-en de nouvelles"
+    },
     "win-tray-share": {
       "en": "Share",
       "tr": "Paylaş",
@@ -3369,6 +3411,13 @@
       "es": "Cumba se está ejecutando desde dentro del zip. Ciérralo, extrae el zip con Extraer todo y abre Cumba desde la carpeta extraída. Si no, los hooks de Claude Code y Codex apuntarán a una carpeta que desaparece.",
       "es-419": "Cumba se está ejecutando desde dentro del zip. Ciérralo, extrae el zip con Extraer todo y abre Cumba desde la carpeta extraída. Si no, los hooks de Claude Code y Codex apuntarán a una carpeta que desaparece.",
       "fr": "Cumba s’exécute depuis l’intérieur du zip. Quittez-le, décompressez le zip avec Extraire tout, puis ouvrez Cumba depuis le dossier extrait. Sinon, les hooks de Claude Code et Codex pointeront vers un dossier qui disparaît."
+    },
+    "win-welcome-make-it-yours-2": {
+      "en": "Add, remove and reorder widgets in Settings > Widgets or right in the panel, and connect Claude Code or Codex.",
+      "tr": "Widget'ları Ayarlar > Widget'lar bölümünden ya da doğrudan panelden ekleyin, kaldırın ve sıralayın; Claude Code'u veya Codex'i bağlayın.",
+      "es": "En Configuración > Widgets o directamente en el panel puedes añadir, quitar y reordenar widgets, y conectar Claude Code o Codex.",
+      "es-419": "En Configuración > Widgets o directamente en el panel puedes agregar, quitar y reordenar widgets, y conectar Claude Code o Codex.",
+      "fr": "Dans Paramètres > Widgets ou directement dans le panneau, ajoutez, retirez et réorganisez les widgets, et connectez Claude Code ou Codex."
     },
     "win-welcome-right-click": {
       "en": "Settings, Pause, Reset Panel and Quit are always there, and in the menu of the icon in the taskbar's corner too.",

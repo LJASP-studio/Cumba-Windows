@@ -5,7 +5,7 @@ The Windows version of [Cumba](https://github.com/LJASP-studio/Cumba): a notch a
 - **Media** from any player Windows knows about (Spotify, browsers, other apps), with artwork and controls, and beside the notch while it plays.
 - **Indicators** beside the notch: volume, brightness, a low battery, the microphone or camera in use.
 - **Agents:** Claude Code and Codex sessions in the notch; answer their permission requests, questions and plans there.
-- **Widgets** in tabs: timer, Pomodoro, calendar, weather, lyrics, clipboard history, a tray for files, shortcuts, mirror, teleprompter, battery, keep awake and system load.
+- **Widgets** in tabs: timer, Pomodoro, calendar, weather, lyrics, to-dos, notes, clipboard history, a tray for files, shortcuts, mirror, teleprompter, battery, keep awake and system load.
 - **Nine themes** and five languages (English, Turkish, Spanish for Spain and Latin America, French).
 
 How the Windows version differs from the Mac's: [docs/WINDOWS.md](docs/WINDOWS.md).
@@ -21,6 +21,8 @@ Nothing leaves your PC unless you add a widget that needs the internet:
 These requests carry the user agent `Cumba/<version> (+https://cumbanotch.com)` and nothing else that identifies you.
 
 Cumba reads these local files only to show your agents: `%USERPROFILE%\.claude` (settings, to install the hooks; session transcripts, for titles) and `%USERPROFILE%\.codex` (hooks, session files). Agent events stay in memory.
+
+To-dos and notes stay on your PC, in `%LOCALAPPDATA%\Cumba` (`todos.json` and `notes.json`). No account, nothing online.
 
 ## Build
 

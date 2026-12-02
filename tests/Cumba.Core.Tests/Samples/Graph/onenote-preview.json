@@ -1,5 +1,0 @@
-{
-  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#microsoft.graph.onenotePagePreview",
-  "previewText": "Milk, eggs and bread for the weekend.",
-  "links": { "previewImageUrl": null }
-}

@@ -5,7 +5,7 @@ using Cumba.Shell;
 
 namespace Cumba.Widgets;
 
-/// <summary>Reading the calendars, and the addresses and Outlook switch Settings changes.</summary>
+/// <summary>Reading the calendars, and the addresses Settings changes.</summary>
 internal sealed partial class CalendarFeed
 {
     private bool fetchAgain;
@@ -46,24 +46,6 @@ internal sealed partial class CalendarFeed
         RefreshUpcoming();
     }
 
-    /// <summary>Shows the account's Outlook calendars or stops; the account itself stays connected.</summary>
-    public void SetOutlook(bool on)
-    {
-        model.Update(s => s.WithValue(OutlookKey, on), ModelChange.Widgets);
-        if (on)
-        {
-            FetchSoon();
-        }
-        else
-        {
-            outlook.Clear();
-            outlookLoaded = false;
-            failedSources.Remove(OutlookId);
-            RefreshUpcoming();
-            Changed?.Invoke();
-        }
-    }
-
     private void SaveSources(IReadOnlyList<IcsSource> sources) =>
         model.Update(s => s.WithValue(IcsSources.Key, IcsSources.Write(sources)).WithValue(IcsSources.OldFlagKey, (JsonNode?)null), ModelChange.Widgets);
 
@@ -93,25 +75,6 @@ internal sealed partial class CalendarFeed
         var local = TimeZoneInfo.Local;
         var sources = ReadSources;
         var reads = sources.Select(s => ReadIcsAsync(s.Id, now, local)).ToList();
-        var outlookOk = (bool?)null;
-        if (UsesOutlook)
-        {
-            // Last month to the month after next; other days are read when they're shown.
-            var today = CalendarDays.Today(now, local);
-            var (from, _) = CalendarDays.Window(new DateOnly(today.Year, today.Month, 1).AddMonths(-1), local);
-            var (_, to) = CalendarDays.Window(new DateOnly(today.Year, today.Month, 1).AddMonths(3).AddDays(-1), local);
-            try
-            {
-                outlook.Clear();
-                await outlook.LoadAsync(from, to, local);
-                outlookOk = true;
-            }
-            catch (Exception e)
-            {
-                outlookOk = false;
-                Log.Write($"outlook calendar failed: {e.GetType().Name} {(e as Core.Graph.GraphException)?.Status}");
-            }
-        }
         var results = await Task.WhenAll(reads);
         if (run != generation)
         {
@@ -133,18 +96,6 @@ internal sealed partial class CalendarFeed
         foreach (var gone in ics.Keys.Where(id => sources.All(s => s.Id != id)).ToList())
         {
             ics.Remove(gone);
-        }
-        if (outlookOk is { } ok)
-        {
-            outlookLoaded = ok || outlookLoaded;
-            if (ok)
-            {
-                failedSources.Remove(OutlookId);
-            }
-            else
-            {
-                failedSources.Add(OutlookId);
-            }
         }
         fetchedAt = now;
         failedAt = Failed ? now : null;
@@ -195,12 +146,8 @@ internal sealed partial class CalendarFeed
     {
         var calendars = ics.ToList();
         var sources = ReadSources;
-        var (from, to) = CalendarDays.Window(CalendarDays.Today(now, local), local, days: 2);
-        var outlookEvents = UsesOutlook && outlook.Covers(from, to)
-            ? outlook.Events(from, to).Where(e => e.End > now || (e.End <= e.Start && e.Start >= now)).ToList()
-            : [];
         return Task.Run(() => CalendarDays.Merge(
-            calendars.Select(c => Colored(CalendarDays.Upcoming(c.Value, now, local), sources, c.Key)).Append(outlookEvents)));
+            calendars.Select(c => Colored(CalendarDays.Upcoming(c.Value, now, local), sources, c.Key))));
     }
 
     /// <summary>Works out today's and tomorrow's events again from the calendars in memory.</summary>

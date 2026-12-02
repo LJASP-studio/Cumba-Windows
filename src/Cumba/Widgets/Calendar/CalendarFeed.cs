@@ -1,4 +1,3 @@
-using Cumba.Account;
 using Cumba.Core.Ics;
 using Cumba.Live;
 using Cumba.Shell;
@@ -8,9 +7,8 @@ namespace Cumba.Widgets;
 
 /// <summary>
 /// The calendars behind the Calendar widget, on the UI thread, shown together as the Mac
-/// shows all of its calendars: the connected Microsoft account's Outlook calendars, and any
-/// published calendars' secret ICS addresses (Google, iCloud, Outlook.com), each in its own
-/// color. They're read at most every 15 minutes while the widget is on screen, and once at
+/// shows all of its calendars: the published calendars' secret ICS addresses (Google,
+/// iCloud, Outlook.com), each in its own color. They're read at most every 15 minutes while the widget is on screen, and once at
 /// start when it's in a tab; the last good copies stay in memory, so other days and the
 /// meeting reminder need no request. Nothing goes out while the widget isn't in a tab.
 /// --fake-calendar uses a built-in sample instead.
@@ -19,8 +17,6 @@ internal sealed partial class CalendarFeed
 {
     public const string Kind = "calendar";
     public const string ReminderKey = "calendar.reminderMinutes";
-    /// <summary>The Outlook calendars are shown (set when the account is connected from the calendar's settings).</summary>
-    public const string OutlookKey = "calendar.outlook";
 
     private const int MaxBytes = 10 * 1024 * 1024;
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(15);
@@ -32,8 +28,6 @@ internal sealed partial class CalendarFeed
     private readonly bool fake = LaunchOptions.Current.FakeCalendar;
     private readonly Dictionary<string, IcsCalendar> ics = [];
     private readonly HashSet<string> failedSources = [];
-    private readonly OutlookCalendar outlook = new();
-    private bool outlookLoaded;
     private DateTimeOffset? fetchedAt;
     private DateTimeOffset? failedAt;
     private DateOnly upcomingDay;
@@ -69,16 +63,11 @@ internal sealed partial class CalendarFeed
 
     private const string SampleId = "ics";
 
-    /// <summary>The Outlook calendars are on and the account allows reading them.</summary>
-    public bool UsesOutlook =>
-        model.Settings.GetFlag(OutlookKey, false) && MicrosoftAccount.Shared is { State: AccountState.SignedIn } account
-        && account.Has(GraphApp.Scopes.Calendar);
-
-    /// <summary>A calendar to read: the account's, an address, or the sample.</summary>
-    public bool HasSource => fake || UsesOutlook || Sources.Count > 0;
+    /// <summary>A calendar to read: an address, or the sample.</summary>
+    public bool HasSource => fake || Sources.Count > 0;
 
     /// <summary>At least one calendar was read well.</summary>
-    public bool HasData => ics.Count > 0 || outlookLoaded;
+    public bool HasData => ics.Count > 0;
 
     /// <summary>Today's and tomorrow's events from every calendar, as of when they were worked out.</summary>
     public IReadOnlyList<CalendarOccurrence> Upcoming { get; private set; } = [];
@@ -93,9 +82,6 @@ internal sealed partial class CalendarFeed
 
     public bool FailedToRead(string sourceId) => failedSources.Contains(sourceId);
 
-    /// <summary>The Outlook calendars' last read failed.</summary>
-    public bool OutlookFailed => failedSources.Contains(OutlookId);
-
     /// <summary>Minutes before a meeting to count down beside the notch; 0 is off.</summary>
     public int ReminderMinutes
     {
@@ -106,17 +92,11 @@ internal sealed partial class CalendarFeed
         }
     }
 
-    private const string OutlookId = "outlook";
-
     private bool InTab => model.Layout.Tabs.Any(t => t.Widgets.Contains(Kind));
 
     /// <summary>Once at start: read the calendars if the widget is in a tab and has some.</summary>
     public void Start()
     {
-        if (MicrosoftAccount.Shared is { } account)
-        {
-            account.Changed += OnAccountChanged;
-        }
         if (InTab && HasSource)
         {
             Fetch();
@@ -141,31 +121,15 @@ internal sealed partial class CalendarFeed
         }
     }
 
-    /// <summary>Every event of one day, ended ones too: from memory, or for Outlook read now if that day isn't loaded.</summary>
+    /// <summary>Every event of one day, ended ones too, from the calendars in memory.</summary>
     public async Task<IReadOnlyList<CalendarOccurrence>> DayAsync(DateOnly day)
     {
         var local = TimeZoneInfo.Local;
         var (from, to) = CalendarDays.Window(day, local);
-        if (UsesOutlook && outlookLoaded && !outlook.Covers(from, to))
-        {
-            // The whole month around it, so the next days the strip shows are there too.
-            var month = new DateOnly(day.Year, day.Month, 1);
-            var (monthFrom, _) = CalendarDays.Window(month, local);
-            var (_, monthTo) = CalendarDays.Window(month.AddMonths(1).AddDays(-1), local);
-            try
-            {
-                await outlook.LoadAsync(monthFrom, monthTo, local);
-            }
-            catch (Exception e)
-            {
-                Log.Write($"outlook day failed: {e.GetType().Name}");
-            }
-        }
         var calendars = ics.ToList();
         var sources = ReadSources;
-        var outlookEvents = UsesOutlook && outlook.Covers(from, to) ? outlook.Events(from, to).ToList() : [];
         return await Task.Run(() => CalendarDays.Merge(
-            calendars.Select(c => Colored(c.Value.Occurrences(from, to, local), sources, c.Key)).Append(outlookEvents)));
+            calendars.Select(c => Colored(c.Value.Occurrences(from, to, local), sources, c.Key))));
     }
 
     /// <summary>The list again if the day turned since it was worked out (the widget asks at its timer).</summary>
@@ -183,30 +147,11 @@ internal sealed partial class CalendarFeed
         generation++;
         fetching = false;
         ics.Clear();
-        outlook.Clear();
-        outlookLoaded = false;
         failedSources.Clear();
         Upcoming = [];
         fetchedAt = null;
         failedAt = null;
         reminder.Update(null, 0);
-    }
-
-    private void OnAccountChanged()
-    {
-        if (!UsesOutlook && outlookLoaded)
-        {
-            // Disconnected: the account's events go with it.
-            outlook.Clear();
-            outlookLoaded = false;
-            failedSources.Remove(OutlookId);
-            RefreshUpcoming();
-            Changed?.Invoke();
-        }
-        else if (UsesOutlook && !outlookLoaded && InTab)
-        {
-            Fetch();
-        }
     }
 
     private void OnModelChanged(ModelChange what)

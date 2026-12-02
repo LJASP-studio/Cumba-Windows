@@ -181,7 +181,7 @@ internal sealed class SettingsWindow : Window
             "permissions" => new PageInfo(key, "", Color.FromArgb(255, 0x34, 0xC7, 0x59), strings["Permissions"],
                 strings["win-permissions-summary"]),
             _ => new PageInfo(key, "", Color.FromArgb(255, 0x8E, 0x8E, 0x93), strings["General"],
-                strings["win-general-summary"]),
+                strings["win-general-summary-2"]),
         };
     }
 

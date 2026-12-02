@@ -53,7 +53,7 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 
 ## Widgets
 
-- **Not on Windows:** Notes and To-dos. On the Mac they use Apple Notes and Reminders; their Windows counterparts can only be reached by signing in to a Microsoft account, and Cumba asks for no account.
+- **To-dos** and **Notes** are Cumba's own, kept on this PC in `%LOCALAPPDATA%\Cumba` (`todos.json`, `notes.json`). On the Mac they show Apple Reminders and Apple Notes; their Windows counterparts can only be reached by signing in to a Microsoft account, and Cumba asks for no account. They work as the Mac's widgets do: Enter adds a to-do, a ticked one shows checked for a moment and leaves the list, a note's first line is its title. A right-click on a to-do or a note deletes it (the Mac opens Reminders or Notes for that). Ticked-off to-dos stay in the file for 30 days. A file Cumba can't read is set aside with `.damaged` and the time in its name, never written over.
 - **Calendar** reads your calendar's secret ICS address (Outlook.com and Google Calendar both offer one) instead of the Mac's Calendar app: Windows' own calendar is open only to Store-packaged apps. It shows today's and tomorrow's events and a reminder beside the notch before a meeting, with Join for video call links (Teams, Zoom, Meet and others). The address is kept in Windows Credential Manager (as "Cumba Calendar"), not in `settings.json`.
 - **Weather** uses Windows' location service, rounded to about 10 km, or a city you choose. The forecast comes from Open-Meteo as on the Mac; city search also uses Open-Meteo instead of Apple Maps.
 - **Lyrics** is a Windows-only widget: synced lyrics from LRCLIB for the song the Media widget shows.

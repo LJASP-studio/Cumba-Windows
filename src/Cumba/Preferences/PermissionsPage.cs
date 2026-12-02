@@ -27,8 +27,7 @@ internal sealed class PermissionsPage(AppModel model, PageInfo info) : SettingsP
         column.Children.Add(intro);
         column.Children.Add(SettingsUi.Stack(
             SettingsUi.Card(L("Location"), LocationControl(), L("Weather widget: the weather where you are, rounded to about 10 km")),
-            SettingsUi.Card(L("Camera"), CameraControl(), L("Mirror widget, only while the panel shows it")),
-            AccountCards.Build(Model, [], null, RebuildFocusing)));
+            SettingsUi.Card(L("Camera"), CameraControl(), L("Mirror widget, only while the panel shows it"))));
     }
 
     public override void OnShown()

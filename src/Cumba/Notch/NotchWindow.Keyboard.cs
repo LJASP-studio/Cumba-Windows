@@ -39,6 +39,7 @@ internal sealed partial class NotchWindow
             return;
         }
         hasKeyboard = false;
+        ParkFocus();
         SetActivatable(false);
         var given = Native.GetForegroundWindow() == hwnd && keyboardOwner != IntPtr.Zero
             && Native.SetForegroundWindow(keyboardOwner);
@@ -67,8 +68,12 @@ internal sealed partial class NotchWindow
         }
         hasKeyboard = false;
         keyboardOwner = IntPtr.Zero;
+        ParkFocus();
         SetActivatable(false);
     }
+
+    /// <summary>Without the keyboard no field keeps a blinking caret.</summary>
+    private void ParkFocus() => focusPark.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
 
     private void SetActivatable(bool activatable)
     {

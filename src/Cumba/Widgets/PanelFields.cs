@@ -40,6 +40,15 @@ internal static class PanelFields
         box.Resources["TextControlBorderThemeThicknessFocused"] = new Thickness(0);
         AutomationProperties.SetAutomationId(box, automationId);
         AutomationProperties.SetName(box, placeholder);
+        // Windows hands focus to a field when the panel's pages are built again; without the
+        // keyboard that only shows a caret where typing doesn't go, so the field lets it go.
+        box.GotFocus += (_, _) => box.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!panel.HasKeyboard() && box.FocusState != FocusState.Unfocused)
+            {
+                panel.ParkFocus();
+            }
+        });
         box.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) =>
         {
             panel.WantKeyboard();
