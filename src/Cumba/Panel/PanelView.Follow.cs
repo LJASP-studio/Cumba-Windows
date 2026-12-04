@@ -29,14 +29,40 @@ internal sealed partial class PanelView
         pagerSize = compositor.CreatePropertySet();
         pagerSize.InsertScalar("W", (float)pager.ActualWidth);
         pagerSize.InsertScalar("H", (float)pager.ActualHeight);
+        pagerSize.InsertScalar("E", 0);
         var rect = compositor.CreateRectangleGeometry();
         var size = compositor.CreateExpressionAnimation(
-            $"Vector2(Max(0, g.W - 2 * {ShapeMotion.FollowX}), Max(0, g.H + {ShapeMotion.FollowY}))");
+            $"Vector2(Max(0, g.W - 2 * g.E * {ShapeMotion.FollowX}), Max(0, g.H + {ShapeMotion.FollowY}))");
         size.SetReferenceParameter("g", pagerSize);
         size.SetReferenceParameter("p", motion.Properties);
         rect.StartAnimation("Size", size);
         pager.Clip = null;
         ElementCompositionPreview.GetElementVisual(pager).Clip = compositor.CreateGeometricClip(rect);
+    }
+
+    /// <summary>
+    /// Whether the pages show out to the shape's right edge while it narrows (E). During a
+    /// slide that keeps the outgoing page whole; without one, that strip showed the next tab's
+    /// widgets for a moment, so it is on only for the slide's length.
+    /// </summary>
+    private void ReachShape(bool sliding)
+    {
+        if (pagerSize is not { } size)
+        {
+            return;
+        }
+        size.StopAnimation("E");
+        if (!sliding)
+        {
+            size.InsertScalar("E", 0);
+            return;
+        }
+        var reach = size.Compositor.CreateScalarKeyFrameAnimation();
+        reach.InsertKeyFrame(0, 1);
+        reach.InsertKeyFrame(0.99f, 1);
+        reach.InsertKeyFrame(1, 0);
+        reach.Duration = SlideTime;
+        size.StartAnimation("E", reach);
     }
 
     /// <summary>Only the open page shows: the strip's other pages stay outside the pager.</summary>

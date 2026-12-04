@@ -51,6 +51,7 @@ internal sealed partial class PanelView
         {
             SetStrip(x);
             stripTarget = x;
+            ReachShape(sliding: false);
             return;
         }
         // A width or height update during the slide asks again; starting over would drag it out.
@@ -59,6 +60,7 @@ internal sealed partial class PanelView
             return;
         }
         stripTarget = x;
+        ReachShape(sliding: true);
         var compositor = stripVisual.Compositor;
         var slide = compositor.CreateScalarKeyFrameAnimation();
         slide.InsertKeyFrame(1, x, compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0.9f), new Vector2(0.3f, 1)));
