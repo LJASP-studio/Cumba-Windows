@@ -5,9 +5,9 @@ using Windows.Foundation;
 namespace Cumba.NotchPanel;
 
 /// <summary>
-/// Holds the strip of pages at its full width without XAML's layout clip, which would cut
-/// the strip at the pager's new width while the shape is still springing there. The pager's
-/// composition clip (PanelView.Follow) decides what shows instead.
+/// Holds the tab pages on top of one another, each at its full width, without XAML's layout
+/// clip, which would cut a page at the pager's new width while the shape is still moving
+/// there. The pager's composition clip (PanelView.Follow) decides what shows instead.
 /// </summary>
 internal sealed class PageTrack : Panel
 {

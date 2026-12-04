@@ -35,12 +35,12 @@ internal sealed partial class PanelView : Grid
         Background = new SolidColorBrush(Windows.UI.Color.FromArgb(31, 0xFF, 0x9F, 0x0A)),
         Visibility = Visibility.Collapsed,
     };
-    private readonly StackPanel strip = new() { Orientation = Orientation.Horizontal };
+    /// <summary>The tab pages, on top of one another (PanelView.Pages).</summary>
+    private readonly PageTrack track = new();
     private readonly InPanelTabBar topBar;
     private readonly InPanelTabBar bottomBar;
     private readonly PanelButton pin;
     private readonly FontIcon pinIcon = new() { FontFamily = new FontFamily(SymbolMap.FontFamily) };
-    private readonly Visual stripVisual;
     private readonly List<FrameworkElement> pageElements = [];
     private IReadOnlyList<double> pageWidths = [];
     private bool isOpen;
@@ -87,7 +87,7 @@ internal sealed partial class PanelView : Grid
         ContentLayer.Children.Add(band);
 
         pager.Margin = new Thickness(0, 8, 0, 0);
-        pager.Children.Add(new PageTrack { Children = { strip } });
+        pager.Children.Add(track);
         pager.SizeChanged += (_, e) => ClipPager(e.NewSize);
         SetRow(pager, 1);
         ContentLayer.Children.Add(pager);
@@ -100,8 +100,6 @@ internal sealed partial class PanelView : Grid
         SetRow(bottomBar, 2);
         ContentLayer.Children.Add(bottomBar);
 
-        stripVisual = ElementCompositionPreview.GetElementVisual(strip);
-        stripPosition = FollowPosition(strip, stripVisual);
         tabs.Changed += animated =>
         {
             ShowPage(animated);
@@ -148,13 +146,7 @@ internal sealed partial class PanelView : Grid
         SetPinned(pin.IsSelected);
 
         pageWidths = widths;
-        strip.Children.Clear();
-        pageElements.Clear();
-        foreach (var page in pages.Build(tabs.Tabs, newLook, widths))
-        {
-            strip.Children.Add(page);
-            pageElements.Add(page);
-        }
+        SetPages(pages.Build(tabs.Tabs, newLook, widths));
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(false);
         UpdateOnScreen();
@@ -196,7 +188,7 @@ internal sealed partial class PanelView : Grid
 
     /// <summary>
     /// A new width for the open panel (another tab, a mode, a request): the pages take their
-    /// tabs' widths and the strip slides to the open one.
+    /// tabs' widths and the open one slides in.
     /// </summary>
     public void Resize(NotchGeometry geometry, IReadOnlyList<double> widths, bool animated)
     {
