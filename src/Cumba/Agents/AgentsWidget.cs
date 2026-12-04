@@ -65,6 +65,9 @@ internal sealed class AgentsWidget : PanelWidget
         if (isDirty)
         {
             Render();
+            // The panel sized itself for what was drawn before; a request that came while it
+            // was shut may need more room (its note was cut off below).
+            PreferredHeightMayHaveChanged();
         }
         // Back on screen: a waiting request's buttons wait their moment again.
         card?.Rearm();
