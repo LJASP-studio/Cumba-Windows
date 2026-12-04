@@ -59,7 +59,8 @@ internal sealed class KeepAwakeWidget : PanelWidget
         var brown = new Microsoft.UI.Xaml.Media.SolidColorBrush(Info.Color);
         status = SmallWidgetParts.Tabular(Text(22, semibold: true));
         onGroup = new StackPanel { Spacing = 8 };
-        onGroup.Children.Add(status);
+        // One unit is narrow: "1:59:59" at a large text size gets smaller rather than cut off.
+        onGroup.Children.Add(new Viewbox { Child = status, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
         onGroup.Children.Add(SmallWidgetParts.TextButton(look, strings["Turn Off"], keepAwake.TurnOff));
         var moon = SmallWidgetParts.Icon(look, SmallWidgetGlyphs.Moon, 17, look.Secondary);
         moon.HorizontalAlignment = HorizontalAlignment.Left;

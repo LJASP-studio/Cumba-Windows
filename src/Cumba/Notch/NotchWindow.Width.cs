@@ -82,13 +82,16 @@ internal sealed partial class NotchWindow
         var resized = next.OpenSize != geometry.OpenSize;
         geometry = next;
         var open = geometry.ShapeRect(NotchState.Expanded);
-        motion.SetCanvas((float)geometry.CanvasSize.Width, (float)geometry.CanvasSize.Height, (float)open.X);
+        motion.SetCanvas((float)geometry.CanvasSize.Width, (float)geometry.CanvasSize.Height, (float)open.X, (float)open.Height);
         panel.Margin = new Thickness(open.X, 0, 0, 0);
         panel.Resize(geometry, PageWidths(), animate);
         // A closing or opening panel keeps its own spring.
         if (resized && shown.IsOpen() && !opening)
         {
-            MoveShape(ResizeSpring, jump: !animate);
+            // The laid-out panel takes its new size at once; its content rides the shape, which
+            // moves along the pages' slide so its edges keep pace with them.
+            motion.FollowResize(true);
+            MoveShape(ResizeSpring, jump: !animate, slide: true);
         }
     }
 

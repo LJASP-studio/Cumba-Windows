@@ -101,7 +101,7 @@ internal sealed partial class NotchWindow
         geometry = next;
         var canvas = geometry.CanvasSize;
         var open = geometry.ShapeRect(NotchState.Expanded);
-        motion.SetCanvas((float)canvas.Width, (float)canvas.Height, (float)open.X);
+        motion.SetCanvas((float)canvas.Width, (float)canvas.Height, (float)open.X, (float)open.Height);
         decor.ShapeHost.Width = decor.EdgeHost.Width = canvas.Width;
         decor.ShapeHost.Height = decor.EdgeHost.Height = canvas.Height;
         panel.Margin = new Thickness(open.X, 0, 0, 0);
@@ -133,6 +133,8 @@ internal sealed partial class NotchWindow
             UpdatePeek(animate);
             return;
         }
+        // Opening and closing keep the content where it is laid out; it fades and scales instead.
+        motion.FollowResize(false);
         if (target.IsOpen() && !wasOpen)
         {
             // Opening the panel ends the greeting, as on the Mac.
@@ -154,7 +156,8 @@ internal sealed partial class NotchWindow
         Log.Write($"state {target}");
     }
 
-    private void MoveShape(ThemeSpring spring, bool jump)
+    /// <param name="slide">Along the tab pages' slide instead of the spring (another tab's size).</param>
+    private void MoveShape(ThemeSpring spring, bool jump, bool slide = false)
     {
         var greets = ShowsGreeting;
         var size = greets ? geometry.GreetingSize : geometry.ShapeSize(shown);
@@ -163,6 +166,12 @@ internal sealed partial class NotchWindow
         if (jump)
         {
             motion.Jump((float)size.Width, (float)size.Height, (float)top, (float)bottom);
+            UpdateRegion();
+            return;
+        }
+        if (slide)
+        {
+            motion.SlideTo((float)size.Width, (float)size.Height, (float)top, (float)bottom, OnSettled);
             UpdateRegion();
             return;
         }

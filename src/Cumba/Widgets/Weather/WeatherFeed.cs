@@ -63,7 +63,13 @@ internal sealed class WeatherFeed
         {
             return;
         }
-        Access = WeatherLocation.Access(model);
+        var access = WeatherLocation.Access(model);
+        if (access != Access)
+        {
+            Access = access;
+            // Drawn before the access was known: the loading place, not the setup buttons.
+            Changed?.Invoke();
+        }
         var now = DateTimeOffset.Now;
         if (loading || WeatherRules.IsFresh(fetchedAt, now) || (failedAt is { } failed && now - failed < RetryAfterFailure && now >= failed))
         {

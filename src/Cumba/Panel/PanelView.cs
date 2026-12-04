@@ -35,12 +35,12 @@ internal sealed partial class PanelView : Grid
         Background = new SolidColorBrush(Windows.UI.Color.FromArgb(31, 0xFF, 0x9F, 0x0A)),
         Visibility = Visibility.Collapsed,
     };
-    private readonly StackPanel strip = new() { Orientation = Orientation.Horizontal };
+    /// <summary>The tab pages, on top of one another (PanelView.Pages).</summary>
+    private readonly PageTrack track = new();
     private readonly InPanelTabBar topBar;
     private readonly InPanelTabBar bottomBar;
     private readonly PanelButton pin;
     private readonly FontIcon pinIcon = new() { FontFamily = new FontFamily(SymbolMap.FontFamily) };
-    private readonly Visual stripVisual;
     private readonly List<FrameworkElement> pageElements = [];
     private IReadOnlyList<double> pageWidths = [];
     private bool isOpen;
@@ -87,8 +87,8 @@ internal sealed partial class PanelView : Grid
         ContentLayer.Children.Add(band);
 
         pager.Margin = new Thickness(0, 8, 0, 0);
-        pager.Children.Add(strip);
-        pager.SizeChanged += (_, e) => pager.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        pager.Children.Add(track);
+        pager.SizeChanged += (_, e) => ClipPager(e.NewSize);
         SetRow(pager, 1);
         ContentLayer.Children.Add(pager);
         SetRow(modeHost, 1);
@@ -100,8 +100,6 @@ internal sealed partial class PanelView : Grid
         SetRow(bottomBar, 2);
         ContentLayer.Children.Add(bottomBar);
 
-        ElementCompositionPreview.SetIsTranslationEnabled(strip, true);
-        stripVisual = ElementCompositionPreview.GetElementVisual(strip);
         tabs.Changed += animated =>
         {
             ShowPage(animated);
@@ -148,13 +146,7 @@ internal sealed partial class PanelView : Grid
         SetPinned(pin.IsSelected);
 
         pageWidths = widths;
-        strip.Children.Clear();
-        pageElements.Clear();
-        foreach (var page in pages.Build(tabs.Tabs, newLook, widths))
-        {
-            strip.Children.Add(page);
-            pageElements.Add(page);
-        }
+        SetPages(pages.Build(tabs.Tabs, newLook, widths));
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(false);
         UpdateOnScreen();
@@ -196,7 +188,7 @@ internal sealed partial class PanelView : Grid
 
     /// <summary>
     /// A new width for the open panel (another tab, a mode, a request): the pages take their
-    /// tabs' widths and the strip slides to the open one.
+    /// tabs' widths and the open one slides in.
     /// </summary>
     public void Resize(NotchGeometry geometry, IReadOnlyList<double> widths, bool animated)
     {
@@ -209,17 +201,6 @@ internal sealed partial class PanelView : Grid
         }
         PanelScenery.Fill(SceneryLayer, model, geometry);
         ShowPage(animated);
-    }
-
-    /// <summary>Where a page starts in the strip: the widths of the pages before it.</summary>
-    private double PageOffset(int index)
-    {
-        var offset = 0.0;
-        for (var i = 0; i < index && i < pageWidths.Count; i++)
-        {
-            offset += pageWidths[i];
-        }
-        return offset;
     }
 
     /// <summary>Shows an agent's request in place of the open tab, or the tab again for null.</summary>
@@ -283,45 +264,4 @@ internal sealed partial class PanelView : Grid
     private void UpdateOnScreen() =>
         pages.SetOnScreen(isOpen, tabs.Current?.Id);
 
-    private void ShowPage(bool animated)
-    {
-        var x = (float)-PageOffset(tabs.Index);
-        stripVisual.StopAnimation("Translation.X");
-        if (!animated)
-        {
-            stripVisual.Properties.InsertVector3("Translation", new Vector3(x, 0, 0));
-            return;
-        }
-        var spring = stripVisual.Compositor.CreateSpringScalarAnimation();
-        spring.FinalValue = x;
-        spring.Period = TimeSpan.FromSeconds(0.35);
-        spring.DampingRatio = 0.86f;
-        stripVisual.StartAnimation("Translation.X", spring);
-    }
-
-    /// <summary>The pages follow the fingers during a sideways swipe; past the ends they resist.</summary>
-    public void Drag(double travel)
-    {
-        var count = tabs.Tabs.Count;
-        var offset = travel;
-        if ((tabs.Index == 0 && travel > 0) || (tabs.Index >= count - 1 && travel < 0))
-        {
-            offset = travel * 0.3;
-        }
-        stripVisual.StopAnimation("Translation.X");
-        stripVisual.Properties.InsertVector3("Translation", new Vector3((float)(-PageOffset(tabs.Index) + offset), 0, 0));
-    }
-
-    /// <summary>Lets go of a swipe: on to the next or previous tab, or back.</summary>
-    public void EndDrag(int? step)
-    {
-        if (step is { } s && tabs.Index + s >= 0 && tabs.Index + s < tabs.Tabs.Count)
-        {
-            tabs.SelectIndex(tabs.Index + s, animated: true);
-        }
-        else
-        {
-            ShowPage(true);
-        }
-    }
 }

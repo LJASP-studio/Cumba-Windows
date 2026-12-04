@@ -139,7 +139,13 @@ internal sealed partial class NotchWindow : Window
         edge = new NotchEdge(motion);
         ElementCompositionPreview.SetElementChildVisual(decor.ShapeHost, fill.Root);
         ElementCompositionPreview.SetElementChildVisual(decor.EdgeHost, edge.Root);
-        ElementCompositionPreview.GetElementVisual(panel).Clip = compositor.CreateGeometricClip(motion.Body("p.PX"));
+        // The panel follows the shape's left edge while it springs to another tab's width, so
+        // its clip, in the panel's own space, moves back by the same amount.
+        var panelVisual = ElementCompositionPreview.GetElementVisual(panel);
+        panelVisual.Clip = compositor.CreateGeometricClip(motion.Body($"p.PX + {ShapeMotion.FollowX}"));
+        ElementCompositionPreview.SetIsTranslationEnabled(panel, true);
+        motion.Bind(panelVisual, "Translation", $"Vector3({ShapeMotion.FollowX}, 0, 0)");
+        panel.FollowShape(motion);
         contentVisual = ElementCompositionPreview.GetElementVisual(panel.ContentLayer);
         sceneryVisual = ElementCompositionPreview.GetElementVisual(panel.SceneryLayer);
         ElementCompositionPreview.SetIsTranslationEnabled(tabBar, true);

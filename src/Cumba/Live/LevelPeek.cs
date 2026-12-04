@@ -100,7 +100,9 @@ internal sealed class LevelPeek : PeekContent
         {
             gradient.ColorStops.Add(compositor.CreateColorGradientStop(i / (float)(colors.Count - 1), colors[i]));
         }
-        var end = compositor.CreateExpressionAnimation($"Vector2(Max(fill.Size.X, 1), {BarHeight / 2})");
+        // Invariant: under a comma-decimal language (tr, es, fr) 3.5 would print as "3,5" and break the expression.
+        var end = compositor.CreateExpressionAnimation(
+            string.Create(CultureInfo.InvariantCulture, $"Vector2(Max(fill.Size.X, 1), {BarHeight / 2})"));
         end.SetReferenceParameter("fill", fillGeometry);
         gradient.StartAnimation("EndPoint", end);
         return gradient;

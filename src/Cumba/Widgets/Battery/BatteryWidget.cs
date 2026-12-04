@@ -35,6 +35,9 @@ internal sealed class BatteryWidget : PanelWidget
 
     public override void Close() => battery.Changed -= Render;
 
+    /// <summary>A time left that wraps to a second line makes the panel a little taller rather than get cut off.</summary>
+    public override double? PreferredContentHeight(double width) => NaturalHeight(width);
+
     /// <summary>Built again on each change: the battery changes a few times an hour at most.</summary>
     protected override void Render()
     {
@@ -42,6 +45,7 @@ internal sealed class BatteryWidget : PanelWidget
         {
             return;
         }
+        PreferredHeightMayHaveChanged();
         var look = Look;
         Children.Clear();
         var green = SmallWidgetParts.ColorBrush(ThemeLook.SystemGreen);
@@ -59,7 +63,8 @@ internal sealed class BatteryWidget : PanelWidget
                 AutomationProperties.SetAccessibilityView(bolt, AccessibilityView.Raw);
                 charge.Children.Add(bolt);
             }
-            stack.Children.Add(charge);
+            // "%100" and its bolt don't fit one unit at a large text size: smaller rather than "%10".
+            stack.Children.Add(new Viewbox { Child = charge, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
 
             var level = SmallWidgetParts.Icon(
                 look, SmallWidgetGlyphs.Battery(BatteryRules.Symbol(reading)), 17,
@@ -71,7 +76,11 @@ internal sealed class BatteryWidget : PanelWidget
             if (reading.Remaining is { } remaining)
             {
                 var time = DurationText.Abbreviated(remaining, strings.Language);
-                stack.Children.Add(Text(PanelLook.Caption, look.Secondary).With(strings.Format(reading.IsCharging ? "%@ to full" : "%@ left", time)));
+                var left = Text(PanelLook.Caption, look.Secondary).With(strings.Format(reading.IsCharging ? "%@ to full" : "%@ left", time));
+                // One unit is narrow: "Dolmasına 1 sa 25 dk" takes two lines rather than losing the time.
+                left.TextWrapping = TextWrapping.WrapWholeWords;
+                left.MaxLines = 2;
+                stack.Children.Add(left);
             }
         }
         else if (battery.HasRead)
