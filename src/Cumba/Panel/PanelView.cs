@@ -100,8 +100,8 @@ internal sealed partial class PanelView : Grid
         SetRow(bottomBar, 2);
         ContentLayer.Children.Add(bottomBar);
 
-        ElementCompositionPreview.SetIsTranslationEnabled(strip, true);
         stripVisual = ElementCompositionPreview.GetElementVisual(strip);
+        stripPosition = FollowPosition(strip, stripVisual);
         tabs.Changed += animated =>
         {
             ShowPage(animated);
@@ -211,17 +211,6 @@ internal sealed partial class PanelView : Grid
         ShowPage(animated);
     }
 
-    /// <summary>Where a page starts in the strip: the widths of the pages before it.</summary>
-    private double PageOffset(int index)
-    {
-        var offset = 0.0;
-        for (var i = 0; i < index && i < pageWidths.Count; i++)
-        {
-            offset += pageWidths[i];
-        }
-        return offset;
-    }
-
     /// <summary>Shows an agent's request in place of the open tab, or the tab again for null.</summary>
     public void ShowBanner(UIElement? card)
     {
@@ -283,45 +272,4 @@ internal sealed partial class PanelView : Grid
     private void UpdateOnScreen() =>
         pages.SetOnScreen(isOpen, tabs.Current?.Id);
 
-    private void ShowPage(bool animated)
-    {
-        var x = (float)-PageOffset(tabs.Index);
-        stripVisual.StopAnimation("Translation.X");
-        if (!animated)
-        {
-            stripVisual.Properties.InsertVector3("Translation", new Vector3(x, 0, 0));
-            return;
-        }
-        var spring = stripVisual.Compositor.CreateSpringScalarAnimation();
-        spring.FinalValue = x;
-        spring.Period = TimeSpan.FromSeconds(0.35);
-        spring.DampingRatio = 0.86f;
-        stripVisual.StartAnimation("Translation.X", spring);
-    }
-
-    /// <summary>The pages follow the fingers during a sideways swipe; past the ends they resist.</summary>
-    public void Drag(double travel)
-    {
-        var count = tabs.Tabs.Count;
-        var offset = travel;
-        if ((tabs.Index == 0 && travel > 0) || (tabs.Index >= count - 1 && travel < 0))
-        {
-            offset = travel * 0.3;
-        }
-        stripVisual.StopAnimation("Translation.X");
-        stripVisual.Properties.InsertVector3("Translation", new Vector3((float)(-PageOffset(tabs.Index) + offset), 0, 0));
-    }
-
-    /// <summary>Lets go of a swipe: on to the next or previous tab, or back.</summary>
-    public void EndDrag(int? step)
-    {
-        if (step is { } s && tabs.Index + s >= 0 && tabs.Index + s < tabs.Tabs.Count)
-        {
-            tabs.SelectIndex(tabs.Index + s, animated: true);
-        }
-        else
-        {
-            ShowPage(true);
-        }
-    }
 }
