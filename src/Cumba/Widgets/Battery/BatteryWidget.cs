@@ -71,7 +71,11 @@ internal sealed class BatteryWidget : PanelWidget
             if (reading.Remaining is { } remaining)
             {
                 var time = DurationText.Abbreviated(remaining, strings.Language);
-                stack.Children.Add(Text(PanelLook.Caption, look.Secondary).With(strings.Format(reading.IsCharging ? "%@ to full" : "%@ left", time)));
+                var left = Text(PanelLook.Caption, look.Secondary).With(strings.Format(reading.IsCharging ? "%@ to full" : "%@ left", time));
+                // One unit is narrow: "Dolmasına 1 sa 25 dk" takes two lines rather than losing the time.
+                left.TextWrapping = TextWrapping.WrapWholeWords;
+                left.MaxLines = 2;
+                stack.Children.Add(left);
             }
         }
         else if (battery.HasRead)
