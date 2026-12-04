@@ -35,6 +35,9 @@ internal sealed class BatteryWidget : PanelWidget
 
     public override void Close() => battery.Changed -= Render;
 
+    /// <summary>A time left that wraps to a second line makes the panel a little taller rather than get cut off.</summary>
+    public override double? PreferredContentHeight(double width) => NaturalHeight(width);
+
     /// <summary>Built again on each change: the battery changes a few times an hour at most.</summary>
     protected override void Render()
     {
@@ -42,6 +45,7 @@ internal sealed class BatteryWidget : PanelWidget
         {
             return;
         }
+        PreferredHeightMayHaveChanged();
         var look = Look;
         Children.Clear();
         var green = SmallWidgetParts.ColorBrush(ThemeLook.SystemGreen);
