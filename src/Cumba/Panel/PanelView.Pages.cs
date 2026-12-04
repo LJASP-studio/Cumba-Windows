@@ -74,16 +74,27 @@ internal sealed partial class PanelView
         stripPosition.InsertScalar("X", x);
     }
 
-    /// <summary>The pages follow the fingers during a sideways swipe; past the ends they resist.</summary>
+    /// <summary>
+    /// The pages follow the fingers during a sideways swipe; past the ends they resist, and
+    /// they go no further than the next page: a touchpad keeps scrolling for a while after the
+    /// fingers lift, which carried the strip across several tabs before it settled on one.
+    /// </summary>
     public void Drag(double travel)
     {
-        var count = tabs.Tabs.Count;
+        var index = tabs.Index;
+        var toNext = travel < 0;
         var offset = travel;
-        if ((tabs.Index == 0 && travel > 0) || (tabs.Index >= count - 1 && travel < 0))
+        if ((index == 0 && !toNext) || (index >= tabs.Tabs.Count - 1 && toNext))
         {
             offset = travel * 0.3;
         }
-        SetStrip((float)(-PageOffset(tabs.Index) + offset));
+        else
+        {
+            var neighbor = toNext ? index : index - 1;
+            var limit = neighbor >= 0 && neighbor < pageWidths.Count ? pageWidths[neighbor] : 0;
+            offset = Math.Clamp(offset, -limit, limit);
+        }
+        SetStrip((float)(-PageOffset(index) + offset));
         stripTarget = null;
     }
 
