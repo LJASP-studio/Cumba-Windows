@@ -63,7 +63,8 @@ internal sealed class BatteryWidget : PanelWidget
                 AutomationProperties.SetAccessibilityView(bolt, AccessibilityView.Raw);
                 charge.Children.Add(bolt);
             }
-            stack.Children.Add(charge);
+            // "%100" and its bolt don't fit one unit at a large text size: smaller rather than "%10".
+            stack.Children.Add(new Viewbox { Child = charge, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
 
             var level = SmallWidgetParts.Icon(
                 look, SmallWidgetGlyphs.Battery(BatteryRules.Symbol(reading)), 17,
