@@ -61,7 +61,7 @@ internal sealed partial class PanelView
         reach.InsertKeyFrame(0, 1);
         reach.InsertKeyFrame(0.99f, 1);
         reach.InsertKeyFrame(1, 0);
-        reach.Duration = SlideTime;
+        reach.Duration = ShapeMotion.SlideTime;
         size.StartAnimation("E", reach);
     }
 

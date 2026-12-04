@@ -88,11 +88,10 @@ internal sealed partial class NotchWindow
         // A closing or opening panel keeps its own spring.
         if (resized && shown.IsOpen() && !opening)
         {
-            // The laid-out panel takes its new size at once; its content rides the shape's spring.
-            // With animation effects off the shape does too, as on the Mac: a short ease here
-            // carried the content sideways with the shape's edge, which read as a slide.
+            // The laid-out panel takes its new size at once; its content rides the shape, which
+            // moves along the pages' slide so its edges keep pace with them.
             motion.FollowResize(true);
-            MoveShape(ResizeSpring, jump: !animate || !model.Look.AnimationsEnabled);
+            MoveShape(ResizeSpring, jump: !animate, slide: true);
         }
     }
 

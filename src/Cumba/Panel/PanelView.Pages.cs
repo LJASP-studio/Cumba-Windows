@@ -1,4 +1,4 @@
-using System.Numerics;
+using Cumba.Notch;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
@@ -10,13 +10,11 @@ namespace Cumba.NotchPanel;
 /// set that the strip's translation follows, so a new slide starts where the strip is, even
 /// mid-slide. (Stopping an animation on "Translation.X" itself sent the strip back to its
 /// last set place first, so every switch swept across the tabs from there.) The slide is a
-/// timed ease: the compositor's spring took over two seconds to come to rest here.
+/// timed ease, the shape's own (<see cref="ShapeMotion.SlideTime"/>): the compositor's spring
+/// took over two seconds to come to rest here.
 /// </summary>
 internal sealed partial class PanelView
 {
-    /// <summary>About as long as the Mac's spring (response 0.35, damping 0.86) takes to come to rest.</summary>
-    private static readonly TimeSpan SlideTime = TimeSpan.FromSeconds(0.4);
-
     private readonly CompositionPropertySet stripPosition;
     /// <summary>Where the strip is heading; null while a swipe holds it.</summary>
     private float? stripTarget;
@@ -46,8 +44,9 @@ internal sealed partial class PanelView
     private void ShowPage(bool animated)
     {
         var x = (float)-PageOffset(tabs.Index);
-        // As on the Mac, with Windows' animation effects off the open tab changes at once.
-        if (!animated || !model.Look.AnimationsEnabled)
+        // The pages slide even with Windows' animation effects off, unlike the Mac with Reduce
+        // Motion: the user found the change at once too abrupt (see docs/WINDOWS.md).
+        if (!animated)
         {
             SetStrip(x);
             stripTarget = x;
@@ -63,8 +62,8 @@ internal sealed partial class PanelView
         ReachShape(sliding: true);
         var compositor = stripVisual.Compositor;
         var slide = compositor.CreateScalarKeyFrameAnimation();
-        slide.InsertKeyFrame(1, x, compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0.9f), new Vector2(0.3f, 1)));
-        slide.Duration = SlideTime;
+        slide.InsertKeyFrame(1, x, compositor.CreateCubicBezierEasingFunction(ShapeMotion.SlideCurve.First, ShapeMotion.SlideCurve.Second));
+        slide.Duration = ShapeMotion.SlideTime;
         stripPosition.StartAnimation("X", slide);
     }
 

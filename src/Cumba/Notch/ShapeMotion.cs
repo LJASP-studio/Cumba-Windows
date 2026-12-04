@@ -71,19 +71,40 @@ internal sealed class ShapeMotion
         IsMoving = false;
     }
 
+    /// <summary>How long the tab pages slide, and the shape with them.</summary>
+    public static readonly TimeSpan SlideTime = TimeSpan.FromSeconds(0.4);
+
+    /// <summary>The slide's curve: quick at first, then a long settle, as the Mac's spring looks.</summary>
+    public static readonly (Vector2 First, Vector2 Second) SlideCurve = (new(0.2f, 0.9f), new(0.3f, 1));
+
     /// <summary>
     /// Springs the shape to a new size; null spring means a short ease (animation effects
     /// off). Calls back once it settles, unless another move replaced it.
     /// </summary>
-    public void MoveTo(float width, float height, float top, float bottom, ThemeSpring? spring, Action settled)
+    public void MoveTo(float width, float height, float top, float bottom, ThemeSpring? spring, Action settled) =>
+        Move(width, height, top, bottom, settled, (name, value) => Animate(name, value, spring));
+
+    /// <summary>To another tab's size along the pages' slide, so the shape's edges keep pace with them.</summary>
+    public void SlideTo(float width, float height, float top, float bottom, Action settled) =>
+        Move(width, height, top, bottom, settled, (name, value) => Properties.StartAnimation(name, Slide(value)));
+
+    public ScalarKeyFrameAnimation Slide(float value)
+    {
+        var animation = compositor.CreateScalarKeyFrameAnimation();
+        animation.InsertKeyFrame(1, value, compositor.CreateCubicBezierEasingFunction(SlideCurve.First, SlideCurve.Second));
+        animation.Duration = SlideTime;
+        return animation;
+    }
+
+    private void Move(float width, float height, float top, float bottom, Action settled, Action<string, float> start)
     {
         var mine = ++generation;
-        // Only the four springs go into the batch, so it completes when they settle.
+        // Only the four moves go into the batch, so it completes when they settle.
         var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
-        Animate("W", width, spring);
-        Animate("H", height, spring);
-        Animate("Top", top, spring);
-        Animate("Bottom", bottom, spring);
+        start("W", width);
+        start("H", height);
+        start("Top", top);
+        start("Bottom", bottom);
         IsMoving = true;
         batch.Completed += (_, _) =>
         {

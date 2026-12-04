@@ -9,6 +9,7 @@ Cumba for Windows follows the Mac app's spec (feature names, theme files, panel 
 - **All content.** WinUI treats a window's top 32 pixels as a title bar. The notch answers every hit test as content and skips the caption painting, so a press near the top edge never starts a window drag.
 - **Never takes focus.** The notch windows don't activate on click. The tray menu has to be in front while it is open, and so does the notch while a tab's name is typed in the panel (the Mac's panel becomes key only for text input too). Closing the menu, or Enter, Esc, Done or closing the panel, gives the keyboard back to the app that had it.
 - **Full screen.** "Hide in full screen apps" is on by default (off on the Mac): an always-on-top window over a borderless full-screen game can get in the way of how it draws.
+- **Tabs slide with animation effects off.** On the Mac, Reduce Motion changes the tab at once. On Windows the pages slide in 0.4 s and the shape eases with them even when Windows' "Animation effects" is off: on a PC with it off, the change at once read as too abrupt, and the setting is often off for speed rather than by choice. Cumba doesn't turn the Windows setting on; it would change every app. A two-finger swipe stops at the next tab, so a touchpad's coasting after the fingers lift doesn't carry the pages across several tabs.
 
 ## Themes
 

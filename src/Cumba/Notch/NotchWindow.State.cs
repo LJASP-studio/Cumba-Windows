@@ -156,7 +156,8 @@ internal sealed partial class NotchWindow
         Log.Write($"state {target}");
     }
 
-    private void MoveShape(ThemeSpring spring, bool jump)
+    /// <param name="slide">Along the tab pages' slide instead of the spring (another tab's size).</param>
+    private void MoveShape(ThemeSpring spring, bool jump, bool slide = false)
     {
         var greets = ShowsGreeting;
         var size = greets ? geometry.GreetingSize : geometry.ShapeSize(shown);
@@ -165,6 +166,12 @@ internal sealed partial class NotchWindow
         if (jump)
         {
             motion.Jump((float)size.Width, (float)size.Height, (float)top, (float)bottom);
+            UpdateRegion();
+            return;
+        }
+        if (slide)
+        {
+            motion.SlideTo((float)size.Width, (float)size.Height, (float)top, (float)bottom, OnSettled);
             UpdateRegion();
             return;
         }
