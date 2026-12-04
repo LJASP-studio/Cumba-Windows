@@ -1,8 +1,9 @@
 #!/bin/zsh
 # Build a trial package for an x64 PC: one folder, no installer, .NET and the Windows App SDK
 # inside, nothing to install on the target. Published in the VM from the local NuGet cache,
-# zipped there with tools/package/OKU.txt and copied to dist/ on this Mac. The zip stays local.
-# tools/vm/package-x64.sh  ->  dist/Cumba-<version>-win-x64.zip
+# zipped there with tools/package/OKU.txt and copied to paket/ and dist/ on this Mac. The zip
+# stays local; paket/ is where it is picked up to send to a test PC.
+# tools/vm/package-x64.sh  ->  paket/ and dist/Cumba-<version>-win-x64.zip
 set -e
 source "${0:A:h}/vm.sh"
 version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$REPO/Directory.Build.props")
@@ -27,7 +28,8 @@ vmps "Remove-Item $pkg\\$name.zip -ErrorAction SilentlyContinue
 tar.exe -a -c -f $pkg\\$name.zip -C $pkg Cumba
 'files=' + (Get-ChildItem $pkg\\Cumba -Recurse -File).Count + ' folder=' + [int]((Get-ChildItem $pkg\\Cumba -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) + 'MB zip=' + [int]((Get-Item $pkg\\$name.zip).Length / 1MB) + 'MB'"
 
-mkdir -p "$REPO/dist"
-utmctl file pull "$VM" "$pkg\\$name.zip" > "$REPO/dist/$name.zip"
-unzip -tq "$REPO/dist/$name.zip"
-ls -l "$REPO/dist/$name.zip"
+mkdir -p "$REPO/paket" "$REPO/dist"
+utmctl file pull "$VM" "$pkg\\$name.zip" > "$REPO/paket/$name.zip"
+unzip -tq "$REPO/paket/$name.zip"
+cp "$REPO/paket/$name.zip" "$REPO/dist/$name.zip"
+ls -l "$REPO/paket/$name.zip"

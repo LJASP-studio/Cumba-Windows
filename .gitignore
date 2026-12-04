@@ -14,3 +14,4 @@ results/
 
 # Trial packages built by tools/vm/package-x64.sh; they stay on this Mac.
 dist/
+paket/
