@@ -101,7 +101,7 @@ internal sealed partial class NotchWindow
         geometry = next;
         var canvas = geometry.CanvasSize;
         var open = geometry.ShapeRect(NotchState.Expanded);
-        motion.SetCanvas((float)canvas.Width, (float)canvas.Height, (float)open.X);
+        motion.SetCanvas((float)canvas.Width, (float)canvas.Height, (float)open.X, (float)open.Height);
         decor.ShapeHost.Width = decor.EdgeHost.Width = canvas.Width;
         decor.ShapeHost.Height = decor.EdgeHost.Height = canvas.Height;
         panel.Margin = new Thickness(open.X, 0, 0, 0);
@@ -133,6 +133,8 @@ internal sealed partial class NotchWindow
             UpdatePeek(animate);
             return;
         }
+        // Opening and closing keep the content where it is laid out; it fades and scales instead.
+        motion.FollowResize(false);
         if (target.IsOpen() && !wasOpen)
         {
             // Opening the panel ends the greeting, as on the Mac.

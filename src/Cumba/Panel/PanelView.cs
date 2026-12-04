@@ -87,8 +87,8 @@ internal sealed partial class PanelView : Grid
         ContentLayer.Children.Add(band);
 
         pager.Margin = new Thickness(0, 8, 0, 0);
-        pager.Children.Add(strip);
-        pager.SizeChanged += (_, e) => pager.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        pager.Children.Add(new PageTrack { Children = { strip } });
+        pager.SizeChanged += (_, e) => ClipPager(e.NewSize);
         SetRow(pager, 1);
         ContentLayer.Children.Add(pager);
         SetRow(modeHost, 1);

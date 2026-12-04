@@ -19,6 +19,13 @@ internal sealed class ShapeMotion
     public const string Top = "Max(0, Min(p.Top, Min(p.W / 4, p.H / 2)))";
     public static readonly string Bottom = $"Max(0, Min(p.Bottom, Min(p.W / 2 - {Top}, p.H - {Top})))";
 
+    /// <summary>
+    /// How far the shape's left edge and bottom are from the laid-out panel's while the open
+    /// panel springs to another size (R = 1); zero otherwise, and once the spring settles.
+    /// </summary>
+    public const string FollowX = "(p.R * ((p.CW - p.W) / 2 - p.PX))";
+    public const string FollowY = "(p.R * (p.H - p.PH))";
+
     private readonly Compositor compositor;
     private int generation;
 
@@ -26,7 +33,7 @@ internal sealed class ShapeMotion
     {
         this.compositor = compositor;
         Properties = compositor.CreatePropertySet();
-        foreach (var name in new[] { "CW", "CH", "W", "H", "Top", "Bottom", "PX" })
+        foreach (var name in new[] { "CW", "CH", "W", "H", "Top", "Bottom", "PX", "PH", "R" })
         {
             Properties.InsertScalar(name, 0);
         }
@@ -39,12 +46,16 @@ internal sealed class ShapeMotion
     /// <summary>Whether a move is still running.</summary>
     public bool IsMoving { get; private set; }
 
-    public void SetCanvas(float width, float height, float panelX)
+    public void SetCanvas(float width, float height, float panelX, float panelHeight)
     {
         Properties.InsertScalar("CW", width);
         Properties.InsertScalar("CH", height);
         Properties.InsertScalar("PX", panelX);
+        Properties.InsertScalar("PH", panelHeight);
     }
+
+    /// <summary>Whether the panel's content follows the shape's edges (FollowX, FollowY) as it springs.</summary>
+    public void FollowResize(bool follow) => Properties.InsertScalar("R", follow ? 1 : 0);
 
     public void Jump(float width, float height, float top, float bottom)
     {
