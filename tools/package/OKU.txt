@@ -1,4 +1,4 @@
-Cumba (Windows) 0.4.0 deneme sürümü, x64
+Cumba (Windows) 0.4.1 deneme sürümü, x64
 
 BU SÜRÜMDE YENİ
 Bu sürümle Windows'taki Cumba, Mac'tekinin yaptığı her şeyi yapıyor; Windows'ta karşılığı olmayanlar en altta.
