@@ -42,6 +42,8 @@ internal abstract class SettingsPage : UserControl
 
     public void Rebuild()
     {
+        var scroll = (ScrollViewer)Content;
+        var offset = scroll.VerticalOffset;
         column.Children.Clear();
         Entries.Clear();
         column.Children.Add(SettingsUi.Header(Info));
@@ -52,6 +54,12 @@ internal abstract class SettingsPage : UserControl
             {
                 Entries.Add((title, card));
             }
+        }
+        // A new column starts at the top; stay where the reader was, as in a long list of apps.
+        if (offset > 0)
+        {
+            scroll.UpdateLayout();
+            scroll.ChangeView(null, offset, null, disableAnimation: true);
         }
     }
 
